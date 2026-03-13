@@ -1,7 +1,6 @@
 name: Publish
 
 env:
-  PROJECT_PATH: 
   PRODUCT_NAME: Snack-Shack-Robbery
 
 on:
@@ -34,7 +33,7 @@ jobs:
       - name: Bump Unity bundleVersion
         id: bump
         run: |
-          FILE="${{ env.PROJECT_PATH }}/ProjectSettings/ProjectSettings.asset"
+          FILE="ProjectSettings/ProjectSettings.asset"
           CURRENT=$(grep -m1 "bundleVersion:" "$FILE" | awk '{print $2}')
 
           IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
@@ -79,7 +78,7 @@ jobs:
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add ${{ env.PROJECT_PATH }}/ProjectSettings/ProjectSettings.asset
+          git add $ProjectSettings/ProjectSettings.asset
           git commit -m "chore: bump version to ${{ steps.bump.outputs.version }}"
           git push
 
@@ -120,7 +119,6 @@ jobs:
       - name: Build with Unity
         uses: game-ci/unity-builder@v4
         with:
-          projectPath: ${{ env.PROJECT_PATH }}
           targetPlatform: ${{ matrix.config.platform }}
           buildName: ${{ env.PRODUCT_NAME }}
           buildPath: ${{ matrix.config.buildPath }}
