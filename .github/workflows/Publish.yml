@@ -1,7 +1,7 @@
 name: Publish
 
 env:
-  PROJECT_PATH: Snack-Shack-Robbery
+  PROJECT_PATH: 
   PRODUCT_NAME: Snack-Shack-Robbery
 
 on:
