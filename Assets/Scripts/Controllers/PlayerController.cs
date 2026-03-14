@@ -1,18 +1,25 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
-    public float speed = 50;
+    public float walkAcceleration = 30;
+    public float sprintAcceleration = 50;
+    public float walkSpeed = 3f;
+    public float sprintSpeed = 6f;
     public float lookSpeed = 1;
-    public float maxSpeed = 10f;
     public float stopDamping = 0.9f;
 
+    public Joystick joystick;
+    public GameObject joystickUI;
     public GameObject cam;
 
     private Rigidbody rb;
+    private float maxSpeed;
+    private float acceleration;
     private float movementX;
     private float movementY;
     private float lookX;
@@ -22,8 +29,14 @@ public class PlayerController : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+        acceleration = walkAcceleration;
+        maxSpeed = walkSpeed;
+#if UNITY_STANDALONE_WIN
+        joystickUI.SetActive(false);
+#endif
     }
 
     private void OnMove(InputValue movementValue)
@@ -33,15 +46,37 @@ public class PlayerController : MonoBehaviour
         movementY = movementVector.y;
     }
 
+    private void OnSprint(InputValue value)
+    {
+        bool isSprinting = value.Get<float>() > 0.5f;
+
+        if (isSprinting)
+        {
+            maxSpeed = sprintSpeed;
+            acceleration = sprintAcceleration;
+        }
+        else
+        {
+            maxSpeed = walkSpeed;
+            acceleration = walkAcceleration;
+        }
+    }
+
     void OnLook(InputValue lookValue)
     {
+        if (joystick != null && joystick.PointerId != -1)
+            return; // finger is controlling joystick, ignore look
+
         Vector2 lookVector = lookValue.Get<Vector2>();
         lookX = lookVector.x;
         lookY = lookVector.y;
     }
-
     void Update()
     {
+#if !UNITY_STANDALONE_WIN
+        movementX = joystick.Horizontal;
+        movementY = joystick.Vertical;
+#endif
         // Rotate player body left/right (yaw)
         transform.Rotate(0, lookX * lookSpeed, 0);
 
@@ -54,7 +89,7 @@ public class PlayerController : MonoBehaviour
     void FixedUpdate()
     {
         Vector3 movement = transform.right * movementX + transform.forward * movementY;
-        rb.AddForce(movement * speed);
+        rb.AddForce(movement * acceleration);
 
         Vector3 velocity = rb.linearVelocity;
         if (velocity.magnitude > maxSpeed)
