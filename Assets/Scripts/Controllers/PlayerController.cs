@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -62,28 +63,35 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+
     void OnLook(InputValue lookValue)
     {
-        if (joystick != null && joystick.PointerId != -1)
-            return; // finger is controlling joystick, ignore look
-
-        Vector2 lookVector = lookValue.Get<Vector2>();
-        lookX = lookVector.x;
-        lookY = lookVector.y;
+        foreach (Touch touch in Input.touches)
+        {
+            if (EventSystem.current != null && touch.fingerId == joystick.fingerId)
+                continue;
+            Vector2 lookVector = lookValue.Get<Vector2>();
+            lookX = lookVector.x;
+            lookY = lookVector.y;
+        }
     }
+
     void Update()
     {
 #if !UNITY_STANDALONE_WIN
         movementX = joystick.Horizontal;
         movementY = joystick.Vertical;
 #endif
-        // Rotate player body left/right (yaw)
-        transform.Rotate(0, lookX * lookSpeed, 0);
-
-        // Rotate camera up/down (pitch), clamped
-        currentPitch -= lookY * lookSpeed;
-        currentPitch = Mathf.Clamp(currentPitch, -80f, 80f);
-        cam.transform.localEulerAngles = new Vector3(currentPitch, 0, 0);
+    
+            // Rotate player body left/right (yaw)
+            transform.Rotate(0, lookX * lookSpeed, 0);
+            lookX = 0;
+            // Rotate camera up/down (pitch), clamped
+            currentPitch -= lookY * lookSpeed;
+            lookY = 0;
+            currentPitch = Mathf.Clamp(currentPitch, -80f, 80f);
+            cam.transform.localEulerAngles = new Vector3(currentPitch, 0, 0);
+        
     }
 
     void FixedUpdate()
