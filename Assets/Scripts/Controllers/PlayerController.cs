@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using static UnityEngine.Rendering.DebugUI;
 
 public class PlayerController : MonoBehaviour
 {
@@ -11,7 +12,7 @@ public class PlayerController : MonoBehaviour
     public float sprintAcceleration = 50;
     public float walkSpeed = 3f;
     public float sprintSpeed = 6f;
-    public float lookSpeed = 1;
+    public float lookSpeed = .5f;
     public float stopDamping = 0.9f;
 
     public Joystick joystick;
@@ -40,6 +41,19 @@ public class PlayerController : MonoBehaviour
 #endif
     }
 
+    void Update()
+    {
+        TrackMovement();
+        TrackLook();
+        Spring(joystick.isSprinting);
+    }
+
+    void FixedUpdate()
+    {
+        Move();
+        Look();
+    }
+
     private void OnMove(InputValue movementValue)
     {
         Vector2 movementVector = movementValue.Get<Vector2>();
@@ -50,6 +64,11 @@ public class PlayerController : MonoBehaviour
     private void OnSprint(InputValue value)
     {
         bool isSprinting = value.Get<float>() > 0.5f;
+        Spring(isSprinting);
+    }
+
+    void Spring(bool isSprinting)
+    {
 
         if (isSprinting)
         {
@@ -63,38 +82,15 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-
-    void OnLook(InputValue lookValue)
+    void TrackMovement()
     {
-        foreach (Touch touch in Input.touches)
-        {
-            if (EventSystem.current != null && touch.fingerId == joystick.fingerId)
-                continue;
-            Vector2 lookVector = lookValue.Get<Vector2>();
-            lookX = lookVector.x;
-            lookY = lookVector.y;
-        }
-    }
-
-    void Update()
-    {
-#if !UNITY_STANDALONE_WIN
+#if UNITY_ANDROID || UNITY_IOS
         movementX = joystick.Horizontal;
         movementY = joystick.Vertical;
 #endif
-    
-            // Rotate player body left/right (yaw)
-            transform.Rotate(0, lookX * lookSpeed, 0);
-            lookX = 0;
-            // Rotate camera up/down (pitch), clamped
-            currentPitch -= lookY * lookSpeed;
-            lookY = 0;
-            currentPitch = Mathf.Clamp(currentPitch, -80f, 80f);
-            cam.transform.localEulerAngles = new Vector3(currentPitch, 0, 0);
-        
     }
 
-    void FixedUpdate()
+    void Move()
     {
         Vector3 movement = transform.right * movementX + transform.forward * movementY;
         rb.AddForce(movement * acceleration);
@@ -111,4 +107,38 @@ public class PlayerController : MonoBehaviour
             rb.linearVelocity *= stopDamping;
         }
     }
+
+    void TrackLook()
+    {
+#if UNITY_ANDROID || UNITY_IOS
+
+        foreach (Touch t in Input.touches)
+        {
+            if (t.fingerId != joystick.fingerId && t.phase == UnityEngine.TouchPhase.Moved)
+            {
+                Debug.Log("Look fingerid: " + t.fingerId);
+                Vector2 delta = t.deltaPosition;
+                lookX = delta.x;
+                lookY = delta.y;
+            }
+        }
+#else
+        Vector2 delta = Mouse.current.delta.ReadValue();
+        lookX = delta.x;
+        lookY = delta.y;
+#endif
+    }
+
+    void Look()
+    {
+        // Rotate player body left/right (yaw)
+        transform.Rotate(0, lookX * lookSpeed, 0);
+        lookX = 0;
+        // Rotate camera up/down (pitch), clamped
+        currentPitch -= lookY * lookSpeed;
+        lookY = 0;
+        currentPitch = Mathf.Clamp(currentPitch, -80f, 80f);
+        cam.transform.localEulerAngles = new Vector3(currentPitch, 0, 0);
+    }
+
 }

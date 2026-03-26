@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UIElements;
 
 public class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
 {
@@ -40,6 +41,16 @@ public class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoint
 
     private Vector2 input = Vector2.zero;
 
+    private float lastTapTime = 0f;
+    private int tapCount = 0;
+
+    [SerializeField] private float doubleTapTime = 0.3f;
+    [SerializeField] private float holdThreshold = 0.5f;
+    public bool isSprinting;
+
+    private bool isHolding = false;
+    private float pointerDownTime = 0f;
+
     protected virtual void Start()
     {
         HandleRange = handleRange;
@@ -59,7 +70,35 @@ public class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoint
 
     public virtual void OnPointerDown(PointerEventData eventData)
     {
-        fingerId = eventData.pointerId;
+        float time = Time.time;
+
+        if (time - lastTapTime < doubleTapTime)
+        {
+            tapCount++;
+        }
+        else
+        {
+            tapCount = 1;
+        }
+        lastTapTime = time;
+
+        if(tapCount > 1)
+        {
+            isSprinting = true;
+        }
+
+
+        int pointerId = eventData.pointerId;
+
+        foreach (Touch t in Input.touches)
+        {
+            if (Vector2.Distance(t.position, eventData.position) < 1f)
+            {
+                fingerId = t.fingerId;
+                break;
+            }
+        }
+
         OnDrag(eventData);
     }
 
@@ -134,6 +173,10 @@ public class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoint
     {
         input = Vector2.zero;
         handle.anchoredPosition = Vector2.zero;
+
+        isSprinting = false;
+
+        fingerId = null;
     }
 
     protected Vector2 ScreenPointToAnchoredPosition(Vector2 screenPosition)
