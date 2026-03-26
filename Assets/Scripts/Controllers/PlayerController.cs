@@ -34,11 +34,12 @@ public class PlayerController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+   
         acceleration = walkAcceleration;
         maxSpeed = walkSpeed;
 #if UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
         joystickUI.SetActive(false);
         lookSpeed = mouseLookSpeed;
 #else
@@ -119,6 +120,7 @@ public class PlayerController : MonoBehaviour
     void TrackLook()
     {
 #if UNITY_ANDROID || UNITY_IOS
+        Debug.Log("Move Fingerid: " + joystick.fingerId);
 
         foreach (Touch t in Input.touches)
         {
