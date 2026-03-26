@@ -12,13 +12,15 @@ public class PlayerController : MonoBehaviour
     public float sprintAcceleration = 50;
     public float walkSpeed = 3f;
     public float sprintSpeed = 6f;
-    public float lookSpeed = .5f;
+    public float touchLookSpeed = .5f;
+    public float mouseLookSpeed = 1f;
     public float stopDamping = 0.9f;
 
     public Joystick joystick;
     public GameObject joystickUI;
     public GameObject cam;
 
+    private float lookSpeed;
     private Rigidbody rb;
     private float maxSpeed;
     private float acceleration;
@@ -36,16 +38,22 @@ public class PlayerController : MonoBehaviour
         Cursor.visible = false;
         acceleration = walkAcceleration;
         maxSpeed = walkSpeed;
-#if UNITY_STANDALONE_WIN
+#if UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX
         joystickUI.SetActive(false);
+        lookSpeed = mouseLookSpeed;
+#else
+        lookSpeed = touchLookSpeed;
 #endif
+
     }
 
     void Update()
     {
         TrackMovement();
         TrackLook();
+#if UNITY_ANDROID || UNITY_IOS
         Spring(joystick.isSprinting);
+#endif
     }
 
     void FixedUpdate()

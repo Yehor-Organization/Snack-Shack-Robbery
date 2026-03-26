@@ -2324,7 +2324,8 @@ MonoBehaviour:
   sprintAcceleration: 50
   walkSpeed: 3
   sprintSpeed: 6
-  lookSpeed: 0.2
+  touchLookSpeed: 0.5
+  mouseLookSpeed: 0.8
   stopDamping: 0.9
   joystick: {fileID: 1265043618}
   joystickUI: {fileID: 1265043616}
