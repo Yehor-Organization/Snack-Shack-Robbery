@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.EnhancedTouch;
 using static UnityEngine.Rendering.DebugUI;
 
 public class PlayerController : MonoBehaviour
@@ -34,12 +35,13 @@ public class PlayerController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
 
-   
+        EnhancedTouchSupport.Enable();
+
         acceleration = walkAcceleration;
         maxSpeed = walkSpeed;
-#if UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+#if UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX
         joystickUI.SetActive(false);
         lookSpeed = mouseLookSpeed;
 #else
@@ -122,12 +124,12 @@ public class PlayerController : MonoBehaviour
 #if UNITY_ANDROID || UNITY_IOS
         Debug.Log("Move Fingerid: " + joystick.fingerId);
 
-        foreach (Touch t in Input.touches)
+        foreach (UnityEngine.InputSystem.EnhancedTouch.Touch t in UnityEngine.InputSystem.EnhancedTouch.Touch.activeTouches)
         {
-            if (t.fingerId != joystick.fingerId && t.phase == UnityEngine.TouchPhase.Moved)
+            if (t.finger.index != joystick.fingerId && t.phase == UnityEngine.InputSystem.TouchPhase.Moved)
             {
-                Debug.Log("Look fingerid: " + t.fingerId);
-                Vector2 delta = t.deltaPosition;
+                Debug.Log("Look fingerid: " + t.finger.index);
+                Vector2 delta = t.delta;
                 lookX = delta.x;
                 lookY = delta.y;
             }
