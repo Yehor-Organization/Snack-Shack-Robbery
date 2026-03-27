@@ -121,8 +121,8 @@ jobs:
         with:
           targetPlatform: ${{ matrix.config.platform }}
           buildName: ${{ env.PRODUCT_NAME }}
-          buildPath: ${{ matrix.config.buildPath }}
-          androidExportType: androidAab      # <-- build AAB instead of APK
+          buildsPath: ${{ matrix.config.buildPath }}   
+          androidExportType: androidAppBundle    
           androidSymbolType: none
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
