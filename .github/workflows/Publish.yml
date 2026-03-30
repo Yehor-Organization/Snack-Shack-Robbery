@@ -137,35 +137,16 @@ jobs:
       # =============================
       # PACKAGE OUTPUTS
       # =============================
-      - name: Package build artifacts
-        run: |
-          mkdir -p packaged
-          # Zip everything (all platforms)
-          zip -r packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip ${{ matrix.config.buildPath }}
-      
-      - name: Find Android AAB
+      - name: Find generated AAB
         id: find_aab
         run: |
-          AAB=$(find build/Android -name "*.aab" | head -n 1)
-          echo "Found: $AAB"
-          echo "aab_path=$AAB" >> $GITHUB_OUTPUT
-
-      - name: Debug Android folder
-        if: matrix.config.platform == 'Android'
-        run: |
-          echo "Current directory: $(pwd)"
-          echo "Listing root:"
-          ls -la
-          echo "Listing project folder:"
-          ls -la Snack-Shack-Robbery
-          echo "Listing build folder recursively:"
-          ls -laR build/Android
+          echo "aab_path=$(find build/Android -name '*.aab' | head -n 1)" >> $GITHUB_OUTPUT
       
       - name: Upload to Google Play
         if: matrix.config.platform == 'Android'
         uses: r0adkll/upload-google-play@v1
         with:
-          serviceAccountJson: ${{ secrets.GOOGLE_PLAY_API_KEY }}
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.yehorskudilov.snackshackrobbery
           releaseFiles: ${{ steps.find_aab.outputs.aab_path }}
           track: internal
