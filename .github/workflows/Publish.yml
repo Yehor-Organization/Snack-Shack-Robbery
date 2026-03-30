@@ -155,15 +155,15 @@ jobs:
           echo "Selected: $AAB"
           echo "path=$AAB" >> $GITHUB_OUTPUT
       
-      - name: Upload to Google Play
-        if: matrix.config.platform == 'Android'
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJson: ${{ secrets.GOOGLE_PLAY_API_KEY }}
-          packageName: com.yehorskudilov.snackshackrobbery
-          releaseFiles: ${{ steps.aab.outputs.path }}
-          track: internal
-          status: completed
+      # - name: Upload to Google Play
+      #   if: matrix.config.platform == 'Android'
+      #   uses: r0adkll/upload-google-play@v1
+      #   with:
+      #     serviceAccountJson: ${{ secrets.GOOGLE_PLAY_API_KEY }}
+      #     packageName: com.yehorskudilov.snackshackrobbery
+      #     releaseFiles: ${{ steps.aab.outputs.path }}
+      #     track: internal
+      #     status: completed
 
       - name: Upload packaged artifacts
         uses: actions/upload-artifact@v4
