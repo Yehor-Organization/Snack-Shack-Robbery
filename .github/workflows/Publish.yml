@@ -147,7 +147,16 @@ jobs:
         if: matrix.config.platform == 'Android'
         id: find_aab
         run: |
-          AAB_FILE=$(find $GITHUB_WORKSPACE/build/Android -name "*.aab" | head -n 1)
+          echo "=== Searching for .aab files ==="
+          find $GITHUB_WORKSPACE -name "*.aab" 2>/dev/null || echo "No .aab found"
+          
+          AAB_FILE=$(find $GITHUB_WORKSPACE -name "*.aab" | head -n 1)
+          
+          if [ -z "$AAB_FILE" ]; then
+            echo "ERROR: No .aab file found!"
+            exit 1
+          fi
+          
           echo "Found: $AAB_FILE"
           echo "aab_path=$AAB_FILE" >> $GITHUB_OUTPUT
       
