@@ -121,9 +121,14 @@ jobs:
         with:
           targetPlatform: ${{ matrix.config.platform }}
           buildName: ${{ env.PRODUCT_NAME }}
-          buildsPath: ${{ matrix.config.buildPath }}   
-          androidExportType: androidAppBundle    
+          buildsPath: ${{ matrix.config.buildPath }}
+          androidExportType: androidAppBundle
           androidSymbolType: none
+          androidKeystoreName: user.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
