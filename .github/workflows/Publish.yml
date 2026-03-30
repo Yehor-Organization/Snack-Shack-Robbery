@@ -140,21 +140,8 @@ jobs:
       - name: Package build artifacts
         run: |
           mkdir -p packaged
-          
-          case "${{ matrix.config.platform }}" in
-            StandaloneWindows64)
-              zip -r packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip ${{ matrix.config.buildPath }}
-              ;;
-            StandaloneLinux64)
-              zip -r packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip ${{ matrix.config.buildPath }}
-              ;;
-            WebGL)
-              zip -r packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip ${{ matrix.config.buildPath }}
-              ;;
-            Android)
-              cp ${{ matrix.config.buildPath }}/*.aab packaged/ 2>/dev/null || cp ${{ matrix.config.buildPath }}/${{ env.PRODUCT_NAME }}/*.aab packaged/
-              ;;
-          esac
+          # Zip everything (all platforms)
+          zip -r packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip ${{ matrix.config.buildPath }}
 
       - name: Upload to Google Play
         if: matrix.config.platform == 'Android'
