@@ -149,7 +149,7 @@ jobs:
         with:
           serviceAccountJson: ${{ secrets.GOOGLE_PLAY_API_KEY }}
           packageName: com.yehorskudilov.snackshackrobbery
-          releaseFiles: ${{ matrix.config.buildPath }}/*.aab
+          releaseFiles: ${{ matrix.config.buildPath }}/**/*.aab
           track: internal
           status: completed
 
