@@ -142,18 +142,6 @@ jobs:
           mkdir -p packaged
           # Zip everything (all platforms)
           zip -r packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip ${{ matrix.config.buildPath }}
-
-      - name: Find AAB
-        if: matrix.config.platform == 'Android'
-        id: aab
-        run: |
-          echo "=== All .aab files ==="
-          find $GITHUB_WORKSPACE -name "*.aab" 2>/dev/null
-          echo "=== build/ directory structure ==="
-          find $GITHUB_WORKSPACE/build -type f 2>/dev/null
-          AAB=$(find $GITHUB_WORKSPACE -name "*.aab" | head -n 1)
-          echo "Selected: $AAB"
-          echo "path=$AAB" >> $GITHUB_OUTPUT
       
       - name: Upload to Google Play
         if: matrix.config.platform == 'Android'
@@ -161,7 +149,7 @@ jobs:
         with:
           serviceAccountJson: ${{ secrets.GOOGLE_PLAY_API_KEY }}
           packageName: com.yehorskudilov.snackshackrobbery
-          releaseFiles: ${{ steps.aab.outputs.path }}
+          releaseFiles: build/Android/Android/*.aab
           track: internal
           status: completed
 
