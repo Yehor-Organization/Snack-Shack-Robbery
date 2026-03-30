@@ -152,7 +152,7 @@ jobs:
         with:
           serviceAccountJson: ${{ secrets.GOOGLE_PLAY_API_KEY }}
           packageName: com.yehorskudilov.snackshackrobbery
-          releaseFiles: build/Android/Android/${{ vars.PRODUCT_NAME }}.aab
+          releaseFiles: build/Android/Android/Snack-Shack-Robbery.aab
           track: internal
           status: completed
 
