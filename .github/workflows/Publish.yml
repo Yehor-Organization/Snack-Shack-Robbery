@@ -143,13 +143,18 @@ jobs:
           # Zip everything (all platforms)
           zip -r packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip ${{ matrix.config.buildPath }}
 
+      - name: Set AAB path
+        if: matrix.config.platform == 'Android'
+        id: aab
+        run: echo "path=build/Android/Android/${{ env.PRODUCT_NAME }}.aab" >> $GITHUB_OUTPUT
+      
       - name: Upload to Google Play
         if: matrix.config.platform == 'Android'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJson: ${{ secrets.GOOGLE_PLAY_API_KEY }}
           packageName: com.yehorskudilov.snackshackrobbery
-          releaseFiles: build/Android/Android/${{ env.PRODUCT_NAME }}.aab
+          releaseFiles: ${{ steps.aab.outputs.path }}
           track: internal
           status: completed
 
