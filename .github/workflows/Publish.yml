@@ -28,7 +28,7 @@ jobs:
       bumped: ${{ steps.bump.outputs.bumped }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Bump Unity bundleVersion
         id: bump
@@ -109,7 +109,7 @@ jobs:
     name: Build ${{ matrix.config.label }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
