@@ -149,6 +149,17 @@ jobs:
           AAB=$(find build/Android -name "*.aab" | head -n 1)
           echo "Found: $AAB"
           echo "aab_path=$AAB" >> $GITHUB_OUTPUT
+
+      - name: Debug Android folder
+        if: matrix.config.platform == 'Android'
+        run: |
+          echo "Current directory: $(pwd)"
+          echo "Listing root:"
+          ls -la
+          echo "Listing project folder:"
+          ls -la Snack-Shack-Robbery
+          echo "Listing build folder recursively:"
+          ls -laR build/Android
       
       - name: Upload to Google Play
         if: matrix.config.platform == 'Android'
