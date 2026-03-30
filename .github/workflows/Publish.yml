@@ -143,13 +143,32 @@ jobs:
           # Zip everything (all platforms)
           zip -r packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip ${{ matrix.config.buildPath }}
 
+      - name: Debug Android build folder
+        if: matrix.config.platform == 'Android'
+        run: |
+          echo "Listing build folder: ${{ matrix.config.buildPath }}"
+          ls -R ${{ matrix.config.buildPath }}
+      
+      - name: Find Android .aab
+        if: matrix.config.platform == 'Android'
+        id: find_aab
+        run: |
+          # Find any .aab file in the build folder
+          AAB_FILE=$(find ${{ matrix.config.buildPath }} -name "*.aab" | head -n 1)
+          if [ -z "$AAB_FILE" ]; then
+            echo "No .aab found!"
+            exit 1
+          fi
+          echo "Found AAB: $AAB_FILE"
+          echo "aab_path=$AAB_FILE" >> $GITHUB_OUTPUT
+      
       - name: Upload to Google Play
         if: matrix.config.platform == 'Android'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJson: ${{ secrets.GOOGLE_PLAY_API_KEY }}
           packageName: com.yehorskudilov.snackshackrobbery
-          releaseFiles: ${{ matrix.config.buildPath }}/**/*.aab
+          releaseFiles: ${{ steps.find_aab.outputs.aab_path }}
           track: internal
           status: completed
 
