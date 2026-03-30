@@ -137,6 +137,16 @@ jobs:
       # =============================
       # PACKAGE OUTPUTS
       # =============================
+      - name: Package build artifacts
+        run: |
+          mkdir -p packaged
+          # Zip everything (all platforms)
+          zip -r packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip ${{ matrix.config.buildPath }}
+      
+      # =============================
+      # UPLOAD TO GOOGLE PLAY
+      # =============================
+      
       - name: Find generated AAB
         id: find_aab
         run: |
