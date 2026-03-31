@@ -147,6 +147,8 @@ jobs:
           buildsPath: ${{ matrix.config.buildPath }}
           androidExportType: androidAppBundle
           androidVersionCode: ${{ needs.version.outputs.version_code }} 
+          versioning: Custom
+          version: ${{ needs.version.outputs.new_version }}
           androidSymbolType: none
           androidKeystoreName: user.keystore
           androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
