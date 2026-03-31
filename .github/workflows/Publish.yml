@@ -30,13 +30,12 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Bump Unity bundleVersion
+       - name: Bump Unity bundleVersion
         id: bump
         run: |
           FILE="ProjectSettings/ProjectSettings.asset"
           
           CURRENT=$(grep -m1 "bundleVersion:" "$FILE" | awk '{print $2}')
-          CODE=$(grep -m1 "AndroidBundleVersionCode:" "$FILE" | awk '{print $2}')
           
           IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
           MODE="${{ github.event.inputs.version_bump }}"
@@ -68,20 +67,12 @@ jobs:
           
           NEW="$MAJOR.$MINOR.$PATCH"
           
-          # ALWAYS bump Android version code
-          NEW_CODE=$((CODE + 1))
-          
-          # Apply changes
           if [ "$BUMPED" = true ]; then
             sed -i "s/bundleVersion:.*/bundleVersion: $NEW/" "$FILE"
           fi
           
-          # Always update version code
-          sed -i "s/AndroidBundleVersionCode:.*/AndroidBundleVersionCode: $NEW_CODE/" "$FILE"
-          
           echo "version=$NEW" >> "$GITHUB_OUTPUT"
           echo "bumped=$BUMPED" >> "$GITHUB_OUTPUT"
-          echo "version_code=$NEW_CODE" >> "$GITHUB_OUTPUT"
       - name: Commit version bump
         if: steps.bump.outputs.bumped == 'true'
         run: |
