@@ -122,13 +122,11 @@ public class PlayerController : MonoBehaviour
     void TrackLook()
     {
 #if UNITY_ANDROID || UNITY_IOS
-        Debug.Log("Move Fingerid: " + joystick.fingerId);
 
         foreach (UnityEngine.InputSystem.EnhancedTouch.Touch t in UnityEngine.InputSystem.EnhancedTouch.Touch.activeTouches)
         {
             if (t.finger.index != joystick.fingerId && t.phase == UnityEngine.InputSystem.TouchPhase.Moved)
             {
-                Debug.Log("Look fingerid: " + t.finger.index);
                 Vector2 delta = t.delta;
                 lookX = delta.x;
                 lookY = delta.y;
