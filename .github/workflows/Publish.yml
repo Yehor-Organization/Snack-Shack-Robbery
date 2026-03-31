@@ -130,9 +130,11 @@ jobs:
     name: Build ${{ matrix.config.label }}
 
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout latest code
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          ref: ${{ github.ref }}
 
       - name: Free disk space
         uses: jlumbroso/free-disk-space@v1.3.1
