@@ -129,6 +129,7 @@ jobs:
           targetPlatform: ${{ matrix.config.platform }}
           buildName: ${{ env.PRODUCT_NAME }}
           buildsPath: ${{ matrix.config.buildPath }}
+          runAsHostUser: true
           androidExportType: androidAppBundle
           androidSymbolType: none
           androidKeystoreName: user.keystore
