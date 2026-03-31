@@ -28,11 +28,14 @@ jobs:
       bumped: ${{ steps.bump.outputs.bumped }}
 
     steps:
-      - name: Clean runner workspace
+      # ==============================
+      # CLEAN UNITY BUILDER DIST
+      # ==============================
+      - name: Clean Unity Builder dist folder
         run: |
-          echo "Deleting repo-specific _work folder to avoid permission issues"
-          REPO_WORK="/home/yskudilov/Server/GitHubRunners/actions-runner/_work/${{ github.repository }}"
-          rm -rf "$REPO_WORK"
+          ACTIONS_DIST="/home/yskudilov/Server/GitHubRunners/actions-runner/_work/_actions/game-ci/unity-builder/v4/dist"
+          echo "Deleting Unity Builder dist folder to avoid permission issues"
+          rm -rf "$ACTIONS_DIST"
           
       - uses: actions/checkout@v6
 
