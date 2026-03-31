@@ -36,12 +36,15 @@ jobs:
         run: |
           FILE="ProjectSettings/ProjectSettings.asset"
           
+          # Read current bundleVersion
           CURRENT=$(grep -m1 "bundleVersion:" "$FILE" | awk '{print $2}')
           
+          # Split version into major.minor.patch
           IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
           MODE="${{ github.event.inputs.version_bump }}"
           BUMPED=false
           
+          # Increment version based on input
           case "$MODE" in
             x.x.1)
               PATCH=$((PATCH + 1))
@@ -67,26 +70,30 @@ jobs:
           esac
           
           NEW="$MAJOR.$MINOR.$PATCH"
-
-          # ✅ Safe Unity-style versionCode
-          VERSION_CODE=$((major * 1000000 + minor * 1000 + patch))
-
+      
+          # Safe Unity-style versionCode
+          VERSION_CODE=$((MAJOR * 1000000 + MINOR * 1000 + PATCH))
+      
           if [ "$BUMPED" = true ]; then
-            # Update bundleVersion
-            sed -i "s/bundleVersion:.*/bundleVersion: $NEW/" "$FILE"
-
-            # Update or insert Android versionCode
+            echo "Bumping version to $NEW (code $VERSION_CODE)"
+      
+            # Update bundleVersion (preserve indentation)
+            sed -i "s/^\s*bundleVersion:.*/  bundleVersion: $NEW/" "$FILE"
+      
+            # Update or insert AndroidBundleVersionCode (preserve indentation, avoid duplicates)
             if grep -q "AndroidBundleVersionCode:" "$FILE"; then
-              sed -i "s/AndroidBundleVersionCode:.*/AndroidBundleVersionCode: $VERSION_CODE/" "$FILE"
+              sed -i "s/^\s*AndroidBundleVersionCode:.*/  AndroidBundleVersionCode: $VERSION_CODE/" "$FILE"
             else
-              echo "AndroidBundleVersionCode: $VERSION_CODE" >> "$FILE"
+              # Append with correct indentation
+              echo "  AndroidBundleVersionCode: $VERSION_CODE" >> "$FILE"
             fi
           fi
           
+          # Output values for later jobs
           echo "version=$NEW" >> "$GITHUB_OUTPUT"
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "bumped=$BUMPED" >> "$GITHUB_OUTPUT"
-
+    
       - name: Commit version bump
         if: steps.bump.outputs.bumped == 'true'
         run: |
