@@ -22,7 +22,7 @@ on:
 # ==================================================
 jobs:
   version:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       new_version: ${{ steps.bump.outputs.version }}
       bumped: ${{ steps.bump.outputs.bumped }}
@@ -88,7 +88,7 @@ jobs:
 # ==================================================
   build:
     needs: version
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     strategy:
       fail-fast: false
@@ -114,8 +114,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Free disk space
-        uses: jlumbroso/free-disk-space@v1.3.1
+      # - name: Free disk space
+      #   uses: jlumbroso/free-disk-space@v1.3.1
 
       - name: Build with Unity
         uses: game-ci/unity-builder@v4
@@ -168,7 +168,7 @@ jobs:
 # ==================================================
   release:
     needs: [version, build]
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     steps:
       - name: Download all artifacts
