@@ -28,6 +28,12 @@ jobs:
       bumped: ${{ steps.bump.outputs.bumped }}
 
     steps:
+      - name: Clean runner workspace
+        run: |
+          echo "Deleting repo-specific _work folder to avoid permission issues"
+          REPO_WORK="/home/yskudilov/Server/GitHubRunners/actions-runner/_work/${{ github.repository }}"
+          rm -rf "$REPO_WORK"
+          
       - uses: actions/checkout@v6
 
       - name: Bump Unity bundleVersion
