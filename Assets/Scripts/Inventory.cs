@@ -23,6 +23,11 @@ public class Inventory : MonoBehaviour
 #endif
     }
 
+    void Start()
+    {
+        RebuildSlots();
+    }
+
     void RebuildSlots()
     {
         if (this == null || InventoryUI == null || InventorySlotPrefab == null)
