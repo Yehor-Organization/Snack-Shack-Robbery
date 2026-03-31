@@ -1,25 +1,3 @@
-Skip to content
-Yehor-Organization
-Snack-Shack-Robbery
-Repository navigation
-Code
-Issues
-15
- (15)
-Pull requests
-Agents
-Discussions
-Actions
-Projects
-Security
-Insights
-Settings
-Publish
-Publish #41
-All jobs
-Run details
-Workflow file for this run
-.github/workflows/Publish.yml at 51fa5fd
 name: Publish
 
 env:
@@ -104,6 +82,7 @@ jobs:
           echo "version=$NEW" >> "$GITHUB_OUTPUT"
           echo "bumped=$BUMPED" >> "$GITHUB_OUTPUT"
           echo "version_code=$NEW_CODE" >> "$GITHUB_OUTPUT"
+
       - name: Commit version bump
         if: steps.bump.outputs.bumped == 'true'
         run: |
@@ -112,6 +91,7 @@ jobs:
           git add ProjectSettings/ProjectSettings.asset
           git commit -m "chore: bump version to ${{ steps.bump.outputs.version }}"
           git push
+
 # ==================================================
 # BUILD ALL PLATFORMS
 # ==================================================
