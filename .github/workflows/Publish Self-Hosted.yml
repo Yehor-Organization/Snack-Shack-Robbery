@@ -1,4 +1,4 @@
-name: Publish Self-Hosted
+name: Publish
 
 env:
   PRODUCT_NAME: Snack-Shack-Robbery
@@ -32,50 +32,64 @@ jobs:
 
       - name: Bump Unity bundleVersion
         id: bump
-        shell: pwsh
         run: |
-          $file = "ProjectSettings/ProjectSettings.asset"
-
-          $current = (Select-String -Path $file -Pattern "bundleVersion:" | Select-Object -First 1).Line.Split(' ')[1]
-          $code = [int](Select-String -Path $file -Pattern "AndroidBundleVersionCode:" | Select-Object -First 1).Line.Split(' ')[1]
-
-          $mode = "${{ github.event.inputs.version_bump }}"
-          $bumped = $false
-
-          $parts = $current.Split('.')
-          $major = [int]$parts[0]
-          $minor = [int]$parts[1]
-          $patch = [int]$parts[2]
-
-          switch ($mode) {
-            "x.x.1" { $patch++; $bumped = $true }
-            "x.1.0" { $minor++; $patch = 0; $bumped = $true }
-            "1.0.0" { $major++; $minor = 0; $patch = 0; $bumped = $true }
-            "none" {}
-            default { Write-Error "Invalid version bump"; exit 1 }
-          }
-
-          $new = "$major.$minor.$patch"
-          $newCode = $code + 1
-
-          if ($bumped) {
-            (Get-Content $file) -replace "bundleVersion:.*", "bundleVersion: $new" | Set-Content $file
-          }
-
-          (Get-Content $file) -replace "AndroidBundleVersionCode:.*", "AndroidBundleVersionCode: $newCode" | Set-Content $file
-
-          Write-Output "version=$new" >> $env:GITHUB_OUTPUT
-          Write-Output "bumped=$bumped" >> $env:GITHUB_OUTPUT
-          Write-Output "version_code=$newCode" >> $env:GITHUB_OUTPUT
+          FILE="ProjectSettings/ProjectSettings.asset"
+          
+          CURRENT=$(grep -m1 "bundleVersion:" "$FILE" | awk '{print $2}')
+          CODE=$(grep -m1 "AndroidBundleVersionCode:" "$FILE" | awk '{print $2}')
+          
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
+          MODE="${{ github.event.inputs.version_bump }}"
+          BUMPED=false
+          
+          case "$MODE" in
+            x.x.1)
+              PATCH=$((PATCH + 1))
+              BUMPED=true
+              ;;
+            x.1.0)
+              MINOR=$((MINOR + 1))
+              PATCH=0
+              BUMPED=true
+              ;;
+            1.0.0)
+              MAJOR=$((MAJOR + 1))
+              MINOR=0
+              PATCH=0
+              BUMPED=true
+              ;;
+            none)
+              ;;
+            *)
+              echo "Invalid version bump"
+              exit 1
+              ;;
+          esac
+          
+          NEW="$MAJOR.$MINOR.$PATCH"
+          
+          # ALWAYS bump Android version code
+          NEW_CODE=$((CODE + 1))
+          
+          # Apply changes
+          if [ "$BUMPED" = true ]; then
+            sed -i "s/bundleVersion:.*/bundleVersion: $NEW/" "$FILE"
+          fi
+          
+          # Always update version code
+          sed -i "s/AndroidBundleVersionCode:.*/AndroidBundleVersionCode: $NEW_CODE/" "$FILE"
+          
+          echo "version=$NEW" >> "$GITHUB_OUTPUT"
+          echo "bumped=$BUMPED" >> "$GITHUB_OUTPUT"
+          echo "version_code=$NEW_CODE" >> "$GITHUB_OUTPUT"
 
       - name: Commit version bump
         if: steps.bump.outputs.bumped == 'true'
-        shell: pwsh
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add ProjectSettings/ProjectSettings.asset
-          git commit -m "chore: bump version to $($env:GITHUB_OUTPUT)"
+          git commit -m "chore: bump version to ${{ steps.bump.outputs.version }}"
           git push
 
 # ==================================================
@@ -109,13 +123,15 @@ jobs:
         with:
           fetch-depth: 0
 
+      # - name: Free disk space
+      #   uses: jlumbroso/free-disk-space@v1.3.1
+
       - name: Build with Unity
         uses: game-ci/unity-builder@v4
         with:
           targetPlatform: ${{ matrix.config.platform }}
           buildName: ${{ env.PRODUCT_NAME }}
           buildsPath: ${{ matrix.config.buildPath }}
-          runAsHostUser: true
           androidExportType: androidAppBundle
           androidSymbolType: none
           androidKeystoreName: user.keystore
@@ -123,7 +139,6 @@ jobs:
           androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
           androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
-          useHostVolume: true 
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -133,18 +148,16 @@ jobs:
       # PACKAGE OUTPUTS
       # =============================
       - name: Package build artifacts
-        shell: pwsh
         run: |
-          $zipFile = "packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip"
-          if (-Not (Test-Path packaged)) { New-Item -ItemType Directory -Path packaged }
-          Compress-Archive -Path "${{ matrix.config.buildPath }}\*" -DestinationPath $zipFile -Force
-
+          mkdir -p packaged
+          zip -r packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip ${{ matrix.config.buildPath }}
+      
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.config.label }}
           path: packaged/
-
+      
       # =============================
       # UPLOAD TO GOOGLE PLAY
       # =============================
@@ -154,7 +167,7 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.SERVICE_ACCOUNT_JSON }}
           packageName: com.yehorskudilov.snackshackrobbery
-          releaseFiles: ${{ matrix.config.buildPath }}\${{ env.PRODUCT_NAME }}.aab
+          releaseFiles: ${{ matrix.config.buildPath }}/Android/${{ env.PRODUCT_NAME }}.aab
           track: alpha
           status: completed
 
