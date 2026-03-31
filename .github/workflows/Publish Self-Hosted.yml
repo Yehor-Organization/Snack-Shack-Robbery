@@ -1,4 +1,4 @@
-name: Publish
+name: Publish Self-Hosted
 
 env:
   PRODUCT_NAME: Snack-Shack-Robbery
