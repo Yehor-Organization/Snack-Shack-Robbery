@@ -175,6 +175,7 @@ jobs:
 # ==================================================
   release:
     needs: [version, build]
+    if: always()
     runs-on: ubuntu-latest
 
     steps:
