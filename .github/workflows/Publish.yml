@@ -28,7 +28,7 @@ jobs:
       bumped: ${{ steps.bump.outputs.bumped }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Bump Unity bundleVersion
         id: bump
@@ -109,7 +109,7 @@ jobs:
     name: Build ${{ matrix.config.label }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
@@ -121,9 +121,14 @@ jobs:
         with:
           targetPlatform: ${{ matrix.config.platform }}
           buildName: ${{ env.PRODUCT_NAME }}
-          buildsPath: ${{ matrix.config.buildPath }}   
-          androidExportType: androidAppBundle    
+          buildsPath: ${{ matrix.config.buildPath }}
+          androidExportType: androidAppBundle
           androidSymbolType: none
+          androidKeystoreName: user.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -135,37 +140,21 @@ jobs:
       - name: Package build artifacts
         run: |
           mkdir -p packaged
-          
-          case "${{ matrix.config.platform }}" in
-            StandaloneWindows64)
-              zip -r packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip ${{ matrix.config.buildPath }}
-              ;;
-            StandaloneLinux64)
-              zip -r packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip ${{ matrix.config.buildPath }}
-              ;;
-            WebGL)
-              zip -r packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip ${{ matrix.config.buildPath }}
-              ;;
-            Android)
-              cp ${{ matrix.config.buildPath }}/*.aab packaged/ 2>/dev/null || cp ${{ matrix.config.buildPath }}/${{ env.PRODUCT_NAME }}/*.aab packaged/
-              ;;
-          esac
-
+          # Zip everything (all platforms)
+          zip -r packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip ${{ matrix.config.buildPath }}
+      
+      # =============================
+      # UPLOAD TO GOOGLE PLAY
+      # =============================
       - name: Upload to Google Play
         if: matrix.config.platform == 'Android'
         uses: r0adkll/upload-google-play@v1
         with:
-          serviceAccountJson: ${{ secrets.GOOGLE_PLAY_API_KEY }}
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.yehorskudilov.snackshackrobbery
-          releaseFiles: ${{ matrix.config.buildPath }}/*.aab
+          releaseFiles: ${{ matrix.config.buildPath }}/Android/${{ env.PRODUCT_NAME }}.aab
           track: internal
           status: completed
-
-      - name: Upload packaged artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-${{ matrix.config.label }}
-          path: packaged/*
 
 # ==================================================
 # RELEASE
