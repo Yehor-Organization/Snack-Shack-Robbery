@@ -27,16 +27,7 @@ jobs:
       new_version: ${{ steps.bump.outputs.version }}
       bumped: ${{ steps.bump.outputs.bumped }}
 
-    steps:
-      # ==============================
-      # CLEAN UNITY BUILDER DIST
-      # ==============================
-      - name: Clean Unity Builder dist folder
-        run: |
-          ACTIONS_DIST="/home/yskudilov/Server/GitHubRunners/actions-runner/_work/_actions/game-ci/unity-builder/v4/dist"
-          echo "Deleting Unity Builder dist folder to avoid permission issues"
-          rm -rf "$ACTIONS_DIST"
-          
+    steps:  
       - uses: actions/checkout@v6
 
       - name: Bump Unity bundleVersion
