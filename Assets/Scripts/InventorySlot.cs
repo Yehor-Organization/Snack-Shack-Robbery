@@ -10,16 +10,21 @@ public class InventorySlot : MonoBehaviour
 {
     public event Action<InventorySlot> OnSlotPressed;
 
+    [SerializeField] private Color selectedColor;
+
     [SerializeField] private Image image;
     [SerializeField] private TextMeshProUGUI amount;
     [SerializeField] private Image background;
+    [SerializeField] private Image frame;
     [SerializeField] private Button button;
 
     private bool isSelected;
+    private Color defaultColor;
 
     void Awake()
     {
         button.onClick.AddListener(OnButtonClicked);
+        defaultColor = frame.color;
     }
 
     private void OnButtonClicked()
@@ -30,14 +35,14 @@ public class InventorySlot : MonoBehaviour
 
     public void Select(bool select)
     {
-        if (isSelected)
+        if (select)
         {
-            background.color = Color.grey;
+            frame.color = selectedColor;
             Debug.Log("Slot Selected");
         }
         else
         {
-            background.color = Color.white;
+            frame.color = defaultColor;
             Debug.Log("Slot Deselected");
         }
     }

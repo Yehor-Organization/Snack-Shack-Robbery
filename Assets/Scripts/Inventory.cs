@@ -48,10 +48,17 @@ public class Inventory : MonoBehaviour
         {
             selectedSlot.Select(false);
         }
-        Debug.Log("Slot Selected");
 
-        selectedSlot = slot;
-        selectedSlot.Select(true);
+        if (selectedSlot != slot)
+        {
+
+            selectedSlot = slot;
+            selectedSlot.Select(true);
+        }
+        else
+        {
+            selectedSlot = null;
+        }
         
         
     }
