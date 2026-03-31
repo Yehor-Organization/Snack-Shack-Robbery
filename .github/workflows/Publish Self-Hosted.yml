@@ -28,6 +28,12 @@ jobs:
       bumped: ${{ steps.bump.outputs.bumped }}
 
     steps:
+      # ✅ CLEAN
+      - name: Clean workspace
+        shell: pwsh
+        run: |
+          Get-ChildItem -Force | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+
       - uses: actions/checkout@v6
 
       - name: Bump Unity bundleVersion
@@ -68,15 +74,12 @@ jobs:
           
           NEW="$MAJOR.$MINOR.$PATCH"
           
-          # ALWAYS bump Android version code
           NEW_CODE=$((CODE + 1))
           
-          # Apply changes
           if [ "$BUMPED" = true ]; then
             sed -i "s/bundleVersion:.*/bundleVersion: $NEW/" "$FILE"
           fi
           
-          # Always update version code
           sed -i "s/AndroidBundleVersionCode:.*/AndroidBundleVersionCode: $NEW_CODE/" "$FILE"
           
           echo "version=$NEW" >> "$GITHUB_OUTPUT"
@@ -119,12 +122,15 @@ jobs:
     name: Build ${{ matrix.config.label }}
 
     steps:
+      # ✅ CLEAN
+      - name: Clean workspace
+        shell: pwsh
+        run: |
+          Get-ChildItem -Force | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-
-      # - name: Free disk space
-      #   uses: jlumbroso/free-disk-space@v1.3.1
 
       - name: Build with Unity
         uses: game-ci/unity-builder@v4
@@ -144,9 +150,6 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
 
-      # =============================
-      # PACKAGE OUTPUTS
-      # =============================
       - name: Package build artifacts
         run: |
           mkdir -p packaged
@@ -158,9 +161,6 @@ jobs:
           name: ${{ matrix.config.label }}
           path: packaged/
       
-      # =============================
-      # UPLOAD TO GOOGLE PLAY
-      # =============================
       - name: Upload to Google Play
         if: matrix.config.platform == 'Android'
         uses: r0adkll/upload-google-play@v1
@@ -179,6 +179,12 @@ jobs:
     runs-on: self-hosted
 
     steps:
+      # ✅ CLEAN
+      - name: Clean workspace
+        shell: pwsh
+        run: |
+          Get-ChildItem -Force | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
