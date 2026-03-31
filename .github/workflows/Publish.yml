@@ -1,3 +1,25 @@
+Skip to content
+Yehor-Organization
+Snack-Shack-Robbery
+Repository navigation
+Code
+Issues
+15
+ (15)
+Pull requests
+Agents
+Discussions
+Actions
+Projects
+Security
+Insights
+Settings
+Publish
+Publish #41
+All jobs
+Run details
+Workflow file for this run
+.github/workflows/Publish.yml at 51fa5fd
 name: Publish
 
 env:
@@ -22,7 +44,7 @@ on:
 # ==================================================
 jobs:
   version:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     outputs:
       new_version: ${{ steps.bump.outputs.version }}
       bumped: ${{ steps.bump.outputs.bumped }}
@@ -32,7 +54,6 @@ jobs:
 
       - name: Bump Unity bundleVersion
         id: bump
-        shell: bash
         run: |
           FILE="ProjectSettings/ProjectSettings.asset"
           
@@ -83,23 +104,20 @@ jobs:
           echo "version=$NEW" >> "$GITHUB_OUTPUT"
           echo "bumped=$BUMPED" >> "$GITHUB_OUTPUT"
           echo "version_code=$NEW_CODE" >> "$GITHUB_OUTPUT"
-
       - name: Commit version bump
         if: steps.bump.outputs.bumped == 'true'
-        shell: bash
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add ProjectSettings/ProjectSettings.asset
           git commit -m "chore: bump version to ${{ steps.bump.outputs.version }}"
           git push
-
 # ==================================================
 # BUILD ALL PLATFORMS
 # ==================================================
   build:
     needs: version
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
@@ -150,7 +168,6 @@ jobs:
       # PACKAGE OUTPUTS
       # =============================
       - name: Package build artifacts
-        shell: bash
         run: |
           mkdir -p packaged
           # Zip everything (all platforms)
@@ -174,7 +191,7 @@ jobs:
 # ==================================================
   release:
     needs: [version, build]
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
 
     steps:
       - name: Download all artifacts
