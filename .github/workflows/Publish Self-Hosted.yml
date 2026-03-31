@@ -1,0 +1,179 @@
+name: Publish Self-Hosted
+
+env:
+  PRODUCT_NAME: Snack-Shack-Robbery
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_bump:
+        description: "Version bump"
+        required: true
+        default: x.x.1
+        type: choice
+        options:
+          - none
+          - x.x.1
+          - x.1.0
+          - 1.0.0
+
+# ==================================================
+# VERSION BUMP
+# ==================================================
+jobs:
+  version:
+    runs-on: self-hosted
+    outputs:
+      new_version: ${{ steps.bump.outputs.version }}
+      bumped: ${{ steps.bump.outputs.bumped }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Bump Unity bundleVersion
+        id: bump
+        shell: pwsh
+        run: |
+          $file = "ProjectSettings/ProjectSettings.asset"
+
+          $current = (Select-String -Path $file -Pattern "bundleVersion:" | Select-Object -First 1).Line.Split(' ')[1]
+          $code = [int](Select-String -Path $file -Pattern "AndroidBundleVersionCode:" | Select-Object -First 1).Line.Split(' ')[1]
+
+          $mode = "${{ github.event.inputs.version_bump }}"
+          $bumped = $false
+
+          $parts = $current.Split('.')
+          $major = [int]$parts[0]
+          $minor = [int]$parts[1]
+          $patch = [int]$parts[2]
+
+          switch ($mode) {
+            "x.x.1" { $patch++; $bumped = $true }
+            "x.1.0" { $minor++; $patch = 0; $bumped = $true }
+            "1.0.0" { $major++; $minor = 0; $patch = 0; $bumped = $true }
+            "none" {}
+            default { Write-Error "Invalid version bump"; exit 1 }
+          }
+
+          $new = "$major.$minor.$patch"
+          $newCode = $code + 1
+
+          if ($bumped) {
+            (Get-Content $file) -replace "bundleVersion:.*", "bundleVersion: $new" | Set-Content $file
+          }
+
+          (Get-Content $file) -replace "AndroidBundleVersionCode:.*", "AndroidBundleVersionCode: $newCode" | Set-Content $file
+
+          Write-Output "version=$new" >> $env:GITHUB_OUTPUT
+          Write-Output "bumped=$bumped" >> $env:GITHUB_OUTPUT
+          Write-Output "version_code=$newCode" >> $env:GITHUB_OUTPUT
+
+      - name: Commit version bump
+        if: steps.bump.outputs.bumped == 'true'
+        shell: pwsh
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add ProjectSettings/ProjectSettings.asset
+          git commit -m "chore: bump version to $($env:GITHUB_OUTPUT)"
+          git push
+
+# ==================================================
+# BUILD ALL PLATFORMS
+# ==================================================
+  build:
+    needs: version
+    runs-on: self-hosted
+
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - platform: StandaloneWindows64
+            label: windows-rel
+            buildPath: build/StandaloneWindows64
+          - platform: StandaloneLinux64
+            label: linux-rel
+            buildPath: build/StandaloneLinux64
+          - platform: WebGL
+            label: web-rel
+            buildPath: build/WebGL
+          - platform: Android
+            label: android-rel
+            buildPath: build/Android
+
+    name: Build ${{ matrix.config.label }}
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        with:
+          targetPlatform: ${{ matrix.config.platform }}
+          buildName: ${{ env.PRODUCT_NAME }}
+          buildsPath: ${{ matrix.config.buildPath }}
+          androidExportType: androidAppBundle
+          androidSymbolType: none
+          androidKeystoreName: user.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+
+      # =============================
+      # PACKAGE OUTPUTS
+      # =============================
+      - name: Package build artifacts
+        shell: pwsh
+        run: |
+          $zipFile = "packaged/${{ env.PRODUCT_NAME }}-${{ matrix.config.label }}.zip"
+          if (-Not (Test-Path packaged)) { New-Item -ItemType Directory -Path packaged }
+          Compress-Archive -Path "${{ matrix.config.buildPath }}\*" -DestinationPath $zipFile -Force
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.config.label }}
+          path: packaged/
+
+      # =============================
+      # UPLOAD TO GOOGLE PLAY
+      # =============================
+      - name: Upload to Google Play
+        if: matrix.config.platform == 'Android'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+          packageName: com.yehorskudilov.snackshackrobbery
+          releaseFiles: ${{ matrix.config.buildPath }}\${{ env.PRODUCT_NAME }}.aab
+          track: alpha
+          status: completed
+
+# ==================================================
+# RELEASE
+# ==================================================
+  release:
+    needs: [version, build]
+    runs-on: self-hosted
+
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.version.outputs.new_version }}
+          name: Release v${{ needs.version.outputs.new_version }}
+          generate_release_notes: true
+          files: |
+            dist/**/*.zip
