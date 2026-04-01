@@ -17,7 +17,7 @@ public class Inventory : MonoBehaviour
     public GameObject InventorySlotPrefab;
     private InventorySlot[] inventorySlots;
 
-    private InventorySlot selectedSlot;
+    public InventorySlot SelectedSlot {get; private set ;}
 
     public bool AddItem(Item item) {
         foreach (var slot in inventorySlots)
@@ -31,6 +31,18 @@ public class Inventory : MonoBehaviour
         return false;
     }
 
+    public Item RemoveItemFromSelectedSlot()
+    {
+        if (SelectedSlot != null)
+        {
+            return SelectedSlot.RemoveItem();
+        }
+        else
+        {
+            return null;
+        }
+    }
+
     private void OnScrollWheel(InputValue value)
     {
         int scrollValue = (int)value.Get<Vector2>().y;
@@ -39,13 +51,13 @@ public class Inventory : MonoBehaviour
             return;
         }
 
-        if (selectedSlot == null)
+        if (SelectedSlot == null)
         {
             HandleSlotPressed(inventorySlots[0]);
         }
         else
         {
-            int index = Array.IndexOf(inventorySlots, selectedSlot);
+            int index = Array.IndexOf(inventorySlots, SelectedSlot);
             int newIndex = index + scrollValue;
             if(newIndex > inventorySlots.Length - 1)
             {
@@ -97,20 +109,20 @@ public class Inventory : MonoBehaviour
 
     private void HandleSlotPressed(InventorySlot slot)
     {
-        if (selectedSlot != null)
+        if (SelectedSlot != null)
         {
-            selectedSlot.Select(false);
+            SelectedSlot.Select(false);
         }
 
-        if (selectedSlot != slot)
+        if (SelectedSlot != slot)
         {
 
-            selectedSlot = slot;
-            selectedSlot.Select(true);
+            SelectedSlot = slot;
+            SelectedSlot.Select(true);
         }
         else
         {
-            selectedSlot = null;
+            SelectedSlot = null;
         }
         
         

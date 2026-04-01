@@ -5,6 +5,7 @@ using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
+using static UnityEditor.Progress;
 
 public class InventorySlot : MonoBehaviour
 {
@@ -26,6 +27,9 @@ public class InventorySlot : MonoBehaviour
     {
         image.SetActive(false);
         amountUI.SetActive(false);
+
+        defaultColor = frame.color;
+        button.onClick.AddListener(OnButtonClicked);
     }
 
     public bool AddItem(Item item) { 
@@ -45,10 +49,31 @@ public class InventorySlot : MonoBehaviour
         return ableToAdd;
     }
 
-    void OnAwake()
+    public Item RemoveItem()
     {
-        button.onClick.AddListener(OnButtonClicked);
-        defaultColor = frame.color;
+        Item itemToBeRemoved = Item;
+        bool isNotEmpty = itemToBeRemoved != null;
+        bool ableToRemove= isNotEmpty && amount > 0;
+
+        if (ableToRemove)
+        {
+            if (amount > 1)
+            {
+                amount--;
+                amountUI.GetComponent<TextMeshProUGUI>().text = amount.ToString();
+            }
+            else
+            {
+                amount = 0;
+                Item = null;
+                image.GetComponent<Image>().sprite = null;
+                amountUI.GetComponent<TextMeshProUGUI>().text = amount.ToString();
+                image.SetActive(false);
+                amountUI.SetActive(false);
+            }
+   
+        }
+        return itemToBeRemoved;
     }
 
     private void OnButtonClicked()

@@ -6,6 +6,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.EnhancedTouch;
 using static UnityEngine.Rendering.DebugUI;
+using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 
 public class PlayerController : MonoBehaviour
 {
@@ -59,6 +60,7 @@ public class PlayerController : MonoBehaviour
         Look();
 #if UNITY_ANDROID || UNITY_IOS
         Spring(joystick.isSprinting);
+        HandleMobileTap();
 #endif
     }
 
@@ -67,6 +69,57 @@ public class PlayerController : MonoBehaviour
         Move();
     }
 
+    private void HandleMobileTap()
+    {
+        if (Touch.activeTouches.Count == 0)
+            return;
+
+        Touch firstTouch = Touch.activeTouches[0];
+
+        // Only handle taps
+        if (firstTouch.phase == UnityEngine.InputSystem.TouchPhase.Began)
+        {
+            Ray ray = cam.GetComponent<Camera>().ScreenPointToRay(firstTouch.screenPosition);
+
+            // Try to pick up item first (matches OnTake)
+            if (Physics.Raycast(ray, out RaycastHit hit, interactRange) && hit.collider != null)
+            {
+                ItemInstance itemInstance = hit.collider.GetComponentInParent<ItemInstance>();
+                if (itemInstance != null && itemInstance.item != null)
+                {
+                    bool isFull = !inventory.AddItem(itemInstance.item);
+                    if (!isFull)
+                    {
+                        Destroy(itemInstance.gameObject);
+                        Debug.Log($"Picked up: {itemInstance.item.ItemName}");
+                    }
+                    return; // tapped an item, skip placement
+                }
+            }
+
+            // If no item, try placing (matches OnPlace)
+            Item itemToPlace = inventory.RemoveItemFromSelectedSlot();
+            if (itemToPlace != null && itemToPlace.Prefab != null)
+            {
+                if (Physics.Raycast(ray, out RaycastHit hitPlace, interactRange))
+                {
+                    GameObject obj = Instantiate(itemToPlace.Prefab, hitPlace.point, Quaternion.identity);
+                    obj.transform.up = hitPlace.normal;
+
+                    ItemInstance instance = obj.GetComponent<ItemInstance>();
+                    if (instance == null)
+                        instance = obj.AddComponent<ItemInstance>();
+                    instance.item = itemToPlace;
+
+                    Debug.Log($"Placed item: {itemToPlace.ItemName}");
+                }
+                else
+                {
+                    Debug.Log("No valid surface to place item.");
+                }
+            }
+        }
+    }
     private void OnMove(InputValue movementValue)
     {
         Vector2 movementVector = movementValue.Get<Vector2>();
@@ -74,28 +127,57 @@ public class PlayerController : MonoBehaviour
         movementY = movementVector.y;
     }
 
-    private void OnInteract(InputValue iV)
+    private void OnTake(InputValue iV)
     {
-        Ray ray = new Ray(cam.transform.position, cam.transform.forward);
-        if (Physics.Raycast(ray, out RaycastHit hit, interactRange))
-        {
-            Item item = hit.collider.GetComponentInParent<ItemInstance>().item;
 
-            if (item != null)
+        Ray ray = new Ray(cam.transform.position, cam.transform.forward);
+        if (Physics.Raycast(ray, out RaycastHit hit, interactRange) && hit.collider != null)
+        {
+            ItemInstance itemInstance = hit.collider.GetComponentInParent<ItemInstance>();
+            if (itemInstance != null)
             {
-                bool isFull = !inventory.AddItem(item);
-                if (!isFull)
+                Item item = itemInstance.item;
+
+                if (item != null)
                 {
-                    Destroy(hit.collider.gameObject);
+                    bool isFull = !inventory.AddItem(item);
+                    if (!isFull)
+                    {
+                        Destroy(hit.collider.gameObject);
+                    }
                 }
             }
-      
         }
         else
         {
             Debug.Log("Nothing in range to destroy.");
         }
 
+    }
+
+    private void OnPlace(InputValue iV)
+    {
+        // Cast a ray from the camera forward
+        Ray ray = new Ray(cam.transform.position, cam.transform.forward);
+
+        if (Physics.Raycast(ray, out RaycastHit hit, interactRange))
+        {
+            Item itemToPlace = inventory.RemoveItemFromSelectedSlot();
+
+            if (itemToPlace != null) {
+                GameObject obj = Instantiate(itemToPlace.Prefab, hit.point, Quaternion.identity);
+                obj.transform.up = hit.normal;
+                ItemInstance instance = obj.GetComponent<ItemInstance>();
+                instance = obj.AddComponent<ItemInstance>();
+                instance.item = itemToPlace;         
+
+                Debug.Log($"Placed item: {itemToPlace.ItemName}");
+            }
+        }
+        else
+        {
+            Debug.Log("No valid surface to place item.");
+        }
     }
 
     private void OnSprint(InputValue value)
