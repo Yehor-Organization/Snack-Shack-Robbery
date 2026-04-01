@@ -9,17 +9,21 @@ using static UnityEngine.Rendering.DebugUI;
 
 public class PlayerController : MonoBehaviour
 {
-    public float walkAcceleration = 30;
-    public float sprintAcceleration = 50;
-    public float walkSpeed = 3f;
-    public float sprintSpeed = 6f;
-    public float touchLookSpeed = .5f;
-    public float mouseLookSpeed = 1f;
-    public float stopDamping = 0.9f;
 
-    public Joystick joystick;
-    public GameObject joystickUI;
-    public GameObject cam;
+    [SerializeField] private float walkAcceleration = 30;
+    [SerializeField] private float sprintAcceleration = 50;
+    [SerializeField] private float walkSpeed = 3f;
+    [SerializeField] private float sprintSpeed = 6f;
+    [SerializeField] private float touchLookSpeed = .5f;
+    [SerializeField] private float mouseLookSpeed = 1f;
+    [SerializeField] private float stopDamping = 0.9f;
+
+    [SerializeField] private Joystick joystick;
+    [SerializeField] private GameObject joystickUI;
+    [SerializeField] private GameObject cam;
+    [SerializeField] private GameObject crosshair;
+    [SerializeField] private Inventory inventory;
+    [SerializeField] private Item testItem;
 
     private float lookSpeed;
     private Rigidbody rb;
@@ -44,8 +48,10 @@ public class PlayerController : MonoBehaviour
 #if UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX
         joystickUI.SetActive(false);
         lookSpeed = mouseLookSpeed;
+        crosshair.SetActive(true);
 #else
         lookSpeed = touchLookSpeed;
+        crosshair.SetActive(false);
 #endif
 
     }
@@ -70,6 +76,12 @@ public class PlayerController : MonoBehaviour
         Vector2 movementVector = movementValue.Get<Vector2>();
         movementX = movementVector.x;
         movementY = movementVector.y;
+    }
+
+    private void OnInteract(InputValue iV)
+    {
+        Debug.Log("Interact");
+        inventory.AddItem(testItem);
     }
 
     private void OnSprint(InputValue value)

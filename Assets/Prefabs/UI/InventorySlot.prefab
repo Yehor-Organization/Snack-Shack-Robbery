@@ -140,8 +140,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 3a0de3ed6b3acc74db35a8e7b9919baf, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 0}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -162,7 +162,7 @@ GameObject:
   - component: {fileID: 345122911026883448}
   - component: {fileID: 1572827836169604179}
   - component: {fileID: 2871542731648527246}
-  - component: {fileID: 4432827308192858202}
+  - component: {fileID: 1256349962788586341}
   m_Layer: 5
   m_Name: InventorySlot
   m_TagString: Untagged
@@ -183,8 +183,8 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8100482699096570223}
-  - {fileID: 1060377163205358250}
   - {fileID: 2558823453655806505}
+  - {fileID: 1060377163205358250}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -274,7 +274,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &4432827308192858202
+--- !u!114 &1256349962788586341
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -286,9 +286,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c04bbea64622b1843a26b78a250f50b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
-  selectedColor: {r: 0.1792453, g: 0.1792453, b: 0.1792453, a: 1}
-  image: {fileID: 1831586600378066353}
-  amount: {fileID: 3671956941012456052}
+  selectedColor: {r: 0.18039216, g: 0.18039216, b: 0.18039216, a: 0}
+  image: {fileID: 5713070968040395792}
+  amountUI: {fileID: 8570110216553636239}
   background: {fileID: 1406108797640167902}
   frame: {fileID: 1572827836169604179}
   button: {fileID: 2871542731648527246}
@@ -357,7 +357,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 64
+  m_text: 0
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

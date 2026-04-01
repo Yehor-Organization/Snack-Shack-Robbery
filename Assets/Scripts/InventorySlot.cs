@@ -12,16 +12,40 @@ public class InventorySlot : MonoBehaviour
 
     [SerializeField] private Color selectedColor;
 
-    [SerializeField] private Image image;
-    [SerializeField] private TextMeshProUGUI amount;
+    [SerializeField] private GameObject image;
+    [SerializeField] private GameObject amountUI;
     [SerializeField] private Image background;
     [SerializeField] private Image frame;
     [SerializeField] private Button button;
 
-    private bool isSelected;
+    private int amount;
     private Color defaultColor;
+    public Item Item { get; private set; }
 
     void Awake()
+    {
+        image.SetActive(false);
+        amountUI.SetActive(false);
+    }
+
+    public bool AddItem(Item item) { 
+
+    bool isFull = this.Item != null;
+    bool ableToAdd = !isFull || this.Item.ItemID == item.ItemID;
+
+        if (ableToAdd)
+        {
+            this.Item = item;
+            image.GetComponent<Image>().sprite = item.Icon;
+            amount++;
+            amountUI.GetComponent<TextMeshProUGUI>().text = amount.ToString();
+            image.SetActive(true);
+            amountUI.SetActive(true);
+        }
+        return ableToAdd;
+    }
+
+    void OnAwake()
     {
         button.onClick.AddListener(OnButtonClicked);
         defaultColor = frame.color;

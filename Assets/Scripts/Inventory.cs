@@ -13,6 +13,19 @@ public class Inventory : MonoBehaviour
 
     private InventorySlot selectedSlot;
 
+    public bool AddItem(Item item) {
+        foreach (var slotO in inventorySlots)
+        {
+            InventorySlot slot = slotO.GetComponent<InventorySlot>();
+
+            if (slot.AddItem(item))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     void OnValidate()
     {
         if (InventoryUI == null || InventorySlotPrefab == null)
