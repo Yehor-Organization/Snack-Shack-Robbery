@@ -31,7 +31,7 @@ public class InventorySlot : MonoBehaviour
     public bool AddItem(Item item) { 
 
     bool isFull = this.Item != null;
-    bool ableToAdd = !isFull || this.Item.ItemID == item.ItemID;
+    bool ableToAdd = !isFull || isFull && this.Item.ItemID == item.ItemID && amount < this.Item.MaxAmountStacked;
 
         if (ableToAdd)
         {
