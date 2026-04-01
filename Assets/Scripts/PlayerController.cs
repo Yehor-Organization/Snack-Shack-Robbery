@@ -14,8 +14,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float sprintAcceleration = 50;
     [SerializeField] private float walkSpeed = 3f;
     [SerializeField] private float sprintSpeed = 6f;
-    [SerializeField] private float touchLookSpeed = .5f;
-    [SerializeField] private float mouseLookSpeed = 1f;
+    [SerializeField] private float lookSpeed = .3f;
     [SerializeField] private float stopDamping = 0.9f;
 
     [SerializeField] private Joystick joystick;
@@ -25,7 +24,6 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Inventory inventory;
     [SerializeField] private Item testItem;
 
-    private float lookSpeed;
     private Rigidbody rb;
     private float maxSpeed;
     private float acceleration;
@@ -47,10 +45,8 @@ public class PlayerController : MonoBehaviour
         Cursor.visible = false;
 #if UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX
         joystickUI.SetActive(false);
-        lookSpeed = mouseLookSpeed;
         crosshair.SetActive(true);
 #else
-        lookSpeed = touchLookSpeed;
         crosshair.SetActive(false);
 #endif
 
@@ -60,6 +56,7 @@ public class PlayerController : MonoBehaviour
     {
         TrackMovement();
         TrackLook();
+        Look();
 #if UNITY_ANDROID || UNITY_IOS
         Spring(joystick.isSprinting);
 #endif
@@ -68,7 +65,6 @@ public class PlayerController : MonoBehaviour
     void FixedUpdate()
     {
         Move();
-        Look();
     }
 
     private void OnMove(InputValue movementValue)
