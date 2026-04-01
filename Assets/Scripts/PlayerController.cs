@@ -16,13 +16,13 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float sprintSpeed = 6f;
     [SerializeField] private float lookSpeed = .3f;
     [SerializeField] private float stopDamping = 0.9f;
+    [SerializeField] private float interactRange = 3f;
 
     [SerializeField] private Joystick joystick;
     [SerializeField] private GameObject joystickUI;
     [SerializeField] private GameObject cam;
     [SerializeField] private GameObject crosshair;
     [SerializeField] private Inventory inventory;
-    [SerializeField] private Item testItem;
 
     private Rigidbody rb;
     private float maxSpeed;
@@ -76,8 +76,26 @@ public class PlayerController : MonoBehaviour
 
     private void OnInteract(InputValue iV)
     {
-        Debug.Log("Interact");
-        inventory.AddItem(testItem);
+        Ray ray = new Ray(cam.transform.position, cam.transform.forward);
+        if (Physics.Raycast(ray, out RaycastHit hit, interactRange))
+        {
+            Item item = hit.collider.GetComponentInParent<ItemInstance>().item;
+
+            if (item != null)
+            {
+                bool isFull = !inventory.AddItem(item);
+                if (!isFull)
+                {
+                    Destroy(hit.collider.gameObject);
+                }
+            }
+      
+        }
+        else
+        {
+            Debug.Log("Nothing in range to destroy.");
+        }
+
     }
 
     private void OnSprint(InputValue value)
