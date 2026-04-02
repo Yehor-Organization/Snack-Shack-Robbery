@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System;
-using static UnityEditor.Progress;
 using UnityEngine.UI;
 
 public class Inventory : MonoBehaviour
