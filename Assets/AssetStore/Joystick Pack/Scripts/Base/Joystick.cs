@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem.EnhancedTouch;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using System.Threading.Tasks;
 
 public class Joystick : MonoBehaviour
 {
@@ -111,10 +112,10 @@ public class Joystick : MonoBehaviour
         UpdateInput(finger.screenPosition);
     }
 
-    private void OnFingerUp(Finger finger)
+    private async void OnFingerUp(Finger finger)
     {
         if (fingerId != finger.index) return;
-
+        await Task.Delay(1);
         fingerId = null;
         input = Vector2.zero;
         handle.anchoredPosition = Vector2.zero;

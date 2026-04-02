@@ -61,7 +61,6 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        TrackMovement();
   
 #if UNITY_ANDROID || UNITY_IOS
         Spring(sprintToggle.isOn);
@@ -69,6 +68,8 @@ public class PlayerController : MonoBehaviour
 #endif
         TrackLook();
         Look();
+        TrackMovement();
+
     }
 
     void FixedUpdate()
@@ -87,7 +88,7 @@ private void HandleMobileTap()
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
                 return;
 
-            if (touch.finger.index == lookFingerId)
+            if (touch.finger.index == lookFingerId || touch.finger.index == joystick.fingerId)
             {
                 break;
             }
