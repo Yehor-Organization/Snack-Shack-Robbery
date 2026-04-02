@@ -11,10 +11,13 @@ using UnityEditor;
 [ExecuteAlways]
 public class Inventory : MonoBehaviour
 {
-    public int InventorySize = 5;
-    public GameObject InventoryUI;
+    public int InventorySize = 2;
+    public int HandsCount = 1;
+    public GameObject Main;
+    public GameObject Hands;
     public GameObject InventorySlotPrefab;
     private InventorySlot[] inventorySlots;
+    private InventorySlot[] handSlots;
 
     public InventorySlot SelectedSlot {get; private set ;}
 
@@ -73,36 +76,41 @@ public class Inventory : MonoBehaviour
 
     void OnValidate()
     {
-        if (InventoryUI == null || InventorySlotPrefab == null)
-            return;
+  
 
 #if UNITY_EDITOR
-        EditorApplication.delayCall += RebuildSlots;
+        EditorApplication.delayCall += BuildWholeInventory;
 #endif
+    }
+
+    private void BuildWholeInventory()
+    {
+        RebuildSlots(Main, inventorySlots, InventorySize);
+        RebuildSlots(Hands, handSlots, HandsCount);
     }
 
     void Start()
     {
-        RebuildSlots();
+        BuildWholeInventory();
     }
 
-    void RebuildSlots()
+    void RebuildSlots(GameObject root, InventorySlot[] invArray, int slotCount)
     {
-        if (this == null || InventoryUI == null || InventorySlotPrefab == null)
+        if (this == null || root == null || InventorySlotPrefab == null)
             return;
 
-        for (int i = InventoryUI.transform.childCount - 1; i >= 0; i--)
+        for (int i = root.transform.childCount - 1; i >= 0; i--)
         {
-            DestroyImmediate(InventoryUI.transform.GetChild(i).gameObject);
+            DestroyImmediate(root.transform.GetChild(i).gameObject);
         }
 
-        inventorySlots = new InventorySlot[InventorySize];
-        for (int i = 0; i < InventorySize; i++)
+        invArray = new InventorySlot[slotCount];
+        for (int i = 0; i < slotCount; i++)
         {
-            inventorySlots[i] = Instantiate(InventorySlotPrefab, InventoryUI.transform).GetComponent<InventorySlot>();
+            invArray[i] = Instantiate(InventorySlotPrefab, root.transform).GetComponent<InventorySlot>();
 
-            inventorySlots[i].gameObject.name = $"Slot_{i}";
-            inventorySlots[i].OnSlotPressed += HandleSlotPressed;
+            invArray[i].gameObject.name = $"Slot_{i}";
+            invArray[i].OnSlotPressed += HandleSlotPressed;
         }
     }
 
