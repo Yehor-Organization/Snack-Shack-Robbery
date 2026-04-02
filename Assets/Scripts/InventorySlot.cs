@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public class InventorySlot : MonoBehaviour
 {
     public event Action<InventorySlot> OnSlotPressed;
+    public bool IsSelectable = true;
 
     [SerializeField] private Color selectedColor;
 
@@ -16,9 +17,10 @@ public class InventorySlot : MonoBehaviour
     [SerializeField] private Image frame;
     [SerializeField] private Button button;
 
-    private int amount;
+    
     private Color defaultColor;
     public Item Item { get; private set; }
+    public int Amount { get; private set; }
 
     void Awake()
     {
@@ -29,67 +31,71 @@ public class InventorySlot : MonoBehaviour
         button.onClick.AddListener(OnButtonClicked);
     }
 
-    public bool AddItem(Item item) { 
+    public bool AddItems(Item item, int amoutToAdd = 1) {
+        if (item != null || amoutToAdd > 0) {
+            bool Null = this.Item == null;
+            int newAmount = Amount + amoutToAdd;
+            bool ableToAdd = Null || !Null && this.Item.ItemID == item.ItemID && newAmount <= this.Item.MaxAmountStacked;
 
-    bool isFull = this.Item != null;
-    bool ableToAdd = !isFull || isFull && this.Item.ItemID == item.ItemID && amount < this.Item.MaxAmountStacked;
-
-        if (ableToAdd)
-        {
-            this.Item = item;
-            image.GetComponent<Image>().sprite = item.Icon;
-            amount++;
-            amountText.GetComponent<TextMeshProUGUI>().text = amount.ToString();
-            image.SetActive(true);
-            amountUI.SetActive(true);
+            if (ableToAdd)
+            {
+                this.Item = item;
+                image.GetComponent<Image>().sprite = item.Icon;
+                Amount = newAmount;
+                amountText.GetComponent<TextMeshProUGUI>().text = Amount.ToString();
+                image.SetActive(true);
+                amountUI.SetActive(true);
+            }
+            return ableToAdd;
         }
-        return ableToAdd;
+        return false;
     }
 
-    public Item RemoveItem()
+    public (Item, int) RemoveItems(int amountToRemove = 1)
     {
         Item itemToBeRemoved = Item;
-        bool isNotEmpty = itemToBeRemoved != null;
-        bool ableToRemove= isNotEmpty && amount > 0;
-
-        if (ableToRemove)
+        bool isNotEmpty = itemToBeRemoved != null && amountToRemove != null;
+        if (isNotEmpty)
         {
-            if (amount > 1)
+            int newAmount = Amount - amountToRemove;
+            bool ableToRemove = newAmount >= 0;
+
+            if (ableToRemove)
             {
-                amount--;
-                amountText.GetComponent<TextMeshProUGUI>().text = amount.ToString();
+                if (newAmount < 1)
+                {               
+                    Item = null;
+                    image.GetComponent<Image>().sprite = null;
+                    amountText.GetComponent<TextMeshProUGUI>().text = Amount.ToString();
+                    image.SetActive(false);
+                    amountUI.SetActive(false);
+                }
+                Amount = newAmount;
+                amountText.GetComponent<TextMeshProUGUI>().text = Amount.ToString();
+
             }
-            else
-            {
-                amount = 0;
-                Item = null;
-                image.GetComponent<Image>().sprite = null;
-                amountText.GetComponent<TextMeshProUGUI>().text = amount.ToString();
-                image.SetActive(false);
-                amountUI.SetActive(false);
-            }
-   
         }
-        return itemToBeRemoved;
+        return (itemToBeRemoved, amountToRemove);
     }
 
     private void OnButtonClicked()
     {
-        Debug.Log("OnButtonClicked");
         OnSlotPressed?.Invoke(this);
     }
 
     public void Select(bool select)
     {
-        if (select)
-        {
-            frame.color = selectedColor;
-            Debug.Log("Slot Selected");
-        }
-        else
-        {
-            frame.color = defaultColor;
-            Debug.Log("Slot Deselected");
+        if (IsSelectable) {
+            if (select)
+            {
+                frame.color = selectedColor;
+                Debug.Log("Slot Selected");
+            }
+            else
+            {
+                frame.color = defaultColor;
+                Debug.Log("Slot Deselected");
+            }
         }
     }
 }

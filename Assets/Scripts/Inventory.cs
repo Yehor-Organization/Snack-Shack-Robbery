@@ -1,7 +1,8 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using System;
 using UnityEngine.UI;
+using static UnityEditor.Timeline.Actions.MenuPriority;
 
 public class Inventory : MonoBehaviour
 {
@@ -37,7 +38,7 @@ public class Inventory : MonoBehaviour
         foreach (var slot in handSlots)
         {
 
-            if (slot.AddItem(item))
+            if (slot.AddItems(item))
             {
                 return true;
             }
@@ -47,50 +48,28 @@ public class Inventory : MonoBehaviour
 
     private void OnHand()
     {
-        Debug.Log("Hi");
         if (handSlots[0] != null && SelectedSlot != null)
         {
-            Item handItem = handSlots[0].Item;
-            Item selectedSlotItem = SelectedSlot.Item;
 
-            if (handItem != null)
-            {
-                bool added = SelectedSlot.AddItem(handItem);
-                if (added || handItem & selectedSlotItem) 
-                {
-                    handSlots[0].RemoveItem();
-                }
-            }
+            var handItems = (item: handSlots[0].Item, amount: handSlots[0].Amount);
+            var SelectedSlotItems = (item: SelectedSlot.Item, amount: SelectedSlot.Amount);
 
-            if (selectedSlotItem != null)
-            {
-                bool added = handSlots[0].AddItem(selectedSlotItem);
+            handSlots[0].RemoveItems(handItems.amount);
+            SelectedSlot.RemoveItems(SelectedSlotItems.amount);
 
-                if (added)
-                {
-                    SelectedSlot.RemoveItem();
-                }
-            }
-
-
-            if (selectedSlotItem != null && handItem != null)
-            {
-                SelectedSlot.RemoveItem();
-                handSlots[0].RemoveItem();
-
-                SelectedSlot.AddItem(handItem);
-                handSlots[0].AddItem(selectedSlotItem);
-            }
-
+            handSlots[0].AddItems(SelectedSlotItems.item, SelectedSlotItems.amount);
+            SelectedSlot.AddItems(handItems.item, handItems.amount);
 
         }
+
     }
 
     public Item RemoveItemFromSelectedSlot()
     {
         if (handSlots[0] != null)
         {
-            return handSlots[0].RemoveItem();
+            var (item, amount) = handSlots[0].RemoveItems();
+            return item;
         }
         else
         {
@@ -131,12 +110,12 @@ public class Inventory : MonoBehaviour
     {
         Debug.Log("BuildWholeInventory");
         inventorySlots = RebuildSlots(Main, InventorySize);
-        handSlots = RebuildSlots(Hands, HandsCount);
+        handSlots = RebuildSlots(Hands, HandsCount, false);
     }
 
 
 
-    InventorySlot[] RebuildSlots(GameObject root, int slotCount)
+    InventorySlot[] RebuildSlots(GameObject root, int slotCount, bool isSelectable = true)
     {
         if (this == null || root == null || InventorySlotPrefab == null)
             return null;
@@ -155,31 +134,33 @@ public class Inventory : MonoBehaviour
 
             newArray[i].gameObject.name = $"Slot_{i}";
             newArray[i].OnSlotPressed += HandleSlotPressed;
+            newArray[i].IsSelectable = isSelectable;
         }
 
         return newArray;
     }
 
-private void HandleSlotPressed(InventorySlot slot)
-{
-    Debug.Log($"HandleSlotPressed called with slot");
+    private void HandleSlotPressed(InventorySlot slot)
+    {
+    
+        if (!slot.IsSelectable)
+        {
+            return;
+        }
 
-    if (SelectedSlot != null)
-    {
-        Debug.Log($"Deselecting previously selected slot: {SelectedSlot.gameObject.name}");
-        SelectedSlot.Select(false);
-    }
+        if (SelectedSlot != null)
+        {
+            SelectedSlot.Select(false);
+        }
 
-    if (SelectedSlot != slot)
-    {
-        SelectedSlot = slot;
-        SelectedSlot.Select(true);
-        Debug.Log($"Selected new slot: {SelectedSlot.gameObject.name}");
+        if (SelectedSlot != slot)
+        {
+            SelectedSlot = slot;
+            SelectedSlot.Select(true);
+        }
+        else
+        {
+            SelectedSlot = null;
+        }
     }
-    else
-    {
-        SelectedSlot = null;
-        Debug.Log("Clicked the same slot again, now deselected");
-    }
-}
 }

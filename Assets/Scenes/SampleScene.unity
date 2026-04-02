@@ -821,7 +821,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &149641698
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7304,6 +7304,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c04bbea64622b1843a26b78a250f50b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
+  IsSelectable: 1
   selectedColor: {r: 0.18039216, g: 0.18039216, b: 0.18039216, a: 1}
   image: {fileID: 1465649582}
   amountText: {fileID: 860485756}
@@ -8908,6 +8909,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c04bbea64622b1843a26b78a250f50b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
+  IsSelectable: 1
   selectedColor: {r: 0.18039216, g: 0.18039216, b: 0.18039216, a: 1}
   image: {fileID: 447252605}
   amountText: {fileID: 566251867}
@@ -9591,6 +9593,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c04bbea64622b1843a26b78a250f50b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySlot
+  IsSelectable: 1
   selectedColor: {r: 0.18039216, g: 0.18039216, b: 0.18039216, a: 1}
   image: {fileID: 659821627}
   amountText: {fileID: 1926812990}
