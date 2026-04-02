@@ -28,6 +28,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private GameObject crosshair;
     [SerializeField] private Inventory inventory;
     [SerializeField] private Toggle sprintToggle;
+    [SerializeField] private Toggle placeToggle;
 
     private Rigidbody rb;
     private float maxSpeed;
@@ -97,7 +98,7 @@ private void HandleMobileTap()
             {
                 Ray ray = cam.GetComponent<Camera>().ScreenPointToRay(touch.screenPosition);
 
-                if (inventory.SelectedSlot == null)
+                if (placeToggle.isOn)
                 {
                     if (Physics.Raycast(ray, out RaycastHit hit, interactRange) && hit.collider != null)
                     {
