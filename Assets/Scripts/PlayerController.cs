@@ -113,10 +113,11 @@ private void HandleMobileTap()
                 }
                 else
                 {
-                    Item itemToPlace = inventory.RemoveItemFromSelectedSlot();
-                    if (itemToPlace != null && itemToPlace.Prefab != null)
+                    if (Physics.Raycast(ray, out RaycastHit hitPlace, interactRange))
                     {
-                        if (Physics.Raycast(ray, out RaycastHit hitPlace, interactRange))
+                        Item itemToPlace = inventory.RemoveItemFromSelectedSlot();
+
+                        if (itemToPlace != null && itemToPlace.Prefab != null)
                         {
                             GameObject obj = Instantiate(itemToPlace.Prefab, hitPlace.point, Quaternion.identity);
                             obj.transform.up = hitPlace.normal;
@@ -127,14 +128,13 @@ private void HandleMobileTap()
                                 instance = obj.AddComponent<ItemInstance>();
                                 instance.item = itemToPlace;
                             }
-                       
 
                             Debug.Log($"Placed item: {itemToPlace.ItemName}");
                         }
-                        else
-                        {
-                            Debug.Log("No valid surface to place item.");
-                        }
+                    }
+                    else
+                    {
+                        Debug.Log("No valid surface to place item.");
                     }
                 }
             }
