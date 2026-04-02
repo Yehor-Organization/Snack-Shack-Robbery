@@ -83,9 +83,9 @@ public static class ItemDragHandler
         if (instance == null)
         {
             instance = Undo.AddComponent<ItemInstance>(obj);
+            instance.item = item;
         }
 
-        instance.item = item;
 
         Selection.activeGameObject = obj;
         Undo.RegisterCreatedObjectUndo(obj, "Spawn Item");

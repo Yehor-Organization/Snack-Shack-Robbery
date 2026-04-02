@@ -123,8 +123,11 @@ private void HandleMobileTap()
 
                             ItemInstance instance = obj.GetComponent<ItemInstance>();
                             if (instance == null)
+                            {
                                 instance = obj.AddComponent<ItemInstance>();
-                            instance.item = itemToPlace;
+                                instance.item = itemToPlace;
+                            }
+                       
 
                             Debug.Log($"Placed item: {itemToPlace.ItemName}");
                         }
@@ -185,8 +188,11 @@ private void HandleMobileTap()
                 GameObject obj = Instantiate(itemToPlace.Prefab, hit.point, Quaternion.identity);
                 obj.transform.up = hit.normal;
                 ItemInstance instance = obj.GetComponent<ItemInstance>();
-                instance = obj.AddComponent<ItemInstance>();
-                instance.item = itemToPlace;         
+                if (instance == null)
+                {
+                    instance = obj.AddComponent<ItemInstance>();
+                    instance.item = itemToPlace;
+                }
 
                 Debug.Log($"Placed item: {itemToPlace.ItemName}");
             }

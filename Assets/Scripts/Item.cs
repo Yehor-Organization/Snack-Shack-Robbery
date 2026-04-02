@@ -8,8 +8,8 @@ using System.Linq;
 public class Item : ScriptableObject
 {
     //Just to see in editor
-    [SerializeField] private int itemID;
-    public int ItemID { get; private set; } = -1;
+    [SerializeField, ReadOnly] private int itemID;
+    public int ItemID => itemID;
     public string ItemName;
     public Sprite Icon;
     public int MaxAmountStacked;
@@ -19,34 +19,47 @@ public class Item : ScriptableObject
 #if UNITY_EDITOR
     private void OnValidate()
     {
-        // If ItemID is 0 (default), assign a unique one
-        if (ItemID == -1)
+        if (itemID < 0 || IsDuplicateID(itemID))
         {
-            ItemID = GenerateUniqueID();
-            EditorUtility.SetDirty(this); // mark asset as dirty so it saves
+            itemID = GenerateUniqueID();
+            EditorUtility.SetDirty(this);
+            AssetDatabase.SaveAssets();
         }
-        itemID = ItemID;
-
     }
     private int GenerateUniqueID()
     {
-        // Find all items in the project
         string[] guids = AssetDatabase.FindAssets("t:Item");
-        int maxID = -1; // start from -1 to allow 0 as valid ID
+
+        var usedIDs = guids
+            .Select(guid => AssetDatabase.LoadAssetAtPath<Item>(AssetDatabase.GUIDToAssetPath(guid)))
+            .Where(item => item != null && item != this)
+            .Select(item => item.ItemID)
+            .ToHashSet();
+
+        int newID = 0;
+        while (usedIDs.Contains(newID))
+            newID++;
+
+        return newID;
+    }
+
+    private bool IsDuplicateID(int id)
+    {
+        string[] guids = AssetDatabase.FindAssets("t:Item");
 
         foreach (string guid in guids)
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
             Item existingItem = AssetDatabase.LoadAssetAtPath<Item>(path);
+
             if (existingItem != null && existingItem != this)
             {
-                // Ignore uninitialized items (-1)
-                if (existingItem.ItemID > maxID)
-                    maxID = existingItem.ItemID;
+                if (existingItem.ItemID == id)
+                    return true;
             }
         }
 
-        return maxID + 1; // next unique ID
+        return false;
     }
 #endif
 }
