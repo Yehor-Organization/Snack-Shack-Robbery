@@ -7,12 +7,13 @@ using static UnityEditor.Timeline.Actions.MenuPriority;
 public class Inventory : MonoBehaviour
 {
     public int InventorySize = 2;
-    public int HandsCount = 1;
+    public int HandsInvCount = 1;
 
-    [SerializeField] private GameObject Main;
-    [SerializeField] private GameObject Hands;
+    [SerializeField] private GameObject MainInv;
+    [SerializeField] private GameObject HandsInv;
     [SerializeField] private GameObject InventorySlotPrefab;
     [SerializeField] private Button swapButton;
+    [SerializeField] private GameObject Hand;
 
 
     private InventorySlot[] inventorySlots;
@@ -40,10 +41,45 @@ public class Inventory : MonoBehaviour
 
             if (slot.AddItems(item))
             {
+                if (item.Prefab != null)
+                {
+                    GameObject obj = Instantiate(item.Prefab, Hand.transform);
+                    obj.transform.localPosition = Vector3.zero;
+
+                    Rigidbody rb = obj.GetComponentInChildren<Rigidbody>();
+                    if (rb != null)
+                    {
+                        rb.isKinematic = true;
+                        rb.useGravity = false;
+                    }
+
+                    ItemInstance instance = obj.GetComponent<ItemInstance>();
+                    if (instance != null)
+                        instance.item = item;
+                }
                 return true;
             }
         }
         return false;
+    }
+
+    public Item RemoveItem()
+    {
+        if (handSlots[0] != null)
+        {
+            var (item, amount) = handSlots[0].RemoveItems();
+
+            if (Hand.transform.childCount > 0)
+            {
+                GameObject obj = Hand.transform.GetChild(0).gameObject;
+                Destroy(obj);
+            }
+            return item;
+        }
+        else
+        {
+            return null;
+        }
     }
 
     private void OnHand()
@@ -64,18 +100,7 @@ public class Inventory : MonoBehaviour
 
     }
 
-    public Item RemoveItemFromSelectedSlot()
-    {
-        if (handSlots[0] != null)
-        {
-            var (item, amount) = handSlots[0].RemoveItems();
-            return item;
-        }
-        else
-        {
-            return null;
-        }
-    }
+
 
     private void OnScrollWheel(InputValue value)
     {
@@ -109,8 +134,8 @@ public class Inventory : MonoBehaviour
     public void BuildWholeInventory()
     {
         Debug.Log("BuildWholeInventory");
-        inventorySlots = RebuildSlots(Main, InventorySize);
-        handSlots = RebuildSlots(Hands, HandsCount, false);
+        inventorySlots = RebuildSlots(MainInv, InventorySize);
+        handSlots = RebuildSlots(HandsInv, HandsInvCount, false);
     }
 
 

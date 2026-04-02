@@ -120,7 +120,7 @@ private void HandleMobileTap()
                 {
                     if (Physics.Raycast(ray, out RaycastHit hitPlace, interactRange))
                     {
-                        Item itemToPlace = inventory.RemoveItemFromSelectedSlot();
+                        Item itemToPlace = inventory.RemoveItem();
 
                         if (itemToPlace != null && itemToPlace.Prefab != null)
                         {
@@ -187,7 +187,7 @@ private void HandleMobileTap()
 
         if (Physics.Raycast(ray, out RaycastHit hit, interactRange))
         {
-            Item itemToPlace = inventory.RemoveItemFromSelectedSlot();
+            Item itemToPlace = inventory.RemoveItem();
 
             if (itemToPlace != null) {
                 GameObject obj = Instantiate(itemToPlace.Prefab, hit.point, Quaternion.identity);

@@ -3512,6 +3512,7 @@ Transform:
   m_Children:
   - {fileID: 554894714}
   - {fileID: 330585546}
+  - {fileID: 1073182388}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &728106184
@@ -5308,6 +5309,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemInstance
   item: {fileID: 11400000, guid: c5ea189a71e6f82479809729f45dbc22, type: 2}
   requiredChildName: Model
+--- !u!1 &1073182387
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1073182388}
+  m_Layer: 0
+  m_Name: Hand
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1073182388
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1073182387}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.64, y: 1.51, z: 0.64}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 725724191}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1073833405
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5992,17 +6024,18 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1156289473}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 22653465473585249a62f8e2d996a631, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryUI
   InventorySize: 2
-  HandsCount: 1
-  Main: {fileID: 60805632}
-  Hands: {fileID: 1712986276}
+  HandsInvCount: 1
+  MainInv: {fileID: 60805632}
+  HandsInv: {fileID: 1712986276}
   InventorySlotPrefab: {fileID: 6171290467301675638, guid: 7e8c786ee333d9841b721fe4ef9000e8, type: 3}
   swapButton: {fileID: 149641699}
+  Hand: {fileID: 1073182387}
 --- !u!114 &1156289481
 MonoBehaviour:
   m_ObjectHideFlags: 0

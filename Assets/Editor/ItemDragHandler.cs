@@ -7,35 +7,21 @@ public static class ItemDragHandler
     static ItemDragHandler()
     {
         SceneView.duringSceneGui += OnSceneGUI;
+        EditorApplication.hierarchyWindowItemOnGUI += OnHierarchyGUI; // 👈 NEW
     }
 
+    // ------------------------
+    // SCENE VIEW (your current)
+    // ------------------------
     private static void OnSceneGUI(SceneView sceneView)
     {
         Event e = Event.current;
 
-        // Only care about drag events
         if (e.type != EventType.DragUpdated && e.type != EventType.DragPerform)
             return;
 
-        // Check if dragging ScriptableObjects
-        if (DragAndDrop.objectReferences.Length == 0)
-            return;
+        if (!HasItem()) return;
 
-        bool hasItem = false;
-
-        foreach (var obj in DragAndDrop.objectReferences)
-        {
-            if (obj is Item)
-            {
-                hasItem = true;
-                break;
-            }
-        }
-
-        if (!hasItem)
-            return;
-
-        // Show copy cursor
         DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
 
         if (e.type == EventType.DragPerform)
@@ -45,16 +31,60 @@ public static class ItemDragHandler
             foreach (var obj in DragAndDrop.objectReferences)
             {
                 if (obj is Item item)
-                {
-                    SpawnItemInScene(item, sceneView);
-                }
+                    SpawnItemInScene(item, null);
             }
         }
 
         e.Use();
     }
 
-    private static void SpawnItemInScene(Item item, SceneView sceneView)
+    // ------------------------
+    // HIERARCHY (NEW)
+    // ------------------------
+    private static void OnHierarchyGUI(int instanceID, Rect rect)
+    {
+        Event e = Event.current;
+
+        if (!rect.Contains(e.mousePosition))
+            return;
+
+        if (e.type != EventType.DragUpdated && e.type != EventType.DragPerform)
+            return;
+
+        if (!HasItem()) return;
+
+        DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+
+        if (e.type == EventType.DragPerform)
+        {
+            DragAndDrop.AcceptDrag();
+
+            GameObject parent = EditorUtility.InstanceIDToObject(instanceID) as GameObject;
+
+            foreach (var obj in DragAndDrop.objectReferences)
+            {
+                if (obj is Item item)
+                    SpawnItemAsChild(item, parent);
+            }
+        }
+
+        e.Use();
+    }
+
+    private static bool HasItem()
+    {
+        foreach (var obj in DragAndDrop.objectReferences)
+        {
+            if (obj is Item)
+                return true;
+        }
+        return false;
+    }
+
+    // ------------------------
+    // SPAWN METHODS
+    // ------------------------
+    private static void SpawnItemInScene(Item item, GameObject parent)
     {
         if (item.Prefab == null)
         {
@@ -63,29 +93,54 @@ public static class ItemDragHandler
         }
 
         Ray ray = HandleUtility.GUIPointToWorldRay(Event.current.mousePosition);
-        Vector3 position;
 
+        Vector3 position;
         if (Physics.Raycast(ray, out RaycastHit hit))
-        {
-            position = hit.point; // 👈 where your mouse hits something
-        }
+            position = hit.point;
         else
-        {
-            // fallback if nothing is hit (like empty space)
             position = ray.origin + ray.direction * 5f;
-        }
+
         GameObject obj = (GameObject)PrefabUtility.InstantiatePrefab(item.Prefab);
         obj.transform.position = position;
 
-        // ✅ Ensure ItemInstance exists
+        if (parent != null)
+            obj.transform.SetParent(parent.transform);
+
+        SetupInstance(obj, item);
+    }
+
+    private static void SpawnItemAsChild(Item item, GameObject parent)
+    {
+        if (item.Prefab == null || parent == null) return;
+
+        GameObject obj = (GameObject)PrefabUtility.InstantiatePrefab(item.Prefab);
+
+        // Register FIRST so Undo captures everything after
+        Undo.RegisterCreatedObjectUndo(obj, "Spawn Item");
+
+        obj.transform.SetParent(parent.transform, worldPositionStays: false);
+        obj.transform.localPosition = Vector3.zero;
+        obj.transform.localRotation = Quaternion.identity;
+
+        ItemInstance instance = obj.GetComponent<ItemInstance>();
+        if (instance == null)
+            instance = Undo.AddComponent<ItemInstance>(obj);
+
+        instance.item = item;
+
+        Selection.activeGameObject = obj;
+    }
+
+    private static void SetupInstance(GameObject obj, Item item)
+    {
         ItemInstance instance = obj.GetComponent<ItemInstance>();
 
         if (instance == null)
         {
             instance = Undo.AddComponent<ItemInstance>(obj);
-            instance.item = item;
         }
 
+        instance.item = item;
 
         Selection.activeGameObject = obj;
         Undo.RegisterCreatedObjectUndo(obj, "Spawn Item");
