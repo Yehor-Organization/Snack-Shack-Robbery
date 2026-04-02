@@ -54,9 +54,11 @@ public class PlayerController : MonoBehaviour
         joystickUI.SetActive(false);
         crosshair.SetActive(true);
         sprintToggle.gameObject.SetActive(false);
+        placeToggle.gameObject.SetActive(false);
 #else
         crosshair.SetActive(false);
         sprintToggle.gameObject.SetActive(true);
+        placeToggle.gameObject.SetActive(true);
 #endif
 
     }

@@ -1,28 +1,41 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System;
+using static UnityEditor.Progress;
+using UnityEngine.UI;
 
-
-
-#if UNITY_EDITOR
-using UnityEditor;
-#endif
-
-[ExecuteAlways]
 public class Inventory : MonoBehaviour
 {
     public int InventorySize = 2;
     public int HandsCount = 1;
-    public GameObject Main;
-    public GameObject Hands;
-    public GameObject InventorySlotPrefab;
+
+    [SerializeField] private GameObject Main;
+    [SerializeField] private GameObject Hands;
+    [SerializeField] private GameObject InventorySlotPrefab;
+    [SerializeField] private Button swapButton;
+
+
     private InventorySlot[] inventorySlots;
     private InventorySlot[] handSlots;
 
     public InventorySlot SelectedSlot {get; private set ;}
 
+
+    void Awake()
+    {
+#if UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX
+        swapButton.gameObject.SetActive(false);
+#else
+        swapButton.gameObject.SetActive(true);
+#endif
+        swapButton.onClick.AddListener(OnHand);
+        BuildWholeInventory();
+        HandleSlotPressed(inventorySlots[0]);
+
+    }
+
     public bool AddItem(Item item) {
-        foreach (var slot in inventorySlots)
+        foreach (var slot in handSlots)
         {
 
             if (slot.AddItem(item))
@@ -33,11 +46,52 @@ public class Inventory : MonoBehaviour
         return false;
     }
 
+    private void OnHand()
+    {
+        Debug.Log("Hi");
+        if (handSlots[0] != null && SelectedSlot != null)
+        {
+            Item handItem = handSlots[0].Item;
+            Item selectedSlotItem = SelectedSlot.Item;
+
+            if (handItem != null)
+            {
+                bool added = SelectedSlot.AddItem(handItem);
+                if (added || handItem & selectedSlotItem) 
+                {
+                    handSlots[0].RemoveItem();
+                }
+            }
+
+            if (selectedSlotItem != null)
+            {
+                bool added = handSlots[0].AddItem(selectedSlotItem);
+
+                if (added)
+                {
+                    SelectedSlot.RemoveItem();
+                }
+            }
+
+
+            if (selectedSlotItem != null && handItem != null)
+            {
+                SelectedSlot.RemoveItem();
+                handSlots[0].RemoveItem();
+
+                SelectedSlot.AddItem(handItem);
+                handSlots[0].AddItem(selectedSlotItem);
+            }
+
+
+        }
+    }
+
     public Item RemoveItemFromSelectedSlot()
     {
-        if (SelectedSlot != null)
+        if (handSlots[0] != null)
         {
-            return SelectedSlot.RemoveItem();
+            return handSlots[0].RemoveItem();
         }
         else
         {
@@ -74,65 +128,59 @@ public class Inventory : MonoBehaviour
 
     }
 
-    void OnValidate()
+    public void BuildWholeInventory()
     {
-  
-
-#if UNITY_EDITOR
-        EditorApplication.delayCall += BuildWholeInventory;
-#endif
+        Debug.Log("BuildWholeInventory");
+        inventorySlots = RebuildSlots(Main, InventorySize);
+        handSlots = RebuildSlots(Hands, HandsCount);
     }
 
-    private void BuildWholeInventory()
-    {
-        RebuildSlots(Main, inventorySlots, InventorySize);
-        RebuildSlots(Hands, handSlots, HandsCount);
-    }
 
-    void Start()
-    {
-        BuildWholeInventory();
-    }
 
-    void RebuildSlots(GameObject root, InventorySlot[] invArray, int slotCount)
+    InventorySlot[] RebuildSlots(GameObject root, int slotCount)
     {
         if (this == null || root == null || InventorySlotPrefab == null)
-            return;
+            return null;
 
         for (int i = root.transform.childCount - 1; i >= 0; i--)
         {
             DestroyImmediate(root.transform.GetChild(i).gameObject);
         }
 
-        invArray = new InventorySlot[slotCount];
+        InventorySlot[] newArray = new InventorySlot[slotCount];
+
         for (int i = 0; i < slotCount; i++)
         {
-            invArray[i] = Instantiate(InventorySlotPrefab, root.transform).GetComponent<InventorySlot>();
+            newArray[i] = Instantiate(InventorySlotPrefab, root.transform)
+                .GetComponent<InventorySlot>();
 
-            invArray[i].gameObject.name = $"Slot_{i}";
-            invArray[i].OnSlotPressed += HandleSlotPressed;
+            newArray[i].gameObject.name = $"Slot_{i}";
+            newArray[i].OnSlotPressed += HandleSlotPressed;
         }
+
+        return newArray;
     }
 
-    private void HandleSlotPressed(InventorySlot slot)
+private void HandleSlotPressed(InventorySlot slot)
+{
+    Debug.Log($"HandleSlotPressed called with slot");
+
+    if (SelectedSlot != null)
     {
-        if (SelectedSlot != null)
-        {
-            SelectedSlot.Select(false);
-        }
-
-        if (SelectedSlot != slot)
-        {
-
-            SelectedSlot = slot;
-            SelectedSlot.Select(true);
-        }
-        else
-        {
-            SelectedSlot = null;
-        }
-        
-        
+        Debug.Log($"Deselecting previously selected slot: {SelectedSlot.gameObject.name}");
+        SelectedSlot.Select(false);
     }
 
+    if (SelectedSlot != slot)
+    {
+        SelectedSlot = slot;
+        SelectedSlot.Select(true);
+        Debug.Log($"Selected new slot: {SelectedSlot.gameObject.name}");
+    }
+    else
+    {
+        SelectedSlot = null;
+        Debug.Log("Clicked the same slot again, now deselected");
+    }
+}
 }
