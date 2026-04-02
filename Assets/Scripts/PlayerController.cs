@@ -38,6 +38,7 @@ public class PlayerController : MonoBehaviour
     private float lookY;
     private float currentPitch = 0f;
     private int lookFingerId = -1;
+    private HashSet<int> uiTouchFingerIds = new HashSet<int>();
     void Start()
     {
         rb = GetComponent<Rigidbody>();
@@ -251,33 +252,63 @@ private void HandleMobileTap()
         }
     }
 
+
+    bool IsTouchOverUI(Touch touch)
+    {
+        PointerEventData data = new PointerEventData(EventSystem.current);
+        data.position = touch.screenPosition;
+
+        List<RaycastResult> results = new List<RaycastResult>();
+        EventSystem.current.RaycastAll(data, results);
+
+        return results.Count > 0;
+    }
+
     void TrackLook()
     {
 #if UNITY_ANDROID || UNITY_IOS
 
         foreach (Touch t in Touch.activeTouches)
         {
-            // Skip joystick finger
-            if (t.finger.index == joystick.fingerId)
+            int id = t.finger.index;
+
+            // Cleanup when touch ends or is canceled
+            if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled)
+            {
+                uiTouchFingerIds.Remove(id);
+
+                if (id == lookFingerId)
+                    lookFingerId = -1;
+
+                continue; // no further processing for ended touches
+            }
+
+            // Record if this touch began over UI
+            if (t.phase == TouchPhase.Began)
+            {
+                if (EventSystem.current != null && IsTouchOverUI(t))
+                {
+                    uiTouchFingerIds.Add(id);
+                }
+            }
+
+            // Ignore fingers that started on UI
+            if (uiTouchFingerIds.Contains(id))
                 continue;
 
-            // Only move camera on touch move
+            // Skip joystick finger
+            if (id == joystick.fingerId)
+                continue;
+
+            // Camera movement
             if (t.phase == TouchPhase.Moved)
             {
                 lookX = t.delta.x;
                 lookY = t.delta.y;
-
-                // Mark this finger as the look finger so taps ignore it
-                lookFingerId = t.finger.index;
-            }
-
-            // Reset look finger when touch ends
-            if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled)
-            {
-                if (t.finger.index == lookFingerId)
-                    lookFingerId = -1;
+                lookFingerId = id;
             }
         }
+
 #else
         Vector2 delta = Mouse.current.delta.ReadValue();
         lookX = delta.x;
