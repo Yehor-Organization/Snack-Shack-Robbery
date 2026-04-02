@@ -1,12 +1,15 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.EnhancedTouch;
+using UnityEngine.UI;
 using static UnityEngine.Rendering.DebugUI;
 using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
+using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 public class PlayerController : MonoBehaviour
 {
@@ -24,6 +27,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private GameObject cam;
     [SerializeField] private GameObject crosshair;
     [SerializeField] private Inventory inventory;
+    [SerializeField] private Toggle sprintToggle;
 
     private Rigidbody rb;
     private float maxSpeed;
@@ -33,7 +37,7 @@ public class PlayerController : MonoBehaviour
     private float lookX;
     private float lookY;
     private float currentPitch = 0f;
-
+    private int lookFingerId = -1;
     void Start()
     {
         rb = GetComponent<Rigidbody>();
@@ -47,8 +51,10 @@ public class PlayerController : MonoBehaviour
 #if UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX
         joystickUI.SetActive(false);
         crosshair.SetActive(true);
+        sprintToggle.gameObject.SetActive(false);
 #else
         crosshair.SetActive(false);
+        sprintToggle.gameObject.SetActive(true);
 #endif
 
     }
@@ -56,12 +62,13 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         TrackMovement();
-        TrackLook();
-        Look();
+  
 #if UNITY_ANDROID || UNITY_IOS
-        Spring(joystick.isSprinting);
+        Spring(sprintToggle.isOn);
         HandleMobileTap();
 #endif
+        TrackLook();
+        Look();
     }
 
     void FixedUpdate()
@@ -69,57 +76,67 @@ public class PlayerController : MonoBehaviour
         Move();
     }
 
-    private void HandleMobileTap()
-    {
-        if (Touch.activeTouches.Count == 0)
-            return;
 
-        Touch firstTouch = Touch.activeTouches[0];
+private void HandleMobileTap()
+{
+    if (Touch.activeTouches.Count == 0)
+        return;
 
-        // Only handle taps
-        if (firstTouch.phase == UnityEngine.InputSystem.TouchPhase.Began)
+        foreach (Touch touch in Touch.activeTouches)
         {
-            Ray ray = cam.GetComponent<Camera>().ScreenPointToRay(firstTouch.screenPosition);
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return;
 
-            // Try to pick up item first (matches OnTake)
-            if (Physics.Raycast(ray, out RaycastHit hit, interactRange) && hit.collider != null)
+            if (touch.finger.index == lookFingerId)
             {
-                ItemInstance itemInstance = hit.collider.GetComponentInParent<ItemInstance>();
-                if (itemInstance != null && itemInstance.item != null)
-                {
-                    bool isFull = !inventory.AddItem(itemInstance.item);
-                    if (!isFull)
-                    {
-                        Destroy(itemInstance.gameObject);
-                        Debug.Log($"Picked up: {itemInstance.item.ItemName}");
-                    }
-                    return; // tapped an item, skip placement
-                }
+                break;
             }
-
-            // If no item, try placing (matches OnPlace)
-            Item itemToPlace = inventory.RemoveItemFromSelectedSlot();
-            if (itemToPlace != null && itemToPlace.Prefab != null)
+            if (touch.phase == UnityEngine.InputSystem.TouchPhase.Ended)
             {
-                if (Physics.Raycast(ray, out RaycastHit hitPlace, interactRange))
+                Ray ray = cam.GetComponent<Camera>().ScreenPointToRay(touch.screenPosition);
+
+                if (inventory.SelectedSlot == null)
                 {
-                    GameObject obj = Instantiate(itemToPlace.Prefab, hitPlace.point, Quaternion.identity);
-                    obj.transform.up = hitPlace.normal;
-
-                    ItemInstance instance = obj.GetComponent<ItemInstance>();
-                    if (instance == null)
-                        instance = obj.AddComponent<ItemInstance>();
-                    instance.item = itemToPlace;
-
-                    Debug.Log($"Placed item: {itemToPlace.ItemName}");
+                    if (Physics.Raycast(ray, out RaycastHit hit, interactRange) && hit.collider != null)
+                    {
+                        ItemInstance itemInstance = hit.collider.GetComponentInParent<ItemInstance>();
+                        if (itemInstance != null && itemInstance.item != null)
+                        {
+                            bool isFull = !inventory.AddItem(itemInstance.item);
+                            if (!isFull)
+                            {
+                                Destroy(itemInstance.gameObject);
+                                Debug.Log($"Picked up: {itemInstance.item.ItemName}");
+                            }
+                        }
+                    }
                 }
                 else
                 {
-                    Debug.Log("No valid surface to place item.");
+                    Item itemToPlace = inventory.RemoveItemFromSelectedSlot();
+                    if (itemToPlace != null && itemToPlace.Prefab != null)
+                    {
+                        if (Physics.Raycast(ray, out RaycastHit hitPlace, interactRange))
+                        {
+                            GameObject obj = Instantiate(itemToPlace.Prefab, hitPlace.point, Quaternion.identity);
+                            obj.transform.up = hitPlace.normal;
+
+                            ItemInstance instance = obj.GetComponent<ItemInstance>();
+                            if (instance == null)
+                                instance = obj.AddComponent<ItemInstance>();
+                            instance.item = itemToPlace;
+
+                            Debug.Log($"Placed item: {itemToPlace.ItemName}");
+                        }
+                        else
+                        {
+                            Debug.Log("No valid surface to place item.");
+                        }
+                    }
                 }
             }
         }
-    }
+}
     private void OnMove(InputValue movementValue)
     {
         Vector2 movementVector = movementValue.Get<Vector2>();
@@ -231,13 +248,27 @@ public class PlayerController : MonoBehaviour
     {
 #if UNITY_ANDROID || UNITY_IOS
 
-        foreach (UnityEngine.InputSystem.EnhancedTouch.Touch t in UnityEngine.InputSystem.EnhancedTouch.Touch.activeTouches)
+        foreach (Touch t in Touch.activeTouches)
         {
-            if (t.finger.index != joystick.fingerId && t.phase == UnityEngine.InputSystem.TouchPhase.Moved)
+            // Skip joystick finger
+            if (t.finger.index == joystick.fingerId)
+                continue;
+
+            // Only move camera on touch move
+            if (t.phase == TouchPhase.Moved)
             {
-                Vector2 delta = t.delta;
-                lookX = delta.x;
-                lookY = delta.y;
+                lookX = t.delta.x;
+                lookY = t.delta.y;
+
+                // Mark this finger as the look finger so taps ignore it
+                lookFingerId = t.finger.index;
+            }
+
+            // Reset look finger when touch ends
+            if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled)
+            {
+                if (t.finger.index == lookFingerId)
+                    lookFingerId = -1;
             }
         }
 #else

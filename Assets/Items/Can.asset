@@ -15,5 +15,5 @@ MonoBehaviour:
   itemID: 0
   ItemName: Can
   Icon: {fileID: 21300000, guid: 3a0de3ed6b3acc74db35a8e7b9919baf, type: 3}
-  MaxAmountStacked: 1
+  MaxAmountStacked: 2
   Prefab: {fileID: 3253772277906537912, guid: 06ad19e7069f0cf41830dbbaa28e7ba4, type: 3}

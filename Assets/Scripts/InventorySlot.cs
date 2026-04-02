@@ -14,6 +14,7 @@ public class InventorySlot : MonoBehaviour
     [SerializeField] private Color selectedColor;
 
     [SerializeField] private GameObject image;
+    [SerializeField] private TextMeshProUGUI amountText;
     [SerializeField] private GameObject amountUI;
     [SerializeField] private Image background;
     [SerializeField] private Image frame;
@@ -42,7 +43,7 @@ public class InventorySlot : MonoBehaviour
             this.Item = item;
             image.GetComponent<Image>().sprite = item.Icon;
             amount++;
-            amountUI.GetComponent<TextMeshProUGUI>().text = amount.ToString();
+            amountText.GetComponent<TextMeshProUGUI>().text = amount.ToString();
             image.SetActive(true);
             amountUI.SetActive(true);
         }
@@ -60,14 +61,14 @@ public class InventorySlot : MonoBehaviour
             if (amount > 1)
             {
                 amount--;
-                amountUI.GetComponent<TextMeshProUGUI>().text = amount.ToString();
+                amountText.GetComponent<TextMeshProUGUI>().text = amount.ToString();
             }
             else
             {
                 amount = 0;
                 Item = null;
                 image.GetComponent<Image>().sprite = null;
-                amountUI.GetComponent<TextMeshProUGUI>().text = amount.ToString();
+                amountText.GetComponent<TextMeshProUGUI>().text = amount.ToString();
                 image.SetActive(false);
                 amountUI.SetActive(false);
             }
