@@ -1,5 +1,6 @@
-﻿using UnityEngine;
-
+﻿using UnityEditor;
+using UnityEngine;
+[ExecuteAlways]
 public class SecurityCamera : MonoBehaviour
 {
     [Header("Camera Setup")]
@@ -62,67 +63,125 @@ public class SecurityCamera : MonoBehaviour
     private void OnDestroy()
     {
         if (fovMesh != null)
-            Destroy(fovMesh);
+        {
+            // Use DestroyImmediate in the Editor, and Destroy in Play Mode
+            if (Application.isPlaying)
+            {
+                Destroy(fovMesh);
+            }
+            else
+            {
+                DestroyImmediate(fovMesh);
+            }
+        }
     }
 
     private void GenerateMesh()
     {
-        if (cameraLense == null || fovMaterial == null) return;
+        if (FOV == null) FOV = this.gameObject;
 
-        if (fovMeshFilter == null || fovMeshRenderer == null)
+        // 1. Find or Create the GameObject
+        Transform existing = FOV.transform.Find("FOV_Cone");
+        GameObject fovObj;
+
+        if (existing == null)
         {
-            GameObject fovObj = new GameObject("FOV_Cone");
+            fovObj = new GameObject("FOV_Cone");
             fovObj.transform.SetParent(FOV.transform);
             fovObj.transform.localPosition = Vector3.zero;
             fovObj.transform.localRotation = Quaternion.identity;
-
-            fovMeshFilter = fovObj.AddComponent<MeshFilter>();
-            fovMeshRenderer = fovObj.AddComponent<MeshRenderer>();
-
-            fovMeshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            fovMeshRenderer.receiveShadows = false;
-            fovMeshRenderer.material = fovMaterial;
+        }
+        else
+        {
+            fovObj = existing.gameObject;
         }
 
+        // 2. Assign components safely using the "Get or Add" pattern
+        fovMeshFilter = fovObj.GetComponent<MeshFilter>();
+        if (fovMeshFilter == null) fovMeshFilter = fovObj.AddComponent<MeshFilter>();
+
+        fovMeshRenderer = fovObj.GetComponent<MeshRenderer>();
+        if (fovMeshRenderer == null) fovMeshRenderer = fovObj.AddComponent<MeshRenderer>();
+
+        // 3. Setup Renderer properties ONLY if fovMeshRenderer is definitely not null
+        if (fovMeshRenderer != null)
+        {
+            fovMeshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            fovMeshRenderer.receiveShadows = false;
+
+            // Use sharedMaterial in Editor to avoid creating material instances constantly
+            if (fovMaterial != null)
+                fovMeshRenderer.sharedMaterial = fovMaterial;
+        }
+
+        // 4. Handle the Mesh asset itself
         if (fovMesh == null)
         {
             fovMesh = new Mesh();
             fovMesh.name = "SecurityCamera_FOVMesh";
+            fovMesh.MarkDynamic();
+        }
+
+        // Ensure the filter is actually pointing to our mesh
+        if (fovMeshFilter != null)
+        {
             fovMeshFilter.mesh = fovMesh;
         }
 
         UpdateFOVMeshData();
     }
-
     private void Update()
     {
-        if (rotates) CameraAnimation();
+        if (rotates && Application.isPlaying) CameraAnimation();
 
-        Detect();
+        // Only run detection in Play Mode or if you specifically want it in Editor
+        if (Application.isPlaying) Detect();
 
         if (showFOV)
+        {
+            // Check if the object was destroyed or if the reference is lost
+            if (fovMeshFilter == null || FOV.transform.Find("FOV_Cone") == null)
+            {
+                GenerateMesh();
+            }
             UpdateFOVMeshData();
+        }
+        else
+        {
+            // Cleanup when disabled
+            Transform existing = FOV.transform.Find("FOV_Cone");
+            if (existing != null)
+            {
+                if (Application.isPlaying) Destroy(existing.gameObject);
+                else DestroyImmediate(existing.gameObject);
+            }
+
+            // Explicitly clear references
+            fovMeshFilter = null;
+            fovMeshRenderer = null;
+            // Don't destroy fovMesh here, keep it in memory or handle in OnDestroy
+        }
     }
 
     private void UpdateFOVMeshData()
     {
-        if (fovMesh == null || cameraLense == null) return;
+        if (fovMesh == null || cameraLense == null || fovMeshFilter == null) return;
+
+        // Sync the FOV_Cone object to the Lens position/rotation
+        fovMeshFilter.transform.position = cameraLense.transform.position;
+        fovMeshFilter.transform.rotation = cameraLense.transform.rotation;
 
         int segments = Mathf.Max(3, fovSegments);
         float halfFovRad = (fov / 2f) * Mathf.Deg2Rad;
-
-        Vector3 forward = LensForward;
-        Vector3 right = cameraLense.transform.right;
-        Vector3 up = cameraLense.transform.up;
-
         float farRadius = Mathf.Tan(halfFovRad) * detectionRange;
-        Vector3 farCenter = LensPosition + forward * detectionRange;
 
         int vertCount = (segments * 2) + 2;
         Vector3[] vertices = new Vector3[vertCount];
+
         int originCenterIdx = vertCount - 2;
         int farCenterIdx = vertCount - 1;
 
+        // LOCAL coordinates relative to the fovMeshFilter transform
         vertices[originCenterIdx] = Vector3.zero;
         vertices[farCenterIdx] = Vector3.forward * detectionRange;
 
@@ -132,19 +191,24 @@ public class SecurityCamera : MonoBehaviour
             float cos = Mathf.Cos(angle);
             float sin = Mathf.Sin(angle);
 
-            Vector3 dir = (Vector3.right * cos + Vector3.up * sin);
+            // Calculate ring points in local space
+            Vector3 dir = new Vector3(cos, sin, 0);
 
+            // Near ring (around the lens)
             vertices[i] = dir * originRadius;
-            vertices[segments + i] = (Vector3.forward * detectionRange) + dir * farRadius;
+
+            // Far ring (at detection range)
+            vertices[segments + i] = (Vector3.forward * detectionRange) + (dir * farRadius);
         }
 
+        // Triangle generation logic
         int[] triangles = new int[segments * 12];
         int t = 0;
-
         for (int i = 0; i < segments; i++)
         {
             int next = (i + 1) % segments;
 
+            // Side faces
             triangles[t++] = i;
             triangles[t++] = next;
             triangles[t++] = segments + i;
@@ -153,27 +217,46 @@ public class SecurityCamera : MonoBehaviour
             triangles[t++] = segments + next;
             triangles[t++] = segments + i;
 
+            // Near cap (origin)
             triangles[t++] = originCenterIdx;
             triangles[t++] = i;
             triangles[t++] = next;
 
+            // Far cap
             triangles[t++] = farCenterIdx;
             triangles[t++] = segments + next;
             triangles[t++] = segments + i;
         }
 
+        fovMesh.Clear(); // Clear before re-assigning to avoid vertex count mismatches
         fovMesh.vertices = vertices;
         fovMesh.triangles = triangles;
         fovMesh.RecalculateNormals();
         fovMesh.RecalculateBounds();
 
+        if (!Application.isPlaying)
+        {
+            EditorUtility.SetDirty(fovMeshFilter);
+        }
+
+        // Color/PropertyBlock Update
+        UpdateMaterialProperties();
+    }
+
+    private void UpdateMaterialProperties()
+    {
+        if (fovMeshRenderer == null) return;
         if (propBlock == null) propBlock = new MaterialPropertyBlock();
 
         Color targetColor = isDetecting
             ? new Color(1f, 0f, 0f, 0.2f)
             : new Color(0f, 1f, 0f, 0.2f);
 
-        currentFovColor = Color.Lerp(currentFovColor, targetColor, Time.deltaTime * 10f);
+        // Only use Lerp if Application.isPlaying is true
+        if (Application.isPlaying)
+            currentFovColor = Color.Lerp(currentFovColor, targetColor, Time.deltaTime * 10f);
+        else
+            currentFovColor = targetColor;
 
         fovMeshRenderer.GetPropertyBlock(propBlock);
         propBlock.SetColor(BaseColorID, currentFovColor);

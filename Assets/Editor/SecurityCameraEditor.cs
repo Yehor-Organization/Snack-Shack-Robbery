@@ -37,20 +37,15 @@ public class SecurityCameraEditor : Editor
     {
         if (cam == null) return;
 
-        // Only proceed if essential references exist
-        if (cam.FOV == null || cam.fovMaterial == null || cam.cameraLense == null)
-            return;
+        // Register Undo so the creation/destruction doesn't break the scene state
+        Undo.RecordObject(cam, "Regenerate FOV");
 
-        // Delete old cone(s) safely
-        for (int i = cam.FOV.transform.childCount - 1; i >= 0; i--)
-        {
-            GameObject child = cam.FOV.transform.GetChild(i).gameObject;
-            if (child.name.Contains("FOV_Cone"))
-                DestroyImmediate(child);
-        }
-
-        // Call the private GenerateMesh() method via reflection
+        // Invoke GenerateMesh
         if (generateMeshMethod != null)
             generateMeshMethod.Invoke(cam, null);
+
+        // Force the scene to repaint so the mesh shows up instantly
+        EditorUtility.SetDirty(cam);
+        SceneView.RepaintAll();
     }
 }
