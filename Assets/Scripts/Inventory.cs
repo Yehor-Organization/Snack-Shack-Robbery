@@ -40,22 +40,7 @@ public class Inventory : MonoBehaviour
 
             if (slot.AddItems(item))
             {
-                if (item.Prefab != null)
-                {
-                    GameObject obj = Instantiate(item.Prefab, Hand.transform);
-                    obj.transform.localPosition = Vector3.zero;
-
-                    Rigidbody rb = obj.GetComponentInChildren<Rigidbody>();
-                    if (rb != null)
-                    {
-                        rb.isKinematic = true;
-                        rb.useGravity = false;
-                    }
-
-                    ItemInstance instance = obj.GetComponent<ItemInstance>();
-                    if (instance != null)
-                        instance.item = item;
-                }
+                AddToHand(item);
                 return true;
             }
         }
@@ -67,17 +52,45 @@ public class Inventory : MonoBehaviour
         if (handSlots[0] != null)
         {
             var (item, amount) = handSlots[0].RemoveItems();
+            ClearHand();
 
-            if (Hand.transform.childCount > 0)
-            {
-                GameObject obj = Hand.transform.GetChild(0).gameObject;
-                Destroy(obj);
-            }
             return item;
         }
         else
         {
             return null;
+        }
+    }
+
+    void AddToHand(Item item)
+    {
+        if (item != null && item.Prefab != null)
+        {
+            GameObject obj = Instantiate(item.Prefab, Hand.transform);
+            obj.transform.localPosition = Vector3.zero;
+            Rigidbody rb = obj.GetComponentInChildren<Rigidbody>();
+
+            if (rb != null)
+            {
+                rb.isKinematic = true;
+                rb.useGravity = false;
+            }
+
+            ItemInstance instance = obj.GetComponent<ItemInstance>();
+            if (instance != null)
+                instance.item = item;
+        }
+
+       
+
+    }
+
+    void ClearHand()
+    {
+        if (Hand.transform.childCount > 0)
+        {
+            GameObject obj = Hand.transform.GetChild(0).gameObject;
+            Destroy(obj);
         }
     }
 
@@ -94,6 +107,9 @@ public class Inventory : MonoBehaviour
 
             handSlots[0].AddItems(SelectedSlotItems.item, SelectedSlotItems.amount);
             SelectedSlot.AddItems(handItems.item, handItems.amount);
+
+            ClearHand();
+            AddToHand(SelectedSlotItems.item);
 
         }
 

@@ -121,7 +121,11 @@ private void HandleMobileTap()
                         if (itemToPlace != null && itemToPlace.Prefab != null)
                         {
                             GameObject obj = Instantiate(itemToPlace.Prefab, hitPlace.point, Quaternion.identity);
+
+                            // Align with surface and player rotation
                             obj.transform.up = hitPlace.normal;
+                            Vector3 forwardOnPlane = Vector3.ProjectOnPlane(transform.forward, hitPlace.normal).normalized;
+                            obj.transform.forward = forwardOnPlane;
 
                             ItemInstance instance = obj.GetComponent<ItemInstance>();
                             if (instance == null)
@@ -185,9 +189,15 @@ private void HandleMobileTap()
         {
             Item itemToPlace = inventory.RemoveItem();
 
-            if (itemToPlace != null) {
+            if (itemToPlace != null)
+            {
                 GameObject obj = Instantiate(itemToPlace.Prefab, hit.point, Quaternion.identity);
+
+                // Align with surface and player rotation
                 obj.transform.up = hit.normal;
+                Vector3 forwardOnPlane = Vector3.ProjectOnPlane(transform.forward, hit.normal).normalized;
+                obj.transform.forward = forwardOnPlane;
+
                 ItemInstance instance = obj.GetComponent<ItemInstance>();
                 if (instance == null)
                 {

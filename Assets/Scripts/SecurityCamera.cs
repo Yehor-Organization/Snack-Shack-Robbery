@@ -234,11 +234,12 @@ public class SecurityCamera : MonoBehaviour
         fovMesh.RecalculateNormals();
         fovMesh.RecalculateBounds();
 
+#if UNITY_EDITOR
         if (!Application.isPlaying)
         {
             EditorUtility.SetDirty(fovMeshFilter);
         }
-
+#endif 
         // Color/PropertyBlock Update
         UpdateMaterialProperties();
     }
