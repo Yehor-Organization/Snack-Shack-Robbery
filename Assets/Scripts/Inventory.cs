@@ -13,6 +13,7 @@ public class Inventory : MonoBehaviour
     [SerializeField] private GameObject InventorySlotPrefab;
     [SerializeField] private Button swapButton;
     [SerializeField] private GameObject Hand;
+    [SerializeField] private Sprite handIcon;
 
 
     private InventorySlot[] inventorySlots;
@@ -149,13 +150,13 @@ public class Inventory : MonoBehaviour
     public void BuildWholeInventory()
     {
         Debug.Log("BuildWholeInventory");
-        inventorySlots = RebuildSlots(MainInv, InventorySize);
-        handSlots = RebuildSlots(HandsInv, HandsInvCount, false);
+        inventorySlots = RebuildSlots(MainInv, InventorySize, null);
+        handSlots = RebuildSlots(HandsInv, HandsInvCount, handIcon, false);
     }
 
 
 
-    InventorySlot[] RebuildSlots(GameObject root, int slotCount, bool isSelectable = true)
+    InventorySlot[] RebuildSlots(GameObject root, int slotCount, Sprite icon, bool isSelectable = true)
     {
         if (this == null || root == null || InventorySlotPrefab == null)
             return null;
@@ -175,6 +176,7 @@ public class Inventory : MonoBehaviour
             newArray[i].gameObject.name = $"Slot_{i}";
             newArray[i].OnSlotPressed += HandleSlotPressed;
             newArray[i].IsSelectable = isSelectable;
+            newArray[i].SetIcon(icon);
         }
 
         return newArray;

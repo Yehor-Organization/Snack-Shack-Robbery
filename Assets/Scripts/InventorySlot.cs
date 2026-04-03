@@ -16,8 +16,10 @@ public class InventorySlot : MonoBehaviour
     [SerializeField] private Image background;
     [SerializeField] private Image frame;
     [SerializeField] private Button button;
+    [SerializeField] private Image icon;
 
-    
+
+
     private Color defaultColor;
     public Item Item { get; private set; }
     public int Amount { get; private set; }
@@ -29,6 +31,20 @@ public class InventorySlot : MonoBehaviour
 
         defaultColor = frame.color;
         button.onClick.AddListener(OnButtonClicked);
+    }
+
+    public void SetIcon(Sprite icon)
+    {
+        this.icon.sprite = icon;
+
+        if (icon != null)
+        {
+            this.icon.gameObject.SetActive(true);
+        }
+        else
+        {
+            this.icon.gameObject.SetActive(false);
+        }
     }
 
     public bool AddItems(Item item, int amoutToAdd = 1) {
@@ -45,6 +61,8 @@ public class InventorySlot : MonoBehaviour
                 amountText.GetComponent<TextMeshProUGUI>().text = Amount.ToString();
                 image.SetActive(true);
                 amountUI.SetActive(true);
+                icon.gameObject.SetActive(false);
+                
             }
             return ableToAdd;
         }
@@ -69,6 +87,11 @@ public class InventorySlot : MonoBehaviour
                     amountText.GetComponent<TextMeshProUGUI>().text = Amount.ToString();
                     image.SetActive(false);
                     amountUI.SetActive(false);
+
+                    if (icon.sprite != null)
+                    {
+                        icon.gameObject.SetActive(true);
+                    }
                 }
                 Amount = newAmount;
                 amountText.GetComponent<TextMeshProUGUI>().text = Amount.ToString();
