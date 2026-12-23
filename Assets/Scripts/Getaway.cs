@@ -1,0 +1,68 @@
+using System.Collections;
+using UnityEngine;
+
+/// <summary>How the thief leaves: a vehicle to jump on, or an edge of the map to run past.</summary>
+public class Getaway : MonoBehaviour
+{
+    [Tooltip("Shown on screen, like \"Ride off\".")]
+    public string Action = "Drive off";
+    [Tooltip("Shown at the start of the mission and once everything is stolen.")]
+    public string Hint = "Get to the car.";
+    [Tooltip("No vehicle: just run into this box.")]
+    public bool OnFoot;
+    [Tooltip("Where the player's eyes are while riding.")]
+    public Transform Seat;
+    [SerializeField] private float acceleration = 4f;
+    [SerializeField] private float topSpeed = 13f;
+    [SerializeField] private float rideTime = 3.2f;
+    [Tooltip("Turns while driving off, in degrees per second.")]
+    [SerializeField] private float steer = 0f;
+
+    private bool leaving;
+    private bool wasInside;
+
+    private void Update()
+    {
+        GameManager game = GameManager.Instance;
+        PlayerController player = PlayerController.Instance;
+        if (!OnFoot || leaving || game == null || player == null || game.State != GameManager.EState.Playing) return;
+
+        Vector3 local = transform.InverseTransformPoint(player.transform.position);
+        bool inside = Mathf.Abs(local.x) < 0.5f && Mathf.Abs(local.z) < 0.5f;
+        if (inside && !wasInside) TryLeave();
+        wasInside = inside;
+    }
+
+    public void TryLeave()
+    {
+        GameManager game = GameManager.Instance;
+        if (leaving || game.State != GameManager.EState.Playing) return;
+
+        if (!game.ObjectivesComplete())
+        {
+            GameHUD.Instance?.Toast("Not yet! You still need more loot, and it must be hidden, not in your hand.");
+            return;
+        }
+
+        leaving = true;
+        if (OnFoot) game.Pass();
+        else StartCoroutine(Ride(game));
+    }
+
+    private IEnumerator Ride(GameManager game)
+    {
+        game.IsEscaping = true;
+        PlayerController.Instance.RideOn(Seat);
+        foreach (Collider part in GetComponentsInChildren<Collider>()) part.enabled = false;
+
+        float speed = 0f;
+        for (float t = 0f; t < rideTime; t += Time.deltaTime)
+        {
+            speed = Mathf.MoveTowards(speed, topSpeed, acceleration * Time.deltaTime);
+            transform.Rotate(0f, steer * Mathf.Min(1f, speed / 4f) * Time.deltaTime, 0f);
+            transform.position += transform.forward * speed * Time.deltaTime;
+            yield return null;
+        }
+        game.Pass();
+    }
+}

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -47,11 +47,16 @@ public class InventorySlot : MonoBehaviour
         }
     }
 
+    public bool CanAdd(Item item, int amountToAdd = 1)
+    {
+        if (item == null || amountToAdd <= 0) return false;
+        return Item == null || Item == item && Amount + amountToAdd <= Item.MaxAmountStacked;
+    }
+
     public bool AddItems(Item item, int amoutToAdd = 1) {
-        if (item != null || amoutToAdd > 0) {
-            bool Null = this.Item == null;
+        if (item != null && amoutToAdd > 0) {
             int newAmount = Amount + amoutToAdd;
-            bool ableToAdd = Null || !Null && this.Item.ItemID == item.ItemID && newAmount <= this.Item.MaxAmountStacked;
+            bool ableToAdd = CanAdd(item, amoutToAdd);
 
             if (ableToAdd)
             {
@@ -72,7 +77,7 @@ public class InventorySlot : MonoBehaviour
     public (Item, int) RemoveItems(int amountToRemove = 1)
     {
         Item itemToBeRemoved = Item;
-        bool isNotEmpty = itemToBeRemoved != null && amountToRemove != null;
+        bool isNotEmpty = itemToBeRemoved != null && amountToRemove > 0;
         if (isNotEmpty)
         {
             int newAmount = Amount - amountToRemove;
@@ -112,12 +117,10 @@ public class InventorySlot : MonoBehaviour
             if (select)
             {
                 frame.color = selectedColor;
-                Debug.Log("Slot Selected");
             }
             else
             {
                 frame.color = defaultColor;
-                Debug.Log("Slot Deselected");
             }
         }
     }

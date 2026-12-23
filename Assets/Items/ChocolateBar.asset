@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Item
   itemID: 1
   ItemName: ChocolateBar
-  Icon: {fileID: 21300000, guid: e8c487ee49d99a14aa9933079a00cc41, type: 3}
+  Icon: {fileID: 21300000, guid: 625d0d8760a2ea846bc632aa1905c77e, type: 3}
   MaxAmountStacked: 4
   Prefab: {fileID: 6199384944797410672, guid: 372c57af19181ea47bf94afc85612f3c, type: 3}
+  ShelfSpacing: 0.42
+  ShelfTurn: 90

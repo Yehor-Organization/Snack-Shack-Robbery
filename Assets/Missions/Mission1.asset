@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34cc9d64819e1b447b125a09ea6659cf, type: 3}
+  m_Name: Mission1
+  m_EditorClassIdentifier: Assembly-CSharp::Mission
+  Title: Easy Pickings
+  Scene: Farm
+  Place: Old farm
+  Description: Grab a cherry pie while Jo isn't looking.
+  Objectives:
+  - Item: {fileID: 11400000, guid: 139ca2f2f1a07154e94af2e4b569ffb2, type: 2}
+    Amount: 1
+  TimeLimit: 0
+  Reward: 20
+  Guards: 1
+  Workers: 0
+  Customers: 2
+  Shoplifters: 0
+  HasBag: 0

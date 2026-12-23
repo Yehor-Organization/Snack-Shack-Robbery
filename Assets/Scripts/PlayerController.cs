@@ -9,6 +9,13 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 public class PlayerController : MonoBehaviour
 {
+#if UNITY_ANDROID || UNITY_IOS
+    public static bool IsTouch => true;
+#else
+    public static bool IsTouch => false;
+#endif
+
+    public static PlayerController Instance { get; private set; }
 
     [SerializeField] private float walkAcceleration = 30;
     [SerializeField] private float sprintAcceleration = 50;
@@ -17,6 +24,13 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float lookSpeed = .3f;
     [SerializeField] private float stopDamping = 0.9f;
     [SerializeField] private float interactRange = 3f;
+
+    [Header("Crouching")]
+    [SerializeField] private float crouchSpeed = 1.5f;
+    [SerializeField, Range(0.3f, 1f)] private float crouchHeight = 0.55f;
+
+    [Tooltip("A finger that moved further than this, in pixels, is a drag and not a tap.")]
+    [SerializeField] private float maxTapMovement = 30f;
 
     [SerializeField] private Joystick joystick;
     [SerializeField] private GameObject joystickUI;
@@ -34,42 +48,90 @@ public class PlayerController : MonoBehaviour
     private float lookX;
     private float lookY;
     private float currentPitch = 0f;
-    private int lookFingerId = -1;
     private HashSet<int> uiTouchFingerIds = new HashSet<int>();
+
+    private CapsuleCollider body;
+    private Camera playerCamera;
+    private Transform grabber;
+    private float standingHeight;
+    private Vector3 standingCenter;
+    private float standingCameraY;
+    private float suspiciousUntil;
+    private bool sprintHeld;
+    private InputAction crouchAction;
+
+    public bool IsCrouching { get; private set; }
+    /// <summary>Set by the on-screen crouch button.</summary>
+    public bool CrouchToggled { get; set; }
+    /// <summary>True for a moment after doing something a thief would do.</summary>
+    public bool IsSuspicious => Time.time < suspiciousUntil;
+    public Vector3 ChestPosition => body.bounds.center;
+    public Vector3 MoveDirection => transform.right * movementX + transform.forward * movementY;
+    public bool IsMoving => movementX != 0f || movementY != 0f;
+    public Camera Camera => playerCamera;
+    /// <summary>In the maize, in a bush, between the coats...</summary>
+    public bool IsHidden { get; private set; }
+    public bool IsRiding => seat != null;
+    private Transform seat;
+    public float InteractRange => interactRange;
+
+    void Awake()
+    {
+        Instance = this;
+        rb = GetComponent<Rigidbody>();
+        body = GetComponentInChildren<CapsuleCollider>();
+        playerCamera = cam.GetComponent<Camera>();
+        crouchAction = GetComponent<PlayerInput>().actions.FindAction("Player/Crouch");
+        standingHeight = body.height;
+        standingCenter = body.center;
+        standingCameraY = cam.transform.localPosition.y;
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
     void Start()
     {
-        rb = GetComponent<Rigidbody>();
-
         EnhancedTouchSupport.Enable();
 
         acceleration = walkAcceleration;
         maxSpeed = walkSpeed;
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-#if UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX
-        joystickUI.SetActive(false);
-        crosshair.SetActive(true);
-        sprintToggle.gameObject.SetActive(false);
-        placeToggle.gameObject.SetActive(false);
-#else
-        crosshair.SetActive(false);
-        sprintToggle.gameObject.SetActive(true);
-        placeToggle.gameObject.SetActive(true);
-#endif
 
+        joystickUI.SetActive(IsTouch);
+        crosshair.SetActive(!IsTouch);
+        sprintToggle.gameObject.SetActive(IsTouch);
+        placeToggle.gameObject.SetActive(IsTouch);
     }
 
     void Update()
     {
-  
+        if (!GameManager.IsPlaying)
+        {
+            movementX = 0f;
+            movementY = 0f;
+            lookX = 0f;
+            lookY = 0f;
+            return;
+        }
+
+        if (grabber != null)
+        {
+            FaceGrabber();
+            return;
+        }
+        IsHidden = seat == null && HideZone.Hides(transform.position, IsCrouching);
+
 #if UNITY_ANDROID || UNITY_IOS
-        Spring(sprintToggle.isOn);
+        sprintHeld = sprintToggle.isOn;
         HandleMobileTap();
 #endif
         TrackLook();
         Look();
         TrackMovement();
-
+        UpdateCrouch();
+        UpdateSpeed();
     }
 
     void FixedUpdate()
@@ -77,74 +139,139 @@ public class PlayerController : MonoBehaviour
         Move();
     }
 
+    /// <summary>Someone has hold of the player: no more walking, and the view swings round to them.</summary>
+    public void GrabbedBy(Transform who)
+    {
+        grabber = who;
+        movementX = movementY = lookX = lookY = 0f;
+    }
 
-private void HandleMobileTap()
-{
-    if (Touch.activeTouches.Count == 0)
-        return;
+    private void FaceGrabber()
+    {
+        Vector3 toFace = grabber.position + Vector3.up * 1.5f - cam.transform.position;
+        Quaternion yaw = Quaternion.LookRotation(Vector3.ProjectOnPlane(toFace, Vector3.up));
+        float ease = 1f - Mathf.Exp(-14f * Time.deltaTime);
+        transform.rotation = Quaternion.Slerp(transform.rotation, yaw, ease);
 
+        float pitch = -Mathf.Atan2(toFace.y, new Vector2(toFace.x, toFace.z).magnitude) * Mathf.Rad2Deg;
+        currentPitch = Mathf.Lerp(currentPitch, pitch, ease);
+        cam.transform.localEulerAngles = new Vector3(currentPitch, 0f, 0f);
+    }
+
+    /// <summary>Sits the player on the getaway vehicle. They can still look around.</summary>
+    public void RideOn(Transform on)
+    {
+        seat = on;
+        movementX = movementY = 0f;
+        rb.linearVelocity = Vector3.zero;
+        rb.isKinematic = true;
+        body.enabled = false;
+        transform.rotation = Quaternion.Euler(0f, on.eulerAngles.y, 0f);
+        currentPitch = 0f;
+        float height = cam.transform.localPosition.y;
+        transform.position = on.position + Vector3.down * height;
+        transform.SetParent(on, true);
+    }
+
+    public void MarkSuspicious(float seconds)
+    {
+        suspiciousUntil = Mathf.Max(suspiciousUntil, Time.time + seconds);
+    }
+
+    private void UpdateCrouch()
+    {
+        bool wantsCrouch = CrouchToggled || (crouchAction != null && crouchAction.IsPressed());
+
+        // Stay down while something is overhead.
+        if (IsCrouching && !wantsCrouch)
+        {
+            Vector3 feet = transform.position + Vector3.up * 0.5f;
+            wantsCrouch = Physics.SphereCast(feet, 0.3f, Vector3.up, out _, 1.2f, Vision.BlockingMask, QueryTriggerInteraction.Ignore);
+        }
+        IsCrouching = wantsCrouch;
+
+        float scale = IsCrouching ? crouchHeight : 1f;
+        body.height = standingHeight * scale;
+        // Keep the feet on the floor while the capsule shrinks.
+        body.center = standingCenter + Vector3.down * (standingHeight * (1f - scale) * 0.5f);
+
+        Vector3 position = cam.transform.localPosition;
+        position.y = Mathf.MoveTowards(position.y, standingCameraY * scale, 5f * Time.deltaTime);
+        cam.transform.localPosition = position;
+    }
+
+    private void UpdateSpeed()
+    {
+        bool sprinting = sprintHeld && !IsCrouching;
+        maxSpeed = IsCrouching ? crouchSpeed : sprinting ? sprintSpeed : walkSpeed;
+        acceleration = sprinting ? sprintAcceleration : walkAcceleration;
+    }
+
+    private void HandleMobileTap()
+    {
+        // Runs before TrackLook, which forgets fingers once they lift.
         foreach (Touch touch in Touch.activeTouches)
         {
-            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-                return;
+            if (touch.phase != TouchPhase.Ended) continue;
 
-            if (touch.finger.index == lookFingerId || touch.finger.index == joystick.fingerId)
-            {
-                break;
-            }
-            if (touch.phase == UnityEngine.InputSystem.TouchPhase.Ended)
-            {
-                Ray ray = cam.GetComponent<Camera>().ScreenPointToRay(touch.screenPosition);
+            int id = touch.finger.index;
+            if (uiTouchFingerIds.Contains(id) || id == joystick.fingerId) continue;
+            if ((touch.screenPosition - touch.startScreenPosition).magnitude > maxTapMovement) continue;
 
-                if (placeToggle.isOn)
-                {
-                    if (Physics.Raycast(ray, out RaycastHit hit, interactRange) && hit.collider != null)
-                    {
-                        ItemInstance itemInstance = hit.collider.GetComponentInParent<ItemInstance>();
-                        if (itemInstance != null && itemInstance.item != null)
-                        {
-                            bool isFull = !inventory.AddItem(itemInstance.item);
-                            if (!isFull)
-                            {
-                                Destroy(itemInstance.gameObject);
-                                Debug.Log($"Picked up: {itemInstance.item.ItemName}");
-                            }
-                        }
-                    }
-                }
-                else
-                {
-                    if (Physics.Raycast(ray, out RaycastHit hitPlace, interactRange))
-                    {
-                        Item itemToPlace = inventory.RemoveItem();
-
-                        if (itemToPlace != null && itemToPlace.Prefab != null)
-                        {
-                            GameObject obj = Instantiate(itemToPlace.Prefab, hitPlace.point, Quaternion.identity);
-
-                            // Align with surface and player rotation
-                            obj.transform.up = hitPlace.normal;
-                            Vector3 forwardOnPlane = Vector3.ProjectOnPlane(transform.forward, hitPlace.normal).normalized;
-                            obj.transform.forward = forwardOnPlane;
-
-                            ItemInstance instance = obj.GetComponent<ItemInstance>();
-                            if (instance == null)
-                            {
-                                instance = obj.AddComponent<ItemInstance>();
-                                instance.item = itemToPlace;
-                            }
-
-                            Debug.Log($"Placed item: {itemToPlace.ItemName}");
-                        }
-                    }
-                    else
-                    {
-                        Debug.Log("No valid surface to place item.");
-                    }
-                }
-            }
+            Ray ray = playerCamera.ScreenPointToRay(touch.screenPosition);
+            if (placeToggle.isOn) TryTake(ray);
+            else TryPlace(ray);
         }
-}
+    }
+
+    /// <summary>True when the crosshair is on a product close enough to take.</summary>
+    public bool IsAimingAtItem => FindItem(new Ray(cam.transform.position, cam.transform.forward)) != null;
+
+    private ItemInstance FindItem(Ray ray)
+    {
+        if (!Physics.Raycast(ray, out RaycastHit hit, interactRange, Vision.InteractMask)) return null;
+
+        ItemInstance itemInstance = hit.collider.GetComponentInParent<ItemInstance>();
+        return itemInstance != null && itemInstance.item != null ? itemInstance : null;
+    }
+
+    private void TryTake(Ray ray)
+    {
+        if (!GameManager.IsPlaying || inventory.IsHiding) return;
+
+        ItemInstance itemInstance = FindItem(ray);
+        if (itemInstance == null) return;
+
+        if (inventory.AddItem(itemInstance.item))
+        {
+            Destroy(itemInstance.gameObject);
+            Sfx.Pickup();
+        }
+        else
+        {
+            GameHUD.Instance?.Toast("Your hand is full.");
+        }
+    }
+
+    private void TryPlace(Ray ray)
+    {
+        if (!GameManager.IsPlaying || inventory.IsHiding) return;
+        if (!Physics.Raycast(ray, out RaycastHit hit, interactRange, Vision.InteractMask)) return;
+        if (hit.collider.GetComponentInParent<NPC>() != null) return;
+
+        Item itemToPlace = inventory.RemoveItem();
+        if (itemToPlace == null || itemToPlace.Prefab == null) return;
+
+        // Align with the surface and the way the player is facing.
+        Vector3 forward = Vector3.ProjectOnPlane(transform.forward, hit.normal);
+        if (forward.sqrMagnitude < 0.001f) forward = Vector3.ProjectOnPlane(Vector3.up, hit.normal);
+
+        GameObject obj = Instantiate(itemToPlace.Prefab, hit.point, Quaternion.LookRotation(forward, hit.normal));
+        ItemInstance instance = obj.GetComponent<ItemInstance>();
+        if (instance == null) instance = obj.AddComponent<ItemInstance>();
+        instance.item = itemToPlace;
+    }
+
     private void OnMove(InputValue movementValue)
     {
         Vector2 movementVector = movementValue.Get<Vector2>();
@@ -154,85 +281,18 @@ private void HandleMobileTap()
 
     private void OnTake(InputValue iV)
     {
-
-        Ray ray = new Ray(cam.transform.position, cam.transform.forward);
-        if (Physics.Raycast(ray, out RaycastHit hit, interactRange) && hit.collider != null)
-        {
-            ItemInstance itemInstance = hit.collider.GetComponentInParent<ItemInstance>();
-            if (itemInstance != null)
-            {
-                Item item = itemInstance.item;
-
-                if (item != null)
-                {
-                    bool isFull = !inventory.AddItem(item);
-                    if (!isFull)
-                    {
-                        Destroy(hit.collider.gameObject);
-                    }
-                }
-            }
-        }
-        else
-        {
-            Debug.Log("Nothing in range to destroy.");
-        }
-
+        // On touch screens a tap is handled by HandleMobileTap.
+        if (!IsTouch) TryTake(new Ray(cam.transform.position, cam.transform.forward));
     }
 
     private void OnPlace(InputValue iV)
     {
-        // Cast a ray from the camera forward
-        Ray ray = new Ray(cam.transform.position, cam.transform.forward);
-
-        if (Physics.Raycast(ray, out RaycastHit hit, interactRange))
-        {
-            Item itemToPlace = inventory.RemoveItem();
-
-            if (itemToPlace != null)
-            {
-                GameObject obj = Instantiate(itemToPlace.Prefab, hit.point, Quaternion.identity);
-
-                // Align with surface and player rotation
-                obj.transform.up = hit.normal;
-                Vector3 forwardOnPlane = Vector3.ProjectOnPlane(transform.forward, hit.normal).normalized;
-                obj.transform.forward = forwardOnPlane;
-
-                ItemInstance instance = obj.GetComponent<ItemInstance>();
-                if (instance == null)
-                {
-                    instance = obj.AddComponent<ItemInstance>();
-                    instance.item = itemToPlace;
-                }
-
-                Debug.Log($"Placed item: {itemToPlace.ItemName}");
-            }
-        }
-        else
-        {
-            Debug.Log("No valid surface to place item.");
-        }
+        if (!IsTouch) TryPlace(new Ray(cam.transform.position, cam.transform.forward));
     }
 
     private void OnSprint(InputValue value)
     {
-        bool isSprinting = value.Get<float>() > 0.5f;
-        Spring(isSprinting);
-    }
-
-    void Spring(bool isSprinting)
-    {
-
-        if (isSprinting)
-        {
-            maxSpeed = sprintSpeed;
-            acceleration = sprintAcceleration;
-        }
-        else
-        {
-            maxSpeed = walkSpeed;
-            acceleration = walkAcceleration;
-        }
+        sprintHeld = value.Get<float>() > 0.5f;
     }
 
     void TrackMovement()
@@ -245,6 +305,7 @@ private void HandleMobileTap()
 
     void Move()
     {
+        if (seat != null) return;
         Vector3 movement = transform.right * movementX + transform.forward * movementY;
         rb.AddForce(movement * acceleration);
 
@@ -286,9 +347,6 @@ private void HandleMobileTap()
             {
                 uiTouchFingerIds.Remove(id);
 
-                if (id == lookFingerId)
-                    lookFingerId = -1;
-
                 continue; // no further processing for ended touches
             }
 
@@ -314,11 +372,11 @@ private void HandleMobileTap()
             {
                 lookX = t.delta.x;
                 lookY = t.delta.y;
-                lookFingerId = id;
             }
         }
 
 #else
+        if (Mouse.current == null) return;
         Vector2 delta = Mouse.current.delta.ReadValue();
         lookX = delta.x;
         lookY = delta.y;

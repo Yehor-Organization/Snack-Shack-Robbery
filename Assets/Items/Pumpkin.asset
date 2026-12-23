@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ecbd4a465f35d54ba35013636bfb0bf, type: 3}
+  m_Name: Pumpkin
+  m_EditorClassIdentifier: Assembly-CSharp::Item
+  itemID: 5
+  ItemName: Pumpkin
+  Icon: {fileID: 21300000, guid: cd168edd203a04e408ea92ff34cd6596, type: 3}
+  MaxAmountStacked: 2
+  Prefab: {fileID: 3503374450341985162, guid: 2f3294519176b2443999f932ef30a402, type: 3}
+  ShelfSpacing: 0.48
+  ShelfTurn: 0

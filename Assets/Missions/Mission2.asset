@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34cc9d64819e1b447b125a09ea6659cf, type: 3}
+  m_Name: Mission2
+  m_EditorClassIdentifier: Assembly-CSharp::Mission
+  Title: Fill and Run
+  Scene: PetrolStation
+  Place: Petrol station
+  Description: Crisps and a soda. Mind the camera.
+  Objectives:
+  - Item: {fileID: 11400000, guid: 47b412e157c81b14abd0c3de1406fec8, type: 2}
+    Amount: 1
+  - Item: {fileID: 11400000, guid: a46e928f6871da1489830cc1ee80fcb4, type: 2}
+    Amount: 1
+  TimeLimit: 0
+  Reward: 35
+  Guards: 1
+  Workers: 1
+  Customers: 4
+  Shoplifters: 0
+  HasBag: 0

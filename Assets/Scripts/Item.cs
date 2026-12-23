@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using UnityEditor;
 #endif
 using UnityEngine;
@@ -14,16 +14,21 @@ public class Item : ScriptableObject
     public Sprite Icon;
     public int MaxAmountStacked;
     public GameObject Prefab;
+    [Tooltip("Room each one gets on a shelf, in metres.")]
+    public float ShelfSpacing = 0.5f;
+    [Tooltip("Turn that makes the front of the pack face the shopper.")]
+    public float ShelfTurn = 0f;
 
 
 #if UNITY_EDITOR
     private void OnValidate()
     {
+        // Import workers only read assets; giving out IDs is the editor's job.
+        if (AssetDatabase.IsAssetImportWorkerProcess()) return;
         if (itemID < 0 || IsDuplicateID(itemID))
         {
             itemID = GenerateUniqueID();
             EditorUtility.SetDirty(this);
-            AssetDatabase.SaveAssets();
         }
     }
     private int GenerateUniqueID()

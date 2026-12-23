@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34cc9d64819e1b447b125a09ea6659cf, type: 3}
+  m_Name: Mission5
+  m_EditorClassIdentifier: Assembly-CSharp::Mission
+  Title: The Big Heist
+  Scene: Supermarket
+  Place: Supermarket
+  Description: Fill the bag and get out before closing time.
+  Objectives:
+  - Item: {fileID: 11400000, guid: 63be4278edcb44441ae1fcd1f1ccfa8a, type: 2}
+    Amount: 2
+  - Item: {fileID: 11400000, guid: f01799a55deb99d489fbfbee03ad4a89, type: 2}
+    Amount: 3
+  - Item: {fileID: 11400000, guid: c5ea189a71e6f82479809729f45dbc22, type: 2}
+    Amount: 3
+  TimeLimit: 480
+  Reward: 150
+  Guards: 4
+  Workers: 3
+  Customers: 10
+  Shoplifters: 2
+  HasBag: 1
