@@ -143,6 +143,8 @@ jobs:
         uses: game-ci/unity-builder@v4
         with:
           targetPlatform: ${{ matrix.config.platform }}
+          # Unity 6000.7 editor images are only published as generation 4 (the action defaults to 3)
+          containerRegistryImageVersion: 4
           buildName: ${{ env.PRODUCT_NAME }}
           buildsPath: ${{ matrix.config.buildPath }}
           androidExportType: androidAppBundle
