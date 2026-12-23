@@ -7,7 +7,7 @@ public static class ItemDragHandler
     static ItemDragHandler()
     {
         SceneView.duringSceneGui += OnSceneGUI;
-        EditorApplication.hierarchyWindowItemOnGUI += OnHierarchyGUI; // 👈 NEW
+        EditorApplication.hierarchyWindowItemByEntityIdOnGUI += OnHierarchyGUI; // 👈 NEW
     }
 
     // ------------------------
@@ -41,7 +41,7 @@ public static class ItemDragHandler
     // ------------------------
     // HIERARCHY (NEW)
     // ------------------------
-    private static void OnHierarchyGUI(int instanceID, Rect rect)
+    private static void OnHierarchyGUI(EntityId entityId, Rect rect)
     {
         Event e = Event.current;
 
@@ -59,7 +59,7 @@ public static class ItemDragHandler
         {
             DragAndDrop.AcceptDrag();
 
-            GameObject parent = EditorUtility.InstanceIDToObject(instanceID) as GameObject;
+            GameObject parent = EditorUtility.EntityIdToObject(entityId) as GameObject;
 
             foreach (var obj in DragAndDrop.objectReferences)
             {
