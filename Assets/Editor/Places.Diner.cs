@@ -63,7 +63,7 @@ public static partial class Places
         foreach (float x in new[] { -8.1f, -5.7f, -3.3f, 3.3f, 5.7f, 8.1f }) k.Put("booth", x, 1.05f, 90f);
         k.Counter(-0.8f, 5f, 180f, 10.4f, 0.9f, 1.05f, "red", "cream", true, I("Burger"), I("Soda"), I("Pie"), I("Donuts"));
         k.Box(new Vector3(-0.8f, 0.9f, 4.53f), new Vector3(10.4f, 0.1f, 0.05f), "steel"); foreach (float x in new[] { -5.4f, -4.4f, -3.4f, -1.2f, -0.2f, 1.8f, 2.8f, 3.8f }) k.Put("stool", x, 4f, x * 30f);
-        k.Put("cat", 1.8f, 4f, 200f, 0.78f, false, 0.9f); k.Put("jukebox", -12.4f, 4.4f, 90f); k.Put("arcade", -12.4f, 6.2f, 90f); k.Put("rug", -10f, 4.6f, 0f, 0.03f, false);
+        k.Put("kitty_grey", 1.8f, 4f, 200f, 0.78f, false, 0.9f); k.Put("jukebox", -12.4f, 4.4f, 90f); k.Put("arcade", -12.4f, 6.2f, 90f); k.Put("rug", -10f, 4.6f, 0f, 0.03f, false);
         k.Table("table_plain", 9.6f, 5f, 90f, true, I("Pie"), I("Soda")); k.Put("chair_red", 11.2f, 3.7f, 200f); k.Put("vending", 12.4f, 6.6f, -90f); k.Put("plant", 5.4f, 6.8f); k.Put("popcorn_machine", 8.6f, 7f, 180f);
         k.Put("board_cup", 3f, 7.34f, 180f, 2.2f, false, 0.55f); k.Put("board_wanted", -11f, 7.34f, 180f, 2.3f, false, 0.5f); k.Put("poster_yum", 8.5f, 7.34f, 180f, -0.5f, false, 0.85f); k.Put("poster_pizza", -12.84f, 7f, 90f, -0.5f, false, 0.85f);
         k.Camera(12.7f, 2.95f, 7.2f, 235f);

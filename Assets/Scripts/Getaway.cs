@@ -41,6 +41,18 @@ public class Getaway : MonoBehaviour
         wasInside = inside;
     }
 
+    /// <summary>What it sounds like, from what it is.</summary>
+    private string Noise()
+    {
+        bool Is(params string[] kinds) { foreach (string kind in kinds) if (name.Contains(kind)) return true; return false; }
+        if (Is("horse", "camel")) return "hop";
+        if (Is("rocket", "saucer", "prop_plane", "pod", "cannon")) return "roar";
+        if (Is("boat", "raft", "duck", "canoe", "sub")) return "boat";
+        if (Is("bicycle", "pedal", "laundry", "soapbox", "rickshaw", "handcar", "windup", "coffin")) return "pedal";
+        if (Is("balloon", "carpet", "zip", "sled", "catapult", "swan", "cart_mine", "mine_cart")) return "whoosh";
+        return "engine";
+    }
+
     public void TryLeave()
     {
         GameManager game = GameManager.Instance;
@@ -60,6 +72,7 @@ public class Getaway : MonoBehaviour
     private IEnumerator Ride(GameManager game)
     {
         game.IsEscaping = true;
+        Sfx.Play(Noise(), 0.7f);
         PlayerController.Instance.RideOn(Seat);
         foreach (Collider part in GetComponentsInChildren<Collider>()) part.enabled = false;
         foreach (Transform wagon in towed)

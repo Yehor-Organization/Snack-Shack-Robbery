@@ -124,7 +124,7 @@ public static partial class Places
         foreach (float x in new[] { -1.4f, 0.2f, 1.8f, 3.4f }) { k.Box(new Vector3(x, 0.5f, -7.6f), new Vector3(0.22f, 1f, 1.1f), "steel", null, true); k.Box(new Vector3(x, 1.02f, -7.6f), new Vector3(0.24f, 0.04f, 1.12f), "leaf"); }
 
         // Break room and the copier corner
-        k.Put("kitchen", 18f, 6.5f, 180f); k.Put("fridge_home", 20.1f, 6.5f, 180f); k.Put("water_cooler", 15.9f, 6.6f, 180f); k.Put("vending", 23.45f, 6.2f, -90f); k.Put("arcade", 14.5f, -3.4f, 0f); k.Put("sofa", 19f, -3.2f, 0f); k.Put("booth", 22.9f, 1.4f, 0f); k.Put("cat", 19.4f, -3.05f, 30f, 0.46f, false);
+        k.Put("kitchen", 18f, 6.5f, 180f); k.Put("fridge_home", 20.1f, 6.5f, 180f); k.Put("water_cooler", 15.9f, 6.6f, 180f); k.Put("vending", 23.45f, 6.2f, -90f); k.Put("arcade", 14.5f, -3.4f, 0f); k.Put("sofa", 19f, -3.2f, 0f); k.Put("booth", 22.9f, 1.4f, 0f); k.Put("kitty_ginger", 19.4f, -3.05f, 30f, 0.46f, false);
         k.Table("table_plain", 16.4f, 1.6f, 80f, true, I("Donuts"), I("Soda"), I("Crisps")); k.Put("chair_red", 14.8f, 0.4f, 100f); k.Put("chair_red", 18f, 2.7f, -80f); k.Put("rug", 18.8f, -1.2f, 0f, 0.02f, false); k.Put("bin", 21.1f, 6.5f); k.Put("poster_pizza", 10.16f, 1.2f, 90f, -0.5f, false, 0.8f); k.Put("balloons", 11f, 6.2f, 0f, 0f, false); k.Put("bunting", 17f, 3.6f, 0f, -0.1f, false);
         k.Put("copier", 15.1f, 7.6f, 0f); k.Put("box", 14.1f, 7.6f, 10f, 0.24f, false, 0.6f); k.Put("box", 14.12f, 7.62f, 30f, 0.66f, false, 0.45f); k.Put("cork_board", 14.5f, 14.36f, 180f, 1.9f, false, 0.7f); k.Put("pallet_boxes", 14.9f, 13.8f, 90f, 0f, true, 0.7f);
         // The boss: big desk, bigger opinion of himself, and a putting green
@@ -140,7 +140,7 @@ public static partial class Places
         k.Path("tan", 1.8f, new Vector2(1f, 2.2f), new Vector2(1f, 5.2f)); k.Path("tan", 1.8f, new Vector2(0.6f, 14.8f), new Vector2(0.8f, 12.2f)); k.Path("tan", 1.6f, new Vector2(-7.8f, 8.5f), new Vector2(-2.6f, 8.6f)); k.Path("tan", 1.6f, new Vector2(9.8f, 9.8f), new Vector2(4.6f, 9f)); k.Disc(1f, 8.7f, 3.9f, 3.9f, "tan", 0.02f, 0.02f);
         k.Put("fountain", 1f, 8.7f); k.Put("picnic", 6.3f, 5.8f, 20f); BagPickup bag = k.Bag(6.3f, 0.77f, 5.8f);
         k.Bush(-5.4f, 4.4f, 0f); k.Bush(6.4f, 13.2f, 8f); k.Bush(-5.2f, 12.7f, 90f); k.Tree("tree", -3f, 5f, 0.9f); k.Tree("tree", 8.2f, 12f, 0.8f); k.Tree("tree", -2.8f, 13.2f, 0.75f); k.Put("bench", -3.6f, 10.6f, 140f); k.Put("topiary", -1.2f, 2.8f); k.Put("topiary", 3.4f, 2.8f);
-        k.Lamp(1f, 3.4f, 5f, 8f, 10f, street, false); k.Lamp(-1f, 3.4f, 12.4f, 7f, 9f, street, false); k.Put("lights_string", 5.6f, 4.2f, 0f, 0f, false); k.Put("cat", 6.6f, 10.8f, 200f, 0f, false);
+        k.Lamp(1f, 3.4f, 5f, 8f, 10f, street, false); k.Lamp(-1f, 3.4f, 12.4f, 7f, 9f, street, false); k.Put("lights_string", 5.6f, 4.2f, 0f, 0f, false); k.Put("kitty_black", 6.6f, 10.8f, 200f, 0f, false);
 
         // Terrace, plaza and street
         k.Put("picnic", 14f, -8f, 10f); k.Put("umbrella_teal", 14f, -8f, 0f, 0f, false); k.Put("picnic", 18.6f, -7.2f, -20f); k.Put("beach_umbrella", 18.6f, -7.2f, 0f, 0f, false); k.Put("popcorn_machine", 22.6f, -5f, 200f); k.Bush(22.4f, -10.6f, 0f); k.Bush(11.6f, -10.8f, 90f); k.Row("topiary", 15.4f, -11.4f, 0f, 3, 2.2f, 0f); k.Lamp(16.4f, 3f, -7.6f, 6f, 9f, street, false);

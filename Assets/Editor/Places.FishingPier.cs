@@ -45,7 +45,7 @@ public static partial class Places
         k.Slab(-20.4f, -3.4f, -11.6f, 4.9f, 3.06f, 0.1f, "cream"); k.Gable(-20.5f, -3.5f, -11.5f, 5f, 3.3f, 2.1f, "red", "shirt_blue"); k.Tiles(-20.4f, -3.4f, -11.6f, 4.9f, 0.9f, "card", "wood", 0.052f);
         k.Box(new Vector3(-11.6f, 1.6f, -3.4f), new Vector3(0.18f, 3.2f, 0.18f), "white", null, true); k.Put("fish", -13.1f, -2.1f, 45f, 2.62f, false, 3.4f);
         k.Counter(-18.3f, 1.4f, 90f, 3.6f, 0.9f, 1f, "teal", "wood", false, I("Fish"), I("Soda"), I("Fish")); k.Put("radio", -18.4f, 3.05f, 60f, 1f, false); k.LowShelf(-15f, 0.4f, 25f, I("Can"), I("Crisps"), I("Soda"));
-        k.Put("fridge_soda", -18.9f, -2.9f, 0f); k.Coats(-12.8f, 2.6f, 10f); k.Put("cork_board", -20.34f, 3.4f, 90f, 1.8f, false, 0.8f); k.Put("barrel_red", -19.9f, 4.3f); k.Put("stool", -19.6f, 0.8f); k.Put("cat", -18.3f, -0.05f, 70f, 1f, false);
+        k.Put("fridge_soda", -18.9f, -2.9f, 0f); k.Coats(-12.8f, 2.6f, 10f); k.Put("cork_board", -20.34f, 3.4f, 90f, 1.8f, false, 0.8f); k.Put("barrel_red", -19.9f, 4.3f); k.Put("stool", -19.6f, 0.8f); k.Put("kitty_grey", -18.3f, -0.05f, 70f, 1f, false);
         k.Lamp(-16f, 3.02f, 1f, 5f, 9f, C(1f, 0.84f, 0.6f));
         k.Put("net_rack", -17f, -5.6f, 0f, 0f, false); k.Hide(-17f, -5.6f, 2.4f, 1.1f, false); k.Put("lobster_pots", -21.9f, -4.6f, 80f); k.Put("lobster_pots", -8.6f, 5.2f, 200f); k.Put("crate", -8.4f, 6.9f, 12f); k.Put("tyres", -21.9f, 6.9f); k.Put("bench", -9.9f, 2.6f, 90f);
         k.Put("net_rack", -9f, -5.4f, 90f, 0f, false); k.Hide(-9f, -5.4f, 2.4f, 1.1f, false, 90f); k.Put("surfboards", -11.2f, 3.6f, 90f); k.Put("pier_gull", -14.2f, 7.6f, 10f, 0.05f, false); k.Put("board_cup", -16f, 5.18f, 0f, 2.75f, false, 0.4f);
@@ -57,7 +57,7 @@ public static partial class Places
         k.Counter(17f, 8f, 0f, 2.6f, 0.9f, 1f, "navy", "steel", true, I("Can"), I("Crisps")); k.Put("cooler", 23.6f, 8.8f, 90f); k.Put("crate", 24.2f, 2.4f, 8f); k.Put("crate", 24.2f, 3.3f, -10f); k.Put("crate", 24.2f, 2.8f, 30f, 0.8f); k.Put("barrel_blue", 10f, 13.8f); k.Put("barrel_blue", 10.7f, 14.3f);
         k.Put("trolley", 18.9f, 3.4f, 40f); k.Put("lobster_pots", 23.6f, 14f, 175f); k.Put("net_rack", 12.6f, 1.25f, 0f, 0f, false); k.Hide(12.6f, 1.25f, 2.4f, 1.1f, false); k.Put("net_rack", 24f, 10.6f, 90f, 0f, false); k.Hide(24f, 10.6f, 2.4f, 1.1f, false, 90f); k.Put("bin", 9.7f, 7f);
         k.Lamp(17f, 3.5f, 5f, 4f, 8f, C(1f, 0.92f, 0.78f)); k.Lamp(17f, 3.5f, 10.4f, 4f, 8f, C(1f, 0.92f, 0.78f)); k.Camera(22.5f, 3.2f, 12.2f, 225f);
-        foreach (Vector4 c in new[] { new Vector4(15.8f, 4.0f, 200f, 0.05f), new Vector4(18.6f, 12.3f, 150f, 0.05f), new Vector4(11.4f, 7.8f, 80f, 0.05f), new Vector4(-6f, 1.9f, 260f, 0.05f), new Vector4(5f, 28.4f, 30f, 0.05f) }) k.Put("cat", c.x, c.y, c.z, c.w, false);
+        foreach (Vector4 c in new[] { new Vector4(15.8f, 4.0f, 200f, 0.05f), new Vector4(18.6f, 12.3f, 150f, 0.05f), new Vector4(11.4f, 7.8f, 80f, 0.05f), new Vector4(-6f, 1.9f, 260f, 0.05f), new Vector4(5f, 28.4f, 30f, 0.05f) }) k.Put("kitty_ginger", c.x, c.y, c.z, c.w, false);
         foreach (Vector4 g in new[] { new Vector4(13f, 7f, 40f, 5.0f), new Vector4(17f, 3f, 80f, 5.62f), new Vector4(17f, 9f, -60f, 5.62f), new Vector4(-16f, 1f, 20f, 5.62f), new Vector4(-5.2f, 24.8f, 200f, 0.05f), new Vector4(19.6f, 0.9f, 170f, 0.05f), new Vector4(-1.8f, 4f, 120f, 0.05f), new Vector4(2.1f, -4f, -70f, 0.05f), new Vector4(14.4f, 20.2f, 10f, 0.05f) }) k.Put("pier_gull", g.x, g.y, g.z, g.w == 5.0f ? 4.35f : g.w, false);
 
         // Along the way out

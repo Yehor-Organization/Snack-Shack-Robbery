@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,16 +14,7 @@ public static partial class Places
 
         // The city, five floors down
         const float street = -14f;
-        k.Ground(-160f, -190f, 160f, 40f, "charcoal", street);
-        for (int i = 0; i < 26; i++)
-        {
-            float x = -110f + i % 9 * 27f + i / 9 * 8f, z = -42f - i / 9 * 34f, h = 16f + i * 7 % 6 * 6f + i / 9 * 7f;
-            string[] walls = { "tan", "red_dark", "steel", "cream", "maroon", "grey" };
-            City(k, x, z, 15f + i * 5 % 4 * 2f, 13f, street, h, walls[i % walls.Length]);
-        }
-        for (int i = 0; i < 9; i++) k.Put("streetlamp", -40f + i * 10f, -22f, 180f, street, false);
-        string[] cars = { "car_red", "car_taxi", "car_navy", "car_cream", "car_teal", "van" };
-        for (int i = 0; i < 9; i++) k.Put(cars[i % 6], -36f + i * 9.4f, i % 2 == 0 ? -26f : -30f, i % 2 == 0 ? 90f : -90f, street, false);
+        Streets(k, street);
 
         // One long room, with a bedroom corner behind half a wall
         k.Bounds(-7f, -4f, 7f, 4f);
@@ -76,8 +68,12 @@ public static partial class Places
         k.Put("sneakers", -6.0f, 3.5f, 160f, 0f, false); k.Put("backpack", -6.5f, 3.4f, 120f, 0f, false); k.Put("board_wanted", -3.75f, -1.1f, 90f, 1.55f, false, 0.32f); k.Put("board_donut", -6.86f, -2.9f, 90f, 2.0f, false, 0.32f);
         k.Lamp(-5.4f, 2.7f, 0f, 2.4f, 5.5f, C(1f, 0.80f, 0.55f), false); k.Lamp(0.55f, 2.2f, -2.2f, 3.4f, 6f, C(1f, 0.78f, 0.50f), false);
 
-        GameObject cat = k.Put("cat", 0.35f, -0.65f, 200f);
+        GameObject cat = k.Put("kitty_ginger", 0.35f, -0.65f, 200f);
         Use(cat, HomeThing.EKind.Cat);
+        // Easy to pet, but never in the way.
+        BoxCollider fur = PlaceKit.Fit(cat);
+        fur.isTrigger = true;
+        fur.size += Vector3.one * 0.12f;
 
         k.Sky(new Rect(-30f, -30f, 60f, 60f), false, true, Weather.EKind.Sunny, Weather.EKind.Rain, Weather.EKind.Storm, Weather.EKind.Snow, Weather.EKind.Cloudy);
         k.Finish(Folder);
@@ -106,18 +102,116 @@ public static partial class Places
         return thing;
     }
 
-    private static void City(PlaceKit k, float x, float z, float sizeX, float sizeZ, float bottom, float height, string wall)
+    /// <summary>A real crossroads five floors down: the apartment looks out over it to the south and the east.</summary>
+    private static void Streets(PlaceKit k, float y)
+    {
+        const float wide = 9f, main = -27f, avenue = 26f;
+        k.Ground(-260f, -260f, 260f, 260f, "charcoal", y - 0.05f);
+        // Paved blocks between the streets
+        foreach (Rect block in new[] { Rect.MinMaxRect(-200f, main + 6.5f, avenue - 6.5f, 150f), Rect.MinMaxRect(avenue + 6.5f, main + 6.5f, 200f, 150f), Rect.MinMaxRect(-200f, -200f, avenue - 6.5f, main - 6.5f), Rect.MinMaxRect(avenue + 6.5f, -200f, 200f, main - 6.5f) })
+            k.Ground(block.xMin, block.yMin, block.xMax, block.yMax, "tile_b", y + 0.03f);
+        void Lines(bool alongZ, float at, float from, float to)
+        {
+            for (float u = from; u < to; u += 4f)
+                if (alongZ) k.Ground(at - 0.08f, u, at + 0.08f, u + 2f, "cream", y); else k.Ground(u, at - 0.08f, u + 2f, at + 0.08f, "cream", y);
+        }
+        Lines(false, main, -150f, avenue - 9f); Lines(false, main, avenue + 9f, 150f); Lines(true, avenue, -150f, main - 9f); Lines(true, avenue, main + 9f, 130f);
+        k.Street(false, -110f, avenue - 5f, main, wide, y, false, 1.8f, avenue - 10f); k.Street(false, avenue + 5f, 120f, main, wide, y, false, 1.8f, avenue + 10f);
+        k.Street(true, -110f, main - 5f, avenue, wide, y, false, 1.8f, main - 10f); k.Street(true, main + 5f, 110f, avenue, wide, y, false, 1.8f, main + 10f);
+
+        string[] walls = { "tan", "red_dark", "steel", "cream", "maroon", "wall", "leather", "grey" };
+        int seed = 0;
+        void Row(float x0, float x1, float z0, float z1, bool alongZ, float low)
+        {
+            float at = alongZ ? z0 : x0, end = alongZ ? z1 : x1;
+            while (at < end - 7f)
+            {
+                seed++;
+                float width = Mathf.Min(end - at, 13f + seed * 5 % 4 * 3f), h = low + seed * 7 % 6 * 4.5f;
+                if (alongZ) Tower(k, (x0 + x1) / 2f, at + width / 2f, x1 - x0, width - 0.4f, y, h, walls[seed * 3 % walls.Length], seed);
+                else Tower(k, at + width / 2f, (z0 + z1) / 2f, width - 0.4f, z1 - z0, y, h, walls[seed * 3 % walls.Length], seed);
+                at += width;
+            }
+        }
+        // Opposite the living room, then taller rows behind
+        Row(-120f, avenue - 8f, -49f, -36f, false, 13f); Row(-120f, avenue - 8f, -84f, -66f, false, 26f); Row(-130f, 140f, -126f, -106f, false, 34f);
+        Row(avenue + 8f, 130f, -49f, -36f, false, 17f); Row(avenue + 8f, 130f, -84f, -66f, false, 28f);
+        // Across the avenue
+        Row(avenue + 8f, avenue + 21f, -17f, 100f, true, 14f); Row(avenue + 38f, avenue + 56f, -17f, 110f, true, 25f); Row(avenue + 74f, avenue + 94f, -17f, 120f, true, 34f);
+        // Neighbours on this side of the avenue
+        Row(-6f, 15f, 24f, 40f, false, 12f); Row(-6f, 15f, 48f, 64f, false, 20f); Row(-120f, -16f, -12f, 4f, false, 12f);
+
+        for (int i = 0; i < 12; i++)
+        {
+            float x = -84f + i * 9f;
+            if (i % 3 == 0) k.Put("streetlamp", x, main + 5.4f, 180f, y, false);
+            else k.Put(i % 2 == 0 ? "tree" : "bush", x, main + (i % 2 == 0 ? 7.6f : 7.2f), i * 50f, y, false, 0.9f);
+            if (i % 3 == 1) k.Put("streetlamp", x, main - 5.4f, 0f, y, false); else if (i % 3 == 2) k.Put("tree", x, main - 7.4f, i * 70f, y, false, 0.8f);
+        }
+        for (int i = 0; i < 10; i++)
+        {
+            float z = -14f + i * 9f;
+            k.Put(i % 2 == 0 ? "streetlamp" : "tree", avenue + 5.6f + (i % 2) * 0.4f, z, -90f, y, false, i % 2 == 0 ? 1f : 0.8f);
+            k.Put(i % 2 == 1 ? "streetlamp" : "tree", avenue - 5.6f - (1 - i % 2) * 0.6f, z, 90f, y, false, i % 2 == 1 ? 1f : 0.8f);
+        }
+        for (int i = 0; i < 6; i++) { k.Put("bench", -60f + i * 14f, main + 6.8f, 180f, y, false); k.Put("bin", -57.6f + i * 14f, main + 6.8f, 0f, y, false); }
+        k.Put("fountain", 8f, 10f, 0f, y, false); k.Put("cafe_table_teal", 14f, -9f, 0f, y, false); k.Put("cafe_table", 16f, -5f, 30f, y, false); k.Put("food_truck", -14f, main + 8.4f, 90f, y, false); k.Put("mailbox", 17f, -18f, 180f, y, false); k.Put("dumpster", 17f, 20f, 90f, y, false);
+        foreach (Vector2 c in new[] { new Vector2(-5.6f, 5.6f), new Vector2(5.6f, 5.6f), new Vector2(5.6f, -5.6f), new Vector2(-5.6f, -5.6f) }) k.Put("signal", avenue + c.x, main + c.y, c.x > 0 ? -90f : 90f, y, false);
+
+        var people = new[] { "shopper_bun", "shopper_curly", "shopper_grandad", "shopper_hoodie", "shopper_long", "worker" }.Select(p => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Characters/" + p + ".fbx")).ToArray();
+        var looks = new[] { "CharacterB", "CharacterC", "CharacterD", "CharacterE", "CharacterF" }.Select(m => AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Characters/" + m + ".mat")).ToArray();
+        // Each street has its own stream; the ones that would meet at the crossing stop short of it.
+        void Flow(float x, float z, float turn, float from, float to, int cars, int walkers)
+        {
+            Traffic flow = k.Cars(0f, wide, from, to);
+            flow.transform.SetPositionAndRotation(new Vector3(x, 0f, z), Quaternion.Euler(0f, turn, 0f));
+            flow.Height = y; flow.Far = true; flow.CarsPerLane = cars; flow.Walkers = walkers; flow.Pace = 7f;
+            flow.People = people; flow.Looks = looks; flow.Walk = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/Animations/People.controller");
+        }
+        Flow(0f, main, 0f, -105f, 115f, 7, 16);
+        Flow(avenue, main, -90f, 9f, 130f, 4, 12);
+    }
+
+    /// <summary>A town house: shops below, windows with frames above, and things on the roof.</summary>
+    private static void Tower(PlaceKit k, float x, float z, float sizeX, float sizeZ, float bottom, float height, string wall, int seed)
     {
         k.Box(new Vector3(x, bottom + height / 2, z), new Vector3(sizeX, height, sizeZ), wall);
-        k.Box(new Vector3(x, bottom + height + 0.3f, z), new Vector3(sizeX + 0.6f, 0.6f, sizeZ + 0.6f), "charcoal");
-        k.Box(new Vector3(x + 2f, bottom + height + 1.6f, z), new Vector3(2.4f, 2.4f, 2.4f), "wood_dark");
-        for (float y = 2.6f; y < height - 1.4f; y += 3.1f)
-            for (float o = -sizeX / 2 + 1.5f; o < sizeX / 2 - 0.8f; o += 2.3f)
+        k.Box(new Vector3(x, bottom + height + 0.25f, z), new Vector3(sizeX + 0.7f, 0.5f, sizeZ + 0.7f), seed % 2 == 0 ? "charcoal" : "cream");
+        k.Box(new Vector3(x, bottom + 3.7f, z), new Vector3(sizeX + 0.3f, 0.3f, sizeZ + 0.3f), "cream");
+        // Roof: stair house, tank, air conditioning
+        k.Box(new Vector3(x - sizeX * 0.2f, bottom + height + 1.6f, z), new Vector3(2.8f, 2.4f, 3.2f), wall);
+        if (seed % 3 == 0) { k.Box(new Vector3(x + sizeX * 0.22f, bottom + height + 2.9f, z), new Vector3(2.4f, 2.6f, 2.4f), "wood_dark"); k.Box(new Vector3(x + sizeX * 0.22f, bottom + height + 4.35f, z), new Vector3(2.7f, 0.3f, 2.7f), "charcoal"); }
+        else for (int i = 0; i < 3; i++) k.Box(new Vector3(x + sizeX * 0.1f + i * 1.8f, bottom + height + 0.95f, z - 1.5f + i), new Vector3(1.2f, 0.9f, 1.2f), "steel");
+
+        string[] awnings = { "red", "teal", "mustard", "leaf", "navy" };
+        // Only the sides that can be seen from the apartment: north and west
+        foreach (bool north in new[] { true, false })
+        {
+            float wide = north ? sizeX : sizeZ, face = north ? sizeZ / 2f : sizeX / 2f;
+            Vector3 u = north ? Vector3.right : Vector3.forward, n = north ? Vector3.forward : Vector3.left, foot = new Vector3(x, bottom, z);
+            Vector3 Size(float su, float sy, float sn) => north ? new Vector3(su, sy, sn) : new Vector3(sn, sy, su);
+            void Pane(float o, float high, float w, float h, float off, string color)
             {
-                bool lit = Mathf.RoundToInt(o * 7f + y * 11f + x * 3f) % 4 == 0;
-                k.Box(new Vector3(x + o, bottom + y, z + sizeZ / 2), new Vector3(1.4f, 1.7f, 0.06f), "white");
-                k.Box(new Vector3(x + o, bottom + y, z + sizeZ / 2), new Vector3(1.2f, 1.5f, 0.10f), lit ? "mustard" : "navy");
+                Vector3 c = foot + u * o + Vector3.up * high + n * (face + off), t = Vector3.up * h / 2f, r;
+                r = Vector3.Cross(n, t).normalized * w / 2f;
+                k.Face(color, c - r - t, c - r + t, c + r + t, c + r - t);
             }
+            for (float o = -wide / 2f + 2f; o < wide / 2f - 1.2f; o += 3.6f)
+            {
+                int pick = Mathf.Abs(Mathf.RoundToInt(o * 3f) + seed);
+                Pane(o, 1.55f, 3.0f, 2.5f, 0.03f, "cream"); Pane(o, 1.5f, 2.7f, 2.2f, 0.06f, pick % 3 == 0 ? "navy_dark" : "mustard");
+                k.Box(foot + u * o + Vector3.up * 3.05f + n * (face + 0.6f), Size(3.1f, 0.14f, 1.2f), awnings[pick % awnings.Length]);
+            }
+            for (float up = 5.6f; up < height - 1.2f; up += 3.1f)
+                for (float o = -wide / 2f + 1.5f; o < wide / 2f - 0.8f; o += 2.4f)
+                {
+                    int pick = Mathf.Abs(Mathf.RoundToInt(o * 7f + up * 11f) + seed * 5);
+                    Pane(o, up, 1.45f, 1.85f, 0.03f, wall == "cream" || wall == "wall" ? "wood_dark" : "cream");
+                    Pane(o, up, 1.2f, 1.6f, 0.06f, pick % 4 == 0 ? "mustard" : pick % 7 == 0 ? "glass" : "navy");
+                    Pane(o, up, 0.07f, 1.6f, 0.09f, wall == "cream" || wall == "wall" ? "wood_dark" : "cream");
+                    if (pick % 5 == 0) k.Box(foot + u * o + Vector3.up * (up - 1.0f) + n * (face + 0.22f), Size(1.5f, 0.22f, 0.36f), pick % 2 == 0 ? "leaf" : "red");
+                }
+        }
     }
 
     private static GameObject Screen(Transform tv)

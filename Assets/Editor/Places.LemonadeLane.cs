@@ -15,7 +15,7 @@ public static partial class Places
 
         // Lollipop-shaped street: a stem from the south, a round end, and a green island
         k.Disc(0f, cz, 12.2f, 12.2f, "tile_b", 0.010f, 0f); k.Ground(-5.4f, -90f, 5.4f, -6f, "tile_b", 0.008f); k.Disc(0f, cz, 10.2f, 10.2f, "charcoal", 0.022f, 0f); k.Ground(-3.4f, -90f, 3.4f, -4.6f, "charcoal", 0.020f);
-        k.Ground(-90f, -34f, 90f, -28f, "charcoal", 0.018f); for (int i = 0; i < 20; i++) k.Ground(-0.07f, -76f + i * 3.6f, 0.07f, -74.2f + i * 3.6f, "cream", 0.03f);
+        k.Road(-110f, 110f, -31f, 6f); k.Junction(-5.6f, -37f, 5.6f, -25f); k.Lane(0f, 6.8f, -90f, -35f); k.Lane(0f, 6.8f, -27f, -9f); for (int i = 0; i < 20; i++) if (i < 11 || i > 13) k.Ground(-0.07f, -76f + i * 3.6f, 0.07f, -74.2f + i * 3.6f, "cream", 0.03f);
         k.Disc(0f, cz, 3.9f, 3.9f, "cream", 0.030f, 0f); k.Disc(0f, cz, 3.6f, 3.6f, "grass", 0.036f, 0f);
         for (int i = 0; i < 5; i++) { k.Ground(-2.8f + i * 1.2f, -8.6f, -2.2f + i * 1.2f, -6.2f, "cream", 0.031f); k.Disc(6.3f + i % 2 * 0.5f, 1.2f + i * 0.9f, 0.32f, 0.32f, new[] { "red", "mustard", "lip1", "shirt_blue", "cream" }[i], 0.032f, 0.1f); }        // a crossing, and chalk drawings
 
@@ -47,7 +47,7 @@ public static partial class Places
 
         // North-east: somebody's barbecue
         k.Put("bbq_grill", 15.2f, 31.6f, 200f); k.Stand("picnic", 20.4f, 31.0f, 15f, 0.76f, 1.6f, 0.2f, true, 1.1f, I("Lemonade"), I("Burger")); k.Table("table_farm", 25.0f, 26.6f, 230f, true, I("Cookies"), I("Lemonade"), I("Pie")); k.Put("lights_string", 19.4f, 34.4f, 4f, 0f, false); k.Put("bunting", 24.6f, 30.8f, 60f, 0f, false);
-        k.Put("chair_red", 17.4f, 33.6f, 160f); k.Put("chair", 22.8f, 33.4f, 215f); k.Put("cooler", 13.4f, 32.4f, 10f); k.Put("radio", 13.4f, 32.4f, 170f, 0.46f, false); k.Bush(28.8f, 32.4f, 40f); k.Bush(12.2f, 28.4f, 0f); k.Put("cat", 22.4f, 27.8f, 200f, 0f, false);
+        k.Put("chair_red", 17.4f, 33.6f, 160f); k.Put("chair", 22.8f, 33.4f, 215f); k.Put("cooler", 13.4f, 32.4f, 10f); k.Put("radio", 13.4f, 32.4f, 170f, 0.46f, false); k.Bush(28.8f, 32.4f, 40f); k.Bush(12.2f, 28.4f, 0f); k.Put("kitty_ginger", 22.4f, 27.8f, 200f, 0f, false);
         At(northEast, 219f, "tyres", -6.2f, 2.5f); At(northEast, 219f, "scooter", -5.9f, 0f, 8f); At(northEast, 219f, "barrel_red", -6.4f, -2.8f); At(northEast, 219f, "crate", -3.2f, 0.6f, 10f); At(northEast, 219f, "crate", -3.2f, 0.6f, 30f, 0.8f);
 
         // East: a vegetable patch as tall as a burglar, watched by nobody with a brain
@@ -68,7 +68,7 @@ public static partial class Places
 
         // The rest of the suburb
         string[] walls = { "cream", "lip1", "shirt_blue", "mustard", "leaf" }, roofs = { "red_dark", "navy", "teal", "maroon", "wood_dark" };
-        for (int i = 0; i < 9; i++) { float a = -112f + i * 28f; Vector3 p = Polar(a, 57f + i % 3 * 5f); k.Box(p + Vector3.up * 1.7f, new Vector3(11f, 3.4f, 8f), walls[i % 5], Quaternion.Euler(0f, 0f, 0f)); k.Gable(p.x - 5.5f, p.z - 4f, p.x + 5.5f, p.z + 4f, 3.4f, 3f, roofs[(i * 2) % 5], walls[i % 5]); }
+        for (int i = 0; i < 9; i++) { float a = -112f + i * 28f; Vector3 p = Polar(a, 57f + i % 3 * 5f); k.Box(p + Vector3.up * 1.7f, new Vector3(11f, 3.4f, 8f), walls[i % 5], Quaternion.Euler(0f, 0f, 0f)); k.Gable(p.x - 5.5f, p.z - 4f, p.x + 5.5f, p.z + 4f, 3.4f, 3f, roofs[(i * 2) % 5], walls[i % 5]); k.Dress(p.x, p.z, 11f, 8f, 3.4f, walls[i % 5], i * 7 + 1, false); }
         k.Forest(34, 0f, 4f, 40f, 40f, -128f, 128f, "tree", "tree", "pine"); k.Wild(231, 60, -33f, -23f, 33f, 36f, "flowers", "grass_tall", "flowers"); k.Wild(232, 24, -60f, -58f, 60f, -36f, "flowers", "bush");
         k.Lawn(-48f, -46f, 48f, 50f, 0.17f); k.Sky(new Rect(-40f, -28f, 80f, 70f), false, false, Weather.EKind.Sunny, Weather.EKind.Breezy, Weather.EKind.Cloudy, Weather.EKind.Rain);
         Getaway car = k.Vehicle("pedal_car", 4.5f, -9.6f, 180f, new Vector3(0f, 1.45f, -1.7f), "Pedal off", "Take the little red pedal car at the bottom of the round street.", 0f, 0f, 0f, false, 6f);

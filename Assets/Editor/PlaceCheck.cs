@@ -102,6 +102,92 @@ public static class PlaceCheck
         return text.ToString();
     }
 
+    /// <summary>
+    /// Eight pictures per place: from the outermost spots a player can reach, looking out. Also lists models whose
+    /// surfaces share a plane, which would flicker.
+    /// </summary>
+    public static string Edges(params string[] places)
+    {
+        var text = new StringBuilder();
+        foreach (string place in places)
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(place == "Menu" ? "Assets/Scenes/Menu.unity" : "Assets/Scenes/Missions/" + place + ".unity");
+            Transform player = Object.FindAnyObjectByType<PlayerController>().transform;
+            NavMesh.SamplePosition(player.position, out NavMeshHit start, 2f, NavMesh.AllAreas);
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 way = Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward, best = start.position;
+                float far = -999f;
+                for (float along = 0f; along < 90f; along += 1.5f)
+                    for (float aside = -9f; aside <= 9f; aside += 3f)
+                    {
+                        Vector3 spot = start.position + way * along + Quaternion.Euler(0f, 90f, 0f) * way * aside;
+                        var path = new NavMeshPath();
+                        if (along <= far || !NavMesh.SamplePosition(spot, out NavMeshHit hit, 0.8f, NavMesh.AllAreas) || !NavMesh.CalculatePath(start.position, hit.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
+                        far = along;
+                        best = hit.position;
+                    }
+                Vector3 eye = best + Vector3.up * 1.6f;
+                Picture(place + "_edge" + i, eye, eye + way, true);
+            }
+            text.AppendLine(place + ": " + Flicker());
+            File.WriteAllText("Temp/Shots/maps/edges.txt", text.ToString());
+            Resources.UnloadUnusedAssets();
+        }
+        File.AppendAllText("Temp/Shots/maps/edges.txt", "DONE\n");
+        return text.ToString();
+    }
+
+    private struct Tri { public Vector3 A, B, C, N; public float D; public Vector2 Colour; public string Owner; }
+
+    private static string Flicker()
+    {
+        var grid = new System.Collections.Generic.Dictionary<(int, int, int, int, int, int, int), System.Collections.Generic.List<Tri>>();
+        var found = new System.Collections.Generic.Dictionary<string, float>();
+        var where = new System.Collections.Generic.Dictionary<string, Vector3>();
+        var hidden = new System.Collections.Generic.HashSet<Renderer>(Object.FindObjectsByType<LODGroup>().SelectMany(g => g.GetLODs().Skip(1)).SelectMany(l => l.renderers));
+        foreach (MeshFilter filter in Object.FindObjectsByType<MeshFilter>())
+        {
+            var shown = filter.GetComponent<MeshRenderer>();
+            if (shown == null || !shown.enabled || hidden.Contains(shown) || filter.sharedMesh == null || filter.name == "Backdrop" || !filter.sharedMesh.isReadable) continue;
+            Mesh mesh = filter.sharedMesh;
+            Vector3[] v = mesh.vertices;
+            Vector2[] u = mesh.uv;
+            int[] t = mesh.triangles;
+            if (u.Length == 0) continue;
+            Matrix4x4 m = filter.transform.localToWorldMatrix;
+            LODGroup group = filter.GetComponentInParent<LODGroup>();
+            string owner = group != null ? group.name : filter.name.StartsWith("Solid") ? "building" : filter.name;
+            for (int i = 0; i < t.Length; i += 3)
+            {
+                Vector3 a = m.MultiplyPoint3x4(v[t[i]]), b = m.MultiplyPoint3x4(v[t[i + 1]]), c = m.MultiplyPoint3x4(v[t[i + 2]]), n = Vector3.Cross(b - a, c - a);
+                if (n.magnitude < 0.02f || n.y < -0.5f * n.magnitude) continue;
+                n.Normalize();
+                var tri = new Tri { A = a, B = b, C = c, N = n, D = Vector3.Dot(a, n), Colour = u[t[i]], Owner = owner };
+                Vector3 mid = (a + b + c) / 3f;
+                int nx = Mathf.RoundToInt(n.x * 20f), ny = Mathf.RoundToInt(n.y * 20f), nz = Mathf.RoundToInt(n.z * 20f), d = Mathf.RoundToInt(tri.D / 0.004f);
+                int gx = Mathf.FloorToInt(mid.x), gy = Mathf.FloorToInt(mid.y), gz = Mathf.FloorToInt(mid.z);
+                for (int dd = -1; dd <= 1; dd++)
+                    if (grid.TryGetValue((nx, ny, nz, d + dd, gx, gy, gz), out var others))
+                        foreach (Tri o in others)
+                            if (Mathf.Abs(o.D - tri.D) < 0.0015f && (o.Colour - tri.Colour).sqrMagnitude > 1e-5f && (Inside(mid, o) || Inside((o.A + o.B + o.C) / 3f, tri)))
+                            {
+                                string pair = string.CompareOrdinal(o.Owner, owner) < 0 ? o.Owner + "+" + owner : owner + "+" + o.Owner;
+                                found.TryGetValue(pair, out float before);
+                                where[pair] = mid;
+                                found[pair] = before + Mathf.Min(Vector3.Cross(b - a, c - a).magnitude, Vector3.Cross(o.B - o.A, o.C - o.A).magnitude) * 0.5f;
+                            }
+                var key = (nx, ny, nz, d, gx, gy, gz);
+                if (!grid.TryGetValue(key, out var list)) grid[key] = list = new System.Collections.Generic.List<Tri>();
+                list.Add(tri);
+            }
+        }
+        return found.Count == 0 ? "no flicker" : string.Join(", ", found.OrderByDescending(p => p.Value).Take(8).Select(p => p.Key + " " + p.Value.ToString("F2") + "m2 at " + where[p.Key].ToString("F2")));
+    }
+
+    private static bool Inside(Vector3 p, Tri t) =>
+        Vector3.Dot(Vector3.Cross(t.B - t.A, p - t.A), t.N) > 0f && Vector3.Dot(Vector3.Cross(t.C - t.B, p - t.B), t.N) > 0f && Vector3.Dot(Vector3.Cross(t.A - t.C, p - t.C), t.N) > 0f;
+
     /// <summary>Pictures from inside: standing at three pieces of loot, looking into the room.</summary>
     public static string Inside(params string[] places)
     {

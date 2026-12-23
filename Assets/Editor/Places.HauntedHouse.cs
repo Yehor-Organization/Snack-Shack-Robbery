@@ -67,7 +67,7 @@ public static partial class Places
         // Hall: a staircase that gives up halfway, crooked portraits and a bowl of candy with a very fair sign
         for (int i = 0; i < 10; i++) k.Box(new Vector3(-3.8f, 0.17f + i * 0.17f, -2.6f + i * 0.42f), new Vector3(1.4f, 0.34f + i * 0.34f, 0.44f), i % 2 == 0 ? "wood_dark" : "leather"); k.Collider(new Vector3(-3.8f, 1.5f, -0.7f), new Vector3(1.4f, 3f, 4.4f), Quaternion.identity);
         for (int i = 0; i < 10; i++) k.Box(new Vector3(-3.05f, 0.75f + i * 0.34f, -2.6f + i * 0.42f), new Vector3(0.06f, 0.9f, 0.06f), "gold");
-        k.Stand("pedestal", 3.8f, -3.6f, -90f, 0.96f, 0.62f, 0f, false, 1f, I("Candy")); k.Put("spooky_books", 4.2f, -1.65f, -90f); k.Put("spooky_books", 3.4f, 1.75f, -140f, 0f, true, 0.9f); HauntedSheet(k, -3.4f, -4.9f, 0f, 1.6f, 1f, 1.1f); k.Hide(-3.7f, -3.8f, 1.6f, 1.1f, false); k.Put("rug", 0f, -2.4f, 0f, 0.03f, false); k.Put("cat", 0.4f, -2.2f, 200f, 0.05f, false);
+        k.Stand("pedestal", 3.8f, -3.6f, -90f, 0.96f, 0.62f, 0f, false, 1f, I("Candy")); k.Put("spooky_books", 4.2f, -1.65f, -90f); k.Put("spooky_books", 3.4f, 1.75f, -140f, 0f, true, 0.9f); HauntedSheet(k, -3.4f, -4.9f, 0f, 1.6f, 1f, 1.1f); k.Hide(-3.7f, -3.8f, 1.6f, 1.1f, false); k.Put("rug", 0f, -2.4f, 0f, 0.03f, false); k.Put("kitty_ginger", 0.4f, -2.2f, 200f, 0.05f, false);
         k.Put("board_wanted", -1.6f, 2.45f, 180f, 3.4f, false, 0.42f); k.Put("board_cone", 4.44f, -4.4f, -90f, 2.9f, false, 0.45f); k.Put("lamp_floor", 2.9f, -5.4f); k.Lamp(0f, 3.4f, -2f, 8f, 11f, candle, false);
 
         // Organ room: nobody plays it, it just does that

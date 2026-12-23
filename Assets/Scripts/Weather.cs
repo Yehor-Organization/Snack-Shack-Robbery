@@ -22,6 +22,8 @@ public class Weather : MonoBehaviour
     public Material FallingTemplate;
 
     public EKind Kind { get; private set; }
+    /// <summary>How bright the lightning is right now, 0 to 1.</summary>
+    public float Flash { get; private set; }
 
     private struct Look { public float Wind, Rain, Snow, Clouds, Dark, Fog, Sun; }
 
@@ -98,6 +100,12 @@ public class Weather : MonoBehaviour
         windSound = Loop(Ambience.Wind());
         AudioSource life = Loop(Night ? Ambience.Crickets() : Ambience.Birds());
         life.volume = Kinds[0] == EKind.Space ? 0f : Indoors ? 0.02f : 0.10f;
+        foreach (string sound in Surroundings(gameObject.scene.name))
+        {
+            string[] parts = sound.Split(' ');
+            AudioClip clip = Sfx.Get("amb_" + parts[0]);
+            if (clip != null) Loop(clip).volume = int.Parse(parts[1]) * 0.01f;
+        }
 
         string key = "Played " + gameObject.scene.name;
         bool again = PlayerPrefs.GetInt(key, 0) > 0;
@@ -145,6 +153,35 @@ public class Weather : MonoBehaviour
         if (look.Wind > 1.5f && look.Rain < 0.9f && look.Snow == 0f && !Night) Fall(130, 0.35f * look.Wind, new Color(0.56f, 0.60f, 0.26f, 1f), new Color(0.80f, 0.56f, 0.22f, 1f), new Vector2(0.050f, 0.085f), new Vector4(0.9f, 1.3f, 5f, 0f), false);
         if (Night && look.Rain == 0f && look.Snow == 0f && kind != EKind.Space) Fall(170, 1f, new Color(1f, 0.95f, 0.35f, 1f), new Color(0.75f, 1f, 0.4f, 1f), new Vector2(0.030f, 0.030f), new Vector4(0.03f, 1.6f, 0f, 1.7f), true);
         if (kind == EKind.Sunny && !Night) Fall(220, 1f, new Color(1f, 0.98f, 0.85f, 0.42f), new Color(1f, 1f, 1f, 0.28f), new Vector2(0.010f, 0.010f), new Vector4(0.05f, 1.1f, 0f, 0f), true);
+        if (Atmosphere.On) LocalAir();
+
+        if (!TryGetComponent(out Atmosphere air)) air = gameObject.AddComponent<Atmosphere>();
+        air.Refresh();
+    }
+
+    /// <summary>What floats about in this place, whatever the weather.</summary>
+    private void LocalAir()
+    {
+        switch (gameObject.scene.name)
+        {
+            case "VolcanoLair": case "Campsite": case "Factory": case "PirateShip": // embers
+                Fall(150, 1f, new Color(1f, 0.45f, 0.10f, 1f), new Color(1f, 0.75f, 0.25f, 1f), new Vector2(0.016f, 0.016f), new Vector4(-0.55f, 0.9f, 0f, 2.4f), true, true);
+                break;
+            case "PizzaPlace": case "GardenCentre": case "SushiStreet": case "Castle": case "Bakery": // petals
+                Fall(120, 1f, new Color(1f, 0.72f, 0.70f, 1f), new Color(1f, 0.93f, 0.86f, 1f), new Vector2(0.030f, 0.045f), new Vector4(0.45f, 1.2f, 3f, 0f), false);
+                break;
+            case "WesternTown": case "Diner": case "Bazaar": // sand
+                Fall(420, 1f, new Color(0.93f, 0.70f, 0.42f, 0.55f), new Color(1f, 0.84f, 0.58f, 0.4f), new Vector2(0.008f, 0.030f), new Vector4(0.12f, 1.4f, 0f, 0f), false);
+                break;
+            case "JungleTemple": case "HauntedHouse": // glowing spores
+                Fall(130, 1f, new Color(0.55f, 1f, 0.60f, 0.9f), new Color(0.35f, 0.95f, 0.80f, 0.9f), new Vector2(0.018f, 0.018f), new Vector4(-0.06f, 1.3f, 0f, 1.1f), true, true);
+                break;
+            case "MoonBase":
+                break;
+            default: // specks of dust indoors
+                Fall(150, 1f, new Color(1f, 0.95f, 0.82f, 0.30f), new Color(1f, 1f, 1f, 0.18f), new Vector2(0.006f, 0.006f), new Vector4(0.03f, 0.8f, 0f, 0f), true, true);
+                break;
+        }
     }
 
     private void Update()
@@ -158,6 +195,7 @@ public class Weather : MonoBehaviour
         if (Kind == EKind.Storm) Lightning();
         flash = Mathf.MoveTowards(flash, 0f, Time.deltaTime * 3.2f);
         float flicker = flash > 0f ? flash * (0.6f + 0.4f * Mathf.Sin(t * 70f)) : 0f;
+        Flash = flicker;
         Shader.SetGlobalVector(cloudsId, new Vector4(look.Clouds, look.Dark, flicker, 0f));
         if (Sun != null && Kind == EKind.Storm) Sun.intensity = sunPower * look.Sun + flicker * 2.2f;
 
@@ -181,6 +219,31 @@ public class Weather : MonoBehaviour
         if (thunderIn < 0f) return;
         thunderIn -= Time.deltaTime;
         if (thunderIn < 0f) rainSound.PlayOneShot(Ambience.Thunder(), 2.2f);
+    }
+
+    /// <summary>What can always be heard in a place, with how loud in percent.</summary>
+    private static string[] Surroundings(string scene)
+    {
+        switch (scene)
+        {
+            case "Beach": case "FishingPier": case "Lighthouse": case "PirateShip": case "CruiseShip": return new[] { "sea 26" };
+            case "Aquarium": case "SwimmingPool": return new[] { "water 18", "crowd 8" };
+            case "Menu": return new[] { "city 9" };
+            case "Supermarket": case "ToyShop": case "Library": case "Office": case "PoliceStation": case "Laundromat": return new[] { "hum 7", "city 7" };
+            case "Cinema": case "BowlingAlley": case "ArcadeHall": case "Theatre": case "FilmStudio": case "SushiStreet": return new[] { "crowd 13", "city 8" };
+            case "Fair": case "Stadium": case "Zoo": case "Bazaar": case "Airport": case "TrainStation": case "PizzaPlace": case "Mansion": case "Castle": return new[] { "crowd 17" };
+            case "Factory": case "Warehouse": case "FreightYard": case "ConstructionSite": return new[] { "machines 15" };
+            case "JungleTemple": return new[] { "jungle 24", "cave 8" };
+            case "HauntedHouse": case "Treehouse": return new[] { "spooky 24" };
+            case "Campsite": return new[] { "fire 12", "spooky 7" };
+            case "WesternTown": case "SkiLodge": return new[] { "fire 6" };
+            case "VolcanoLair": return new[] { "fire 18", "machines 8", "cave 10" };
+            case "MoonBase": case "SpaceCentre": case "ArcticBase": return new[] { "space 16" };
+            case "Museum": return new[] { "hum 7", "crowd 7" };
+            case "Diner": case "Bakery": return new[] { "crowd 9" };
+            case "PetrolStation": return new[] { "hum 5", "city 6" };
+            default: return new string[0];
+        }
     }
 
     private AudioSource Loop(AudioClip clip)
@@ -223,7 +286,7 @@ public class Weather : MonoBehaviour
     }
 
     // ------------------------------------------------------------ things in the air
-    private void Fall(int count, float amount, Color a, Color b, Vector2 size, Vector4 speed, bool glows)
+    private void Fall(int count, float amount, Color a, Color b, Vector2 size, Vector4 speed, bool glows, bool indoors = false)
     {
         if (PlayerController.IsTouch) count /= 2;
         var positions = new Vector3[count * 4];
@@ -250,6 +313,7 @@ public class Weather : MonoBehaviour
         material.SetVector("_Size", size);
         material.SetVector("_Speed", speed);
         material.SetFloat(amountId, amount);
+        material.SetFloat("_Inside", indoors ? 1f : 0f);
         material.SetFloat("_Blend", glows ? (float)BlendMode.One : (float)BlendMode.OneMinusSrcAlpha);
         made.Add(mesh);
         made.Add(material);

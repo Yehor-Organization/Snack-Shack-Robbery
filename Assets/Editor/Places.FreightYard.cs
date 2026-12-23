@@ -79,7 +79,7 @@ public static partial class Places
         k.Counter(-4.7f, -18.9f, -90f, 3f, 0.7f, 1.1f, "teal", "wood", false); k.Hide(-3.2f, -19.3f, 1.5f, 2f, false);
         k.Box(new Vector3(-4.7f, 2.0f, -20.2f), new Vector3(0.08f, 1.8f, 0.1f), "mustard"); k.Box(new Vector3(-4.7f, 2.0f, -17.6f), new Vector3(0.08f, 1.8f, 0.1f), "mustard"); k.Box(new Vector3(-4.7f, 2.85f, -18.9f), new Vector3(0.1f, 0.3f, 2.8f), "mustard");
         k.Put("bench", -13f, -17.3f, 0f); k.Put("bench", -13f, -18.1f, 180f); k.Put("vending", -15.45f, -19.6f, 90f); k.Put("arcade", -6.9f, -12.65f, 180f); k.Put("plant", -15f, -13f, 40f); k.Put("bin", -10.9f, -20.4f);
-        k.Put("cork_board", -2.18f, -13.6f, -90f, 1.9f, false, 0.8f); k.Put("moving_boxes", -7.2f, -20.2f, 10f); k.Put("poster_wanted", -15.84f, -14f, 90f, -0.5f, false, 0.9f); k.Put("cat", -13.2f, -17.25f, 20f, 0.47f, false);
+        k.Put("cork_board", -2.18f, -13.6f, -90f, 1.9f, false, 0.8f); k.Put("moving_boxes", -7.2f, -20.2f, 10f); k.Put("poster_wanted", -15.84f, -14f, 90f, -0.5f, false, 0.9f); k.Put("kitty_grey", -13.2f, -17.25f, 20f, 0.47f, false);
         // The office: lost bags, one of which is about to be lost again
         k.Put("desk", 2.4f, -17.2f, 0f); BagPickup bag = k.Bag(2.7f, 1.0f, -17.2f);
         k.Stand("office_desk", 5.3f, -12.7f, 180f, 0.75f, 0.62f, 0.2f, false, 1f, candy); k.Put("office_chair", 6.2f, -13.9f, 20f);

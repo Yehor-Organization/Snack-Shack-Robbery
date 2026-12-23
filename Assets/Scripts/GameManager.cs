@@ -120,7 +120,11 @@ public class GameManager : MonoBehaviour
     }
 
     /// <summary>Opens the mission's scene and starts it there.</summary>
-    public void StartMission(int index) => Load(missions[index].Scene, index);
+    public void StartMission(int index)
+    {
+        if (Energy.Take()) Load(missions[index].Scene, index);
+        else hud.ShowNoSugar(index);
+    }
 
     private void Begin(int index)
     {
@@ -143,10 +147,12 @@ public class GameManager : MonoBehaviour
         if (State != EState.Playing) return;
 
         Cash += Mission.Reward;
+        Energy.Give(1);
         PlayerPrefs.SetInt(UnlockedKey, Mathf.Max(UnlockedMissions, Mathf.Min(MissionIndex + 2, missions.Length)));
         PlayerPrefs.Save();
         SetState(EState.Won);
         Sfx.Win();
+        Sfx.Play("cash", 0.45f);
         hud.ShowResult(true, "Mission passed", $"Clean getaway! You now have ${Cash}.", MissionIndex + 1 < missions.Length);
     }
 
@@ -155,6 +161,7 @@ public class GameManager : MonoBehaviour
         if (State != EState.Playing) return;
 
         SetState(EState.Lost);
+        Sfx.Play("caught", 0.7f);
         Sfx.Lose();
         hud.ShowResult(false, title, reason, false);
     }

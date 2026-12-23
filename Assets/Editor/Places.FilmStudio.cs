@@ -24,7 +24,7 @@ public static partial class Places
 
     public static void FilmStudio()
     {
-        PlaceKit k = Begin("FilmStudio", -30.6f, -31f + 0.8f, -18f);
+        PlaceKit k = Begin("FilmStudio", 0.5f, -30.6f, 0f);
         Sky("FilmStudio", 66f, 25f, C(1f, 0.96f, 0.84f), 1.7f, C(0.62f, 0.68f, 0.76f), C(0.66f, 0.60f, 0.50f), C(0.48f, 0.42f, 0.32f), C(0.12f, 0.44f, 0.86f), C(0.52f, 0.78f, 0.96f), 0f, C(0.96f, 0.90f, 0.78f), 60f, 185f);
         k.Ground(-140f, -140f, 140f, 140f, "straw");
         k.Bounds(-35f, -31.6f, 35f, 34f);
@@ -62,7 +62,7 @@ public static partial class Places
         void Flat(float x, float z, float turn, float wide, string color, float high = 2.9f) { Quaternion q = Quaternion.Euler(0f, turn, 0f); k.Box(new Vector3(x, high / 2f, z) + q * Vector3.forward * 0.03f, new Vector3(wide, high, 0.06f), color, q); k.Box(new Vector3(x, high / 2f, z) - q * Vector3.forward * 0.03f, new Vector3(wide, high, 0.06f), "tan", q); k.Collider(new Vector3(x, high / 2f, z), new Vector3(wide, high, 0.14f), q); for (int i = 0; i < 3; i++) k.Box(new Vector3(x, high / 2f, z) + q * new Vector3((i - 1) * wide * 0.4f, 0f, -0.1f), new Vector3(0.08f, high, 0.08f), "wood", q); }
         Flat(-25f, -6.9f, 180f, 8.8f, "mustard"); Flat(-29.5f, -9f, 90f, 4.2f, "mustard"); Flat(-20.2f, -8f, -90f, 2.3f, "mustard"); Flat(-20f, -8f, 90f, 2.3f, "shirt_blue"); Flat(-16.9f, -6.9f, 180f, 5.6f, "shirt_blue"); Flat(-12f, -9.6f, -90f, 3.4f, "shirt_blue");
         k.Put("kitchen", -26.4f, -7.4f, 180f); k.Put("fridge_home", -24.2f, -7.5f, 180f); k.Counter(-25.4f, -10f, 0f, 2.6f, 0.9f, 0.92f, "teal", "wood", true, I("Pizza"), I("Donuts"), I("Trophy")); k.Put("window_snacks", -21.8f, -7.02f, 180f, 1.9f, false, 0.42f); k.Put("stool", -27.6f, -10.4f); k.Put("lamp_floor", -28.9f, -7.6f);
-        k.Put("sofa", -16.6f, -8f, 180f); k.Put("coffee_table", -16.6f, -9.7f, 180f); k.Put("bookshelf", -19f, -7.2f, 180f, 0f, true, 0.98f); k.Put("board_cone", -16.4f, -7.05f, 180f, 2.1f, false, 0.5f); k.Stand("pedestal", -13f, -7.7f, 180f, 0.96f, 0.62f, 0f, false, 1f, I("Trophy")); k.Put("cat", -15.7f, -8.1f, 170f, 0.55f, false);
+        k.Put("sofa", -16.6f, -8f, 180f); k.Put("coffee_table", -16.6f, -9.7f, 180f); k.Put("bookshelf", -19f, -7.2f, 180f, 0f, true, 0.98f); k.Put("board_cone", -16.4f, -7.05f, 180f, 2.1f, false, 0.5f); k.Stand("pedestal", -13f, -7.7f, 180f, 0.96f, 0.62f, 0f, false, 1f, I("Trophy")); k.Put("kitty_black", -15.7f, -8.1f, 170f, 0.55f, false);
         foreach (float x in new[] { -26.4f, -23.6f, -20.8f, -18f }) k.Put("cinema_seats", x, -16.2f, 0f); foreach (float x in new[] { -26.4f, -23.6f, -20.8f }) k.Put("cinema_seats", x, -18.3f, 0f); k.Stand("stall_counter", -13.6f, -18.9f, 0f, 1.01f, 2.3f, 0.2f, false, 1.1f, I("Popcorn"), I("Soda")); k.Put("popcorn_machine", -16f, -19.2f, 0f); k.Put("board_popcorn", -14f, -19.8f, 0f, 3.2f, false, 0.8f);
         k.Put("film_camera", -24.8f, -13f, 5f); k.Put("film_camera", -17.6f, -12.8f, -8f); k.Put("film_light", -29.4f, -12.6f, 40f); k.Put("film_light", -20.6f, -12.5f, 10f); k.Put("film_light", -12.4f, -13f, -40f); k.Put("film_chair", -22.4f, -13.4f, 180f); k.Hide(-24.6f, -5.95f, 3f, 1.2f, true); k.Hide(-10f, -9.4f, 1.2f, 1.6f, false); k.Put("moving_boxes", -9f, -10.6f, 90f); k.Coats(-29.6f, -18.6f, 0f); k.Coats(-9.6f, -18.4f, 0f);
         k.Lamp(-25f, 5f, -10.4f, 14f, 12f, warm, false); k.Lamp(-16f, 5f, -10.4f, 12f, 12f, warm, false); k.Lamp(-20f, 5.2f, -17.4f, 7f, 12f, cold, false); k.Lamp(-10f, 4.4f, -15f, 5f, 9f, cold, false);

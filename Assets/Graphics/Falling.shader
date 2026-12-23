@@ -10,6 +10,7 @@ Shader "SnackShack/Falling"
         _Speed ("Falling speed, wander, spin, blink", Vector) = (9, 0, 0, 0)
         _Box ("Box size", Vector) = (26, 14, 26, 0)
         _Amount ("Amount", Range(0, 1)) = 1
+        _Inside ("Also under roofs", Float) = 0
         [Enum(UnityEngine.Rendering.BlendMode)] _Blend ("Blend", Float) = 10
     }
     SubShader
@@ -27,7 +28,7 @@ Shader "SnackShack/Falling"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color, _Color2;
                 float4 _Size, _Speed, _Box;
-                float _Amount, _Blend;
+                float _Amount, _Blend, _Inside;
             CBUFFER_END
             TEXTURE2D(_RoofMap); SAMPLER(sampler_RoofMap);
             float4 _RoofArea, _Wind;
@@ -46,7 +47,7 @@ Shader "SnackShack/Falling"
                 float3 middle = _WorldSpaceCameraPos + float3(0, _Box.y * 0.18, 0);
                 float3 p = middle + (frac(seed + (path - middle) / _Box.xyz) - 0.5) * _Box.xyz;
                 if (p.y < 0.02) return o;
-                if (_RoofArea.z > 0.0 && p.y < SAMPLE_TEXTURE2D_LOD(_RoofMap, sampler_RoofMap, (p.xz - _RoofArea.xy) * _RoofArea.zw, 0).r) return o;
+                if (_Inside < 0.5 && _RoofArea.z > 0.0 && p.y < SAMPLE_TEXTURE2D_LOD(_RoofMap, sampler_RoofMap, (p.xz - _RoofArea.xy) * _RoofArea.zw, 0).r) return o;
 
                 float3 toEye = normalize(_WorldSpaceCameraPos - p), up, side;
                 if (_Speed.z > 0.0)

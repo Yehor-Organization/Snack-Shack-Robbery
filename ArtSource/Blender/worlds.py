@@ -592,3 +592,50 @@ PROPS["car_taxi"] = (lambda b, light=False: car(b, light, "mustard"), L2)
 for _n, _w, _c, _i, _s in (("bakery", "DAILY BREAD", "maroon", "cream", 6.0), ("diner", "ROUTE 9 DINER", "red", "cream", 8.0), ("cinema", "THE BIG PICTURE", "maroon", "mustard", 9.0), ("museum", "MUSEUM OF SNACKS", "navy", "gold", 10.0), ("beach", "BEACH SHACK", "teal", "cream", 5.0), ("office", "MEGA MUNCH HQ", "charcoal", "mustard", 8.0), ("factory", "SWEET WORKS", "red", "cream", 9.0), ("station", "FREIGHT YARD", "navy", "cream", 6.5)):
     PROPS["sign_" + _n] = (lambda b, a=(_w, _c, _i, _s): shop_sign(b, *a), ())
 PROPS["sign_camp"] = (lambda b: signpost(b, ("LAKE CAMP", "NO BEARS", "(PROBABLY)"), "leaf_dark", "cream"), ()); PROPS["sign_mansion"] = (lambda b: signpost(b, ("PRIVATE PARTY", "INVITES ONLY"), "navy", "gold"), ())
+
+
+def limb(b, points, radii, color, n=14, steps=5, x=0.0):
+    """A smooth, round-ended limb bending in the YZ plane only, so it can never twist. points are (y, z) or (x, y, z)."""
+    P = [Vector(q if len(q) == 3 else (x, *q)) for q in points]
+    line, size = [], []
+    for i in range(len(P) - 1):
+        a, c = P[max(i - 1, 0)], P[min(i + 2, len(P) - 1)]
+        for k in range(steps):
+            t = k / steps
+            line.append(.5 * ((2 * P[i]) + (P[i + 1] - a) * t + (2 * a - 5 * P[i] + 4 * P[i + 1] - c) * t * t + (3 * P[i] - a - 3 * P[i + 1] + c) * t ** 3)); size.append(radii[i] + (radii[i + 1] - radii[i]) * (t * t * (3 - 2 * t)))
+    line.append(P[-1]); size.append(radii[-1])
+    first, last = (line[1] - line[0]).normalized(), (line[-1] - line[-2]).normalized()
+    line = [line[0] - first * size[0] * k for k in (.96, .7)] + line + [line[-1] + last * size[-1] * k for k in (.7, .96)]
+    size = [size[0] * k for k in (.28, .72)] + size + [size[-1] * k for k in (.72, .28)]
+    loops = []
+    for i, (c, w) in enumerate(zip(line, size)):
+        d = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized(); side = Vector((1, 0, 0)); side = (side - d * side.dot(d)).normalized(); up = side.cross(d)
+        loops.append([c + side * w * math.cos(a) + up * w * math.sin(a) for a in [2 * math.pi * k / n for k in range(n)]])
+    b.rings(loops, color, W, level=0)
+
+
+def kitty(b, coat="hair_grey", stripe="charcoal", paws="white"):
+    """A slim cat on its feet, nose at -Y, 0.46 m long without the tail. World.shader makes it walk."""
+    el = lambda y, z, w, h, n=18: [(w * math.cos(t), y, z + h * math.sin(t)) for t in [2 * math.pi * i / n for i in range(n)]][::-1]
+    b.rings([el(y, z, w, h) for y, z, w, h in ((-.172, .222, .012, .014), (-.160, .220, .034, .042), (-.125, .212, .050, .062), (-.07, .204, .056, .067), (0, .204, .054, .060), (.07, .208, .057, .062), (.125, .212, .056, .060), (.160, .216, .040, .044), (.176, .220, .014, .016))], coat, W)
+    limb(b, [(-.105, .215), (-.150, .252), (-.195, .302)], [.048, .040, .034], coat, 18)
+    b.ball((0, -.212, .312), (.047, .050, .042), coat, W, 20, 14)
+    b.ball((0, -.253, .300), (.024, .020, .017), "white", W, 12, 8); b.ball((0, -.2725, .306), (.0065, .005, .0045), "lip1", W, 8, 5)
+    for s in (1, -1):
+        b.rings([[(s * (.028 + x), -.200 + y, .342) for x, y in ((.020, 0), (0, .011), (-.017, 0), (0, -.011))][::s], [(s * (.036 + x * .1), -.199 + y * .1, .388) for x, y in ((.020, 0), (0, .011), (-.017, 0), (0, -.011))][::s]], coat, W, level=0)
+        b.ball((s * .021, -.2535, .322), (.0095, .006, .0085), "mustard", W, 10, 7); b.ball((s * .021, -.2590, .322), (.0028, .0022, .0070), "ink", W, 6, 5)
+        # Front legs straight, hind legs with a hock
+        b.ball((s * .030, -.105, .188), (.029, .040, .052), coat, W, 16, 12)
+        limb(b, [(s * .035, -.110, .170), (s * .036, -.120, .110), (s * .036, -.119, .060), (s * .036, -.123, .020)], [.0225, .0170, .0140, .0145], coat, 12); b.ball((s * .036, -.132, .013), (.0175, .025, .0130), paws, W, 14, 9)
+        b.ball((s * .030, .108, .180), (.032, .056, .060), coat, W, 18, 12)
+        limb(b, [(s * .038, .100, .150), (s * .040, .108, .112), (s * .040, .146, .076), (s * .040, .141, .046), (s * .040, .136, .020)], [.0300, .0215, .0150, .0135, .0140], coat, 12); b.ball((s * .040, .126, .013), (.0175, .027, .0130), paws, W, 14, 9)
+        for k in (-1, 0, 1): b.tube([(s * .018, -.264, .300 + k * .003), (s * .070, -.258, .300 + k * .011)], .0008, "white", W, 3, level=0)
+    limb(b, [(.150, .226), (.205, .228), (.250, .250), (.276, .300), (.274, .350), (.252, .392)], [.0185, .0165, .0155, .0150, .0145, .0125], coat, 12)
+    if stripe != coat: limb(b, [(.2705, .366), (.252, .3925)], [.0150, .0132], stripe, 12, 3)
+    if stripe != coat:
+        for y, w, h, z in ((-.09, .0553, .0660, .2075), (-.04, .0558, .0645, .2045), (.01, .0545, .0605, .2045), (.06, .0568, .0620, .2075), (.105, .0572, .0615, .2110)):
+            b.tube([(w * math.cos(a), y + .008 * math.cos(2 * a), z + h * math.sin(a)) for a in (.45, .8, 1.15, 1.57, 1.99, 2.34, 2.69)], .0042, stripe, W, 5, level=0)
+
+
+for _n, _a in (("kitty_grey", ()), ("kitty_ginger", ("orange", "hair_ginger", "white")), ("kitty_black", ("black", "black", "white"))):
+    PROPS[_n] = (lambda b, a=_a: kitty(b, *a), ())

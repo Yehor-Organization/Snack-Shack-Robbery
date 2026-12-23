@@ -69,7 +69,12 @@ public class UIAnim : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, 
         settled = false;
     }
 
-    public void OnPointerEnter(PointerEventData data) => inside = true;
+    public void OnPointerEnter(PointerEventData data)
+    {
+        if (Hover && !inside) Sfx.Hover();
+        inside = true;
+    }
+
     public void OnPointerExit(PointerEventData data) => inside = false;
     public void OnPointerDown(PointerEventData data) => pressed = true;
     public void OnPointerUp(PointerEventData data) => pressed = false;

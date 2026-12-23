@@ -23,11 +23,13 @@ public static partial class Places
         // ------------------------------------------------ red rock: stacked blocks, each a bit smaller and turned, with pale bands
         void Mesa(float x, float z, float r, float height, int seed, bool solid = true)
         {
-            string[] bands = { "red_dark", "leather", "orange", "leather", "red_dark", "tan" }; int layers = Mathf.Max(3, (int)(height / 2.2f)); float y = 0f;
+            string[] bands = { "leather", "leather", "orange", "leather", "red_dark", "orange" }; int layers = Mathf.Max(3, (int)(height / 2.2f)); float y = 0f;
             for (int l = 0; l < layers; l++)
             {
-                float t = height / layers, wide = r * (1.06f - 0.34f * l / layers) * (l % 2 == 0 ? 1f : 0.93f); const int n = 9; var lo = new Vector3[n]; var hi = new Vector3[n];
-                for (int i = 0; i < n; i++) { float a = i * 6.2832f / n, bump = 1f + 0.13f * Mathf.Sin(i * 2.3f + seed) + 0.05f * Mathf.Sin(l * 1.9f + i * 3.7f); lo[i] = V(x + Mathf.Sin(a) * wide * bump, y, z + Mathf.Cos(a) * wide * bump); hi[i] = V(x + Mathf.Sin(a) * wide * bump * 0.94f, y + t, z + Mathf.Cos(a) * wide * bump * 0.94f); }
+                float t = height / layers; const int n = 14; var lo = new Vector3[n]; var hi = new Vector3[n];
+                // One rock face from foot to rim, steeper in the hard pale bands, and rubble widening the foot.
+                Vector3 Rim(int i, int level) { float a = i * 6.2832f / n, up = level / (float)layers, bump = 1f + 0.10f * Mathf.Sin(i * 1.7f + seed) + 0.07f * Mathf.Sin(i * 3.1f + seed * 2.3f) + 0.025f * Mathf.Sin(level * 1.9f + i * 2.7f), wide = r * (0.80f + 0.30f * (1f - up) * (1f - up)) * bump; return V(x + Mathf.Sin(a) * wide, height * up, z + Mathf.Cos(a) * wide); }
+                for (int i = 0; i < n; i++) { lo[i] = Rim(i, l); hi[i] = Rim(i, l + 1); }
                 for (int i = 0; i < n; i++) { int j = (i + 1) % n; k.Face(bands[(l + seed) % 6], lo[j], hi[j], hi[i], lo[i]); k.Face(bands[(l + seed + 3) % 6], V(x, y + t, z), V(x, y + t, z), hi[i], hi[j]); } y += t;
             }
             if (solid) foreach (float a in new[] { 0f, 30f, 60f }) k.Collider(V(x, height / 2f, z), V(r * 1.5f, height, r * 1.5f), Q(a));
@@ -101,7 +103,7 @@ public static partial class Places
         // The corral, the privy and the little graveyard behind the town
         k.Fence(-21f, 11f, -11f, 11f); k.Fence(-21f, 11f, -21f, 18f); k.Fence(-11f, 11f, -11f, 18f); k.Put("horse", -17.4f, 14.6f, 70f); k.Put("horse_grey", -14f, 15.8f, 200f); k.Put("hay", -19.4f, 16.6f, 0f); k.Put("portaloo", -28f, -5f, 90f); k.Hide(-28.2f, -8f, 1.8f, 1.8f, true); k.Put("grass_tall", -28.2f, -8f, 0f, 0f, false, 1.5f); k.Put("bush", -28.4f, -8.4f, 0f, 0f, false);
         for (int i = 0; i < 6; i++) { float x = -28.4f + i % 3 * 2f, z = -26.8f + i / 3 * 2.6f; k.Box(V(x, 0.5f, z), V(0.8f, 1f, 0.2f), "tile_b", Quaternion.Euler(0f, i * 13f - 30f, i * 7 % 11 - 5f)); k.Collider(V(x, 0.5f, z), V(0.8f, 1f, 0.3f), Quaternion.identity); k.Disc(x, z - 0.9f, 0.5f, 0.8f, "soil", 0.02f, 0.1f); }
-        k.Put("garden_barrow", 21.8f, -4.4f, 40f); k.Put("bicycle", 21f, 0f, 170f); k.Put("cat", -9.4f, 1.6f, 90f, 0f, false);
+        k.Put("garden_barrow", 21.8f, -4.4f, 40f); k.Put("bicycle", 21f, 0f, 170f); k.Put("kitty_grey", -9.4f, 1.6f, 90f, 0f, false);
         foreach (Vector3 c in new[] { V(-28f, 0f, 1f), V(-22.4f, -27f, 1.1f), V(-28.6f, 18f, 1.2f), V(28.8f, -8f, 1f), V(29.2f, 8f, 0.9f), V(29f, 21f, 1.2f), V(7.6f, -26.6f, 1.15f), V(18f, -26f, 0.9f), V(14.4f, -3.4f, 0.9f), V(-23f, 20.6f, 0.8f), V(28.6f, -25f, 1.2f) }) k.Put("cactus", c.x, c.y, c.x * 31f, 0f, true, c.z);
         // The gate into town
         foreach (int s in new[] { -1, 1 }) k.Box(V(s * 6.2f, 2.7f, -24.2f), V(0.5f, 5.4f, 0.5f), "wood_dark", null, true); k.Box(V(0f, 5.2f, -24.2f), V(14f, 0.4f, 0.4f), "wood"); k.Box(V(0f, 4.4f, -24.2f), V(12.4f, 0.24f, 0.3f), "wood"); k.Put("board_wanted", 0f, -24.45f, 180f, 4.3f, false, 0.8f); k.Fence(-29.6f, -24.2f, -6.8f, -24.2f); k.Fence(6.8f, -24.2f, 24f, -24.2f);

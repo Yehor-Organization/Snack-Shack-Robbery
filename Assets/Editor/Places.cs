@@ -45,6 +45,7 @@ public static partial class Places
     public static void Prepare()
     {
         items.Clear();
+        PlaceKit.SetUpEffects();
         SetUpItems();
         SetUpPeople();
         SetUpMissions();
@@ -355,7 +356,7 @@ public static partial class Places
     {
         const string path = "Assets/Models/Props/Glass.mat";
         var glass = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (glass != null) return glass;
+        if (glass != null) { NoGlare(glass); return glass; }
         glass = new Material(Shader.Find("Universal Render Pipeline/Lit"));
         glass.SetFloat("_Surface", 1f);
         glass.SetFloat("_Blend", 0f);
@@ -367,8 +368,17 @@ public static partial class Places
         glass.renderQueue = (int)RenderQueue.Transparent;
         glass.SetColor("_BaseColor", new Color(0.72f, 0.88f, 0.90f, 0.16f));
         glass.SetFloat("_Smoothness", 0.92f);
+        NoGlare(glass);
         AssetDatabase.CreateAsset(glass, path);
         return glass;
+    }
+
+    /// <summary>Without this every flat pane shows its own little sun.</summary>
+    private static void NoGlare(Material glass)
+    {
+        glass.SetFloat("_SpecularHighlights", 0f);
+        glass.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+        EditorUtility.SetDirty(glass);
     }
 
     private static void Sky(string scene, float pitch, float yaw, Color sun, float power, Color above, Color around, Color below, Color top, Color middle, float stars, Color fog, float fogFrom, float fogTo)

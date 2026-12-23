@@ -141,7 +141,7 @@ public static partial class Places
         // Tea room
         k.Counter(13.2f, -2.5f, 180f, 2.8f, 0.65f, 0.9f, "teal", "white", false, donuts, pie, I("Cake"));
         Cafe(14.3f, -10.6f, 10f, "chair", null); Cafe(12.1f, -9.7f, 80f, "chair_red", null, pie);
-        k.Put("sofa", 15.2f, -8.2f, -90f); k.Put("rug", 13f, -6.6f, 0f, 0.035f, false); k.Put("bookshelf", 10.85f, -4.1f, 90f); k.Put("cat", 15.1f, -8.1f, -80f, 0.5f, false); k.Put("plant", 15.2f, -3.3f, 120f); k.Put("board_cup", 10.64f, -10.2f, 90f, 2.3f, false, 0.5f);
+        k.Put("sofa", 15.2f, -8.2f, -90f); k.Put("rug", 13f, -6.6f, 0f, 0.035f, false); k.Put("bookshelf", 10.85f, -4.1f, 90f); k.Put("kitty_ginger", 15.1f, -8.1f, -80f, 0.5f, false); k.Put("plant", 15.2f, -3.3f, 120f); k.Put("board_cup", 10.64f, -10.2f, 90f, 2.3f, false, 0.5f);
 
         // Kitchen: ovens, mixers, a big worktable, trolleys full of loot
         foreach (float z in new[] { -1.0f, 0.6f })
@@ -184,7 +184,7 @@ public static partial class Places
         k.Put("tent_mustard", -23f, 0.6f, 90f, 0f, false);
         foreach (int x in new[] { -1, 1 }) foreach (int z in new[] { -1, 1 }) k.Collider(V(-23f + x * 1.45f, 1.2f, 0.6f + z * 1.45f), V(0.12f, 2.4f, 0.12f), Quaternion.identity);
         k.Table("stall_counter", -22f, 0.6f, 90f, false, donuts, pie); k.Put("sign_treats", -21.36f, 0.6f, 90f, 2.72f, false, 0.8f); k.Put("stool", -23.6f, 0.9f);
-        k.Put("produce", -23.6f, -5.4f, 90f); k.Put("produce_red", -23.4f, -8.4f, 82f); k.Coats(-24.4f, 4.6f, 20f); k.Put("popcorn_machine", -15.6f, 6.6f, 180f); k.Put("balloons", -14.4f, 6.6f, 0f, 0f, false); k.Put("cat", -11.2f, -3f, 230f, 0f, false);
+        k.Put("produce", -23.6f, -5.4f, 90f); k.Put("produce_red", -23.4f, -8.4f, 82f); k.Coats(-24.4f, 4.6f, 20f); k.Put("popcorn_machine", -15.6f, 6.6f, 180f); k.Put("balloons", -14.4f, 6.6f, 0f, 0f, false); k.Put("kitty_black", -11.2f, -3f, 230f, 0f, false);
         for (int i = 0; i < 5; i++) k.Put("chicken", -16.5f + Mathf.Sin(i * 2.3f) * 1.3f, 1.6f + Mathf.Cos(i * 2.3f) * 1.1f, i * 80f, 0f, false, 0.7f);
         k.Put("bunting", -26f, 7f, 0f, 0.3f, false); k.Put("bunting", -20f, 7f, 0f, 0.3f, false);
         k.Bush(-24f, -12.8f, 0f); k.Bush(-27.6f, -1.6f, 90f); k.Bush(-8.8f, 6.4f, 5f); k.Bush(-1.5f, 1.2f, 90f);

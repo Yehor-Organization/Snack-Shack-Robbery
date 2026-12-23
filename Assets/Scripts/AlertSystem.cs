@@ -55,7 +55,7 @@ public class AlertSystem : MonoBehaviour
         beepTimer -= Time.deltaTime;
         if (beepTimer <= 0f)
         {
-            beepTimer = 1f;
+            beepTimer = 2.1f;
             Sfx.Alarm();
         }
     }
@@ -77,7 +77,11 @@ public class AlertSystem : MonoBehaviour
             }
         }
 
-        if (!PlayerWanted) GameHUD.Instance?.Toast(reason);
+        if (!PlayerWanted)
+        {
+            GameHUD.Instance?.Toast(reason);
+            Sfx.Play("spotted", 0.65f);
+        }
         Suspect = null;
         LastKnownPosition = position;
         alarmTimer = alarmDuration;
@@ -88,6 +92,7 @@ public class AlertSystem : MonoBehaviour
     public void RaiseSuspicion(Vector3 position)
     {
         LastKnownPosition = position;
+        if (Level == ELevel.Calm) Sfx.Play("suspicious", 0.5f);
         heightenedTimer = heightenedDuration;
         foreach (var guard in GuardAI.All) guard.Investigate(position);
     }

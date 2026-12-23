@@ -103,7 +103,7 @@ public class GuardAI : NPCComponent
         if (noticeTimer >= noticeTime)
         {
             alert.RaiseAlarm(player.transform.position, $"The {Location.Current.GuardName} saw you! Run or hide!");
-            if (alert.PlayerWanted) ChangeState(EState.Chase);
+            if (alert.PlayerWanted) { ChangeState(EState.Chase); Sfx.At("blow", transform.position, 0.55f, 32f, Random.Range(0.94f, 1.06f)); }
         }
         else if (alert.PlayerWanted && State == EState.Patrol && cooldown <= 0f)
         {

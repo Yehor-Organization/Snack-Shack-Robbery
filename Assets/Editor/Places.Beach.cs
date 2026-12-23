@@ -75,7 +75,7 @@ public static partial class Places
         }
         k.LowShelf(9f, 3f, 0f, I("Soda"), I("Can"), I("Crisps")); k.Lamp(9f, 3f, 3f, 5f, 8f, C(1f, 0.82f, 0.55f), false);
         k.Row("stool", 6.3f, -0.95f, 0f, 3, 1.5f, 0f); k.Row("stool", 13.4f, 2.6f, 0f, 3, 0f, 1.2f); k.Row("stool", 8.4f, 6.95f, 0f, 2, 2.4f, 0f);
-        k.Put("cooler", 6.4f, 0.9f, 0f); k.Put("plant", 14.4f, 7.4f); k.Put("cat", 10.6f, 6f, 30f, 1.05f, false);
+        k.Put("cooler", 6.4f, 0.9f, 0f); k.Put("plant", 14.4f, 7.4f); k.Put("kitty_grey", 10.6f, 6f, 30f, 1.05f, false);
 
         // The surf shack, by the jetty
         k.Wall(21f, -3f, 31f, -3f, 3.2f, "teal", "wood", false, PlaceKit.Door(1f, 2.7f, 2.4f), PlaceKit.Window(4f, 9f, 1f, 2.4f)); k.Wall(31f, -3f, 31f, 5f, 3.2f, "teal", "wood", false, PlaceKit.Window(5f, 7f, 1.1f, 2.3f));

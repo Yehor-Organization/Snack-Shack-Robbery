@@ -37,6 +37,7 @@ public class Backdrop
     private readonly List<int> t = new List<int>();
     private readonly System.Random dice;
     private readonly PlaceKit kit;
+    private readonly string place;
     private readonly bool night;
     private readonly HashSet<Vector2Int> taken = new HashSet<Vector2Int>();
     private const float Cell = 2f;
@@ -48,6 +49,7 @@ public class Backdrop
 
     private Backdrop(PlaceKit kit, string scene, bool night)
     {
+        place = scene;
         this.kit = kit;
         this.night = night;
         dice = new System.Random(scene.Sum(ch => ch * 31) + scene.Length);
@@ -117,6 +119,12 @@ public class Backdrop
     private bool Wet(float angle, float distance) => kit.IsWet(Mathf.Sin(angle) * distance, Mathf.Cos(angle) * distance);
 
     // ------------------------------------------------------------ drawing on a card
+    /// <summary>How far the sea lies below the ground people walk on.</summary>
+    private float SeaDepth() => place == "CruiseShip" ? 10.4f : place == "Lighthouse" ? 8.9f : place == "FishingPier" ? 1.1f : 0f;
+
+    /// <summary>The side of a coast where there is land.</summary>
+    private bool Ashore(float angle) => place == "Lighthouse" && Mathf.Cos(angle) < 0.1f || place == "FishingPier" && Mathf.Cos(angle) < 0.15f;
+
     private void Card(float angle, float distance, float height, float hazy, float swing, float down = 0f)
     {
         near = new Vector3(-Mathf.Sin(angle), 0f, -Mathf.Cos(angle));
@@ -383,7 +391,7 @@ public class Backdrop
             case Kind.Sea:
                 Range(340f, 0.74f, H("6F8FA0"), a => -10f + 52f * Mathf.Max(0f, Waves(a, seed) - 0.42f) * 2f);
                 Range(240f, 0.52f, H("5F8A78"), a => -9f + 40f * Mathf.Max(0f, Waves(a * 1f, seed + 5f) - 0.55f) * 2f);
-                for (int i = 0; i < 14; i++) { float a = Roll(0f, 6.28f), d = Roll(95f, 180f), h = Roll(8f, 13f); if (!Free(Mathf.Sin(a) * d, Mathf.Cos(a) * d, 3f)) continue; Card(a, d, h, d / 420f, 0.05f); Sailboat(h); }
+                for (int i = 0; i < 14; i++) { float a = Roll(0f, 6.28f), d = Roll(95f, 180f), h = Roll(8f, 13f); if (Ashore(a) || !Free(Mathf.Sin(a) * d, Mathf.Cos(a) * d, 3f)) continue; Card(a, d, h, d / 420f, 0.05f, SeaDepth()); Sailboat(h); }
                 break;
             case Kind.Moon:
                 Range(330f, 0.10f, H("6E7078"), a => 8f + 44f * Peaks(a, seed));

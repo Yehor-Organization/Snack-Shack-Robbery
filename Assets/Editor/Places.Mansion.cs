@@ -5,7 +5,7 @@ public static partial class Places
     // ---------------------------------------------------------------- Crumb Manor, a garden party at golden hour
     public static void Mansion()
     {
-        PlaceKit k = Begin("Mansion", -1.2f, -31.4f, 4f);
+        PlaceKit k = Begin("Mansion", 3f, -31.4f, 0f);
         Sky("Mansion", 15f, 42f, C(1f, 0.72f, 0.42f), 1.35f, C(0.50f, 0.50f, 0.62f), C(0.60f, 0.48f, 0.40f), C(0.34f, 0.30f, 0.24f), C(0.18f, 0.34f, 0.62f), C(0.76f, 0.62f, 0.60f), 0f, C(1f, 0.76f, 0.50f), 45f, 155f);
         k.Ground(-120f, -120f, 120f, 120f, "grass");
         k.Bounds(-36f, -33f, 36f, 38f);
@@ -89,7 +89,7 @@ public static partial class Places
         k.Put("bookshelf", -20.8f, 19.7f, 180f); k.Put("bookshelf", -18.4f, 19.7f, 180f); k.Put("bookshelf", -14.2f, 19.7f, 180f); k.Put("bookshelf", -12.5f, 19.7f, 180f); k.Put("bookshelf", -10.3f, 17.4f, -90f); k.Put("bookshelf", -10.32f, 11.4f, -90f);
         for (int i = 0; i < 2; i++) { k.Put("bookshelf", -14.6f, 16.2f + i * 1.64f, 90f); k.Put("bookshelf", -14.96f, 16.2f + i * 1.64f, -90f); k.Put("bookshelf", -18.4f, 13.7f + i * 1.64f, 90f); k.Put("bookshelf", -18.76f, 13.7f + i * 1.64f, -90f); }
         k.Counter(-13.4f, 12.6f, 0f, 2.2f, 1f, 0.8f, "wood_dark", "wood", false); BagPickup bag = k.Bag(-13f, 0.8f, 12.6f); k.Put("laptop", -13.9f, 12.6f, 180f, 0.8f, false); k.Hide(-13.4f, 11.3f, 2f, 1.3f, false);
-        k.Put("office_chair", -11.7f, 12.9f, -120f); k.Put("rug", -16.6f, 12.6f, 0f, 0.03f, false); k.Put("lamp_floor", -15.4f, 11f); k.Put("sofa", -12.2f, 15.2f, 180f); k.Put("cat", -16.4f, 12.8f, 200f, 0.05f, false);
+        k.Put("office_chair", -11.7f, 12.9f, -120f); k.Put("rug", -16.6f, 12.6f, 0f, 0.03f, false); k.Put("lamp_floor", -15.4f, 11f); k.Put("sofa", -12.2f, 15.2f, 180f); k.Put("kitty_black", -16.4f, 12.8f, 200f, 0.05f, false);
         k.Lamp(-13f, 4f, 13.6f, 8f, 10f, candle, false); k.Lamp(-19.6f, 4f, 16.4f, 8f, 10f, candle, false);
 
         // Kitchen

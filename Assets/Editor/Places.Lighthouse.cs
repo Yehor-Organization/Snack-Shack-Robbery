@@ -51,8 +51,7 @@ public static partial class Places
         k.Lamp(tx, 15f, tz, 30f, 26f, C(1f, 0.93f, 0.74f), false);
         for (int s = 0; s < 2; s++)
         {
-            Quaternion q = Quaternion.Euler(2.5f, 212f + s * 180f, 0f); Vector3 at = new Vector3(tx, 14.3f, tz); Vector3 V(float x, float y, float z) => at + q * new Vector3(x, y, z);
-            float n = 0.45f, w = 5f; k.Face(null, V(-n, n, 1.4f), V(-w, w, 70f), V(w, w, 70f), V(n, n, 1.4f)); k.Face(null, V(n, -n, 1.4f), V(w, -w, 70f), V(-w, -w, 70f), V(-n, -n, 1.4f)); k.Face(null, V(-n, -n, 1.4f), V(-w, -w, 70f), V(-w, w, 70f), V(-n, n, 1.4f)); k.Face(null, V(n, n, 1.4f), V(w, w, 70f), V(w, -w, 70f), V(n, -n, 1.4f));
+            k.Beam(new Vector3(tx, 14.3f, tz), Quaternion.Euler(2.5f, 212f + s * 180f, 0f), 0.5f, 6f, 75f, C(1f, 0.92f, 0.70f));
         }
         k.Table("table_plain", -3.5f, 22.6f, 135f, false, I("Cheese"), I("Can")); k.Put("office_desk", 4.9f, 19f, -90f); k.Put("stool", 3.7f, 19.7f); k.Counter(3.4f, 15.5f, -45f, 2.2f, 0.7f, 0.95f, "teal", "wood", false, I("Fish"), I("Soda"));
         k.Put("barrel_red", 1.9f, 24.1f); k.Coats(-3.25f, 15.6f, 45f);
@@ -64,7 +63,7 @@ public static partial class Places
         k.Wall(-22f, -1f, -16f, -1f, 2.9f, "wall", "wall", false, PlaceKit.Door(3.2f, 4.9f, 2.3f)); k.Wall(-17.6f, -10f, -17.6f, -5.6f, 2.9f, "wall", "wall", false, PlaceKit.Door(1.6f, 3.2f, 2.3f)); k.Wall(-22f, -5.6f, -17.6f, -5.6f, 2.9f, "wall", "wall", false);
         k.Tiles(-21.9f, -9.9f, -13.1f, -1f, 0.8f, "wood", "card"); k.Tiles(-21.9f, -1f, -16.1f, 4.9f, 0.7f, "tile_a", "tile_b"); k.Slab(-21.9f, -9.9f, -13.1f, -1.1f, 2.86f, 0.1f, "cream"); k.Slab(-21.9f, -1.1f, -16.1f, 4.9f, 2.86f, 0.1f, "cream");
         k.Gable(-22f, -10f, -13f, -1f, 3.1f, 2.6f, "charcoal", "white"); k.Gable(-22f, -1f, -16f, 5f, 3.1f, 1.8f, "charcoal", "white"); k.Box(new Vector3(-14.4f, 4.8f, -7.6f), new Vector3(0.9f, 2.6f, 0.9f), "red_dark"); k.Box(new Vector3(-14.4f, 6.2f, -7.6f), new Vector3(0.5f, 0.4f, 0.5f), "orange");
-        k.Put("kitchen", -14.8f, -1.5f, 180f, 0f, true, 0.95f); k.Table("table_farm", -16.9f, -3.6f, 90f, true, I("Fish"), I("Cheese"), I("Honey")); k.Put("chair", -19.4f, -8.7f, 180f); k.Put("rug", -15f, -7.9f, 0f, 0f, false, 0.9f); k.Put("coffee_table", -15f, -7.7f, 0f, 0f, true, 0.8f); k.Put("chair_red", -16.6f, -8.8f, 40f); k.Put("lamp_floor", -13.6f, -9.4f); k.Put("cat", -14.2f, -8.4f, 210f, 0f, false);
+        k.Put("kitchen", -14.8f, -1.5f, 180f, 0f, true, 0.95f); k.Table("table_farm", -16.9f, -3.6f, 90f, true, I("Fish"), I("Cheese"), I("Honey")); k.Put("chair", -19.4f, -8.7f, 180f); k.Put("rug", -15f, -7.9f, 0f, 0f, false, 0.9f); k.Put("coffee_table", -15f, -7.7f, 0f, 0f, true, 0.8f); k.Put("chair_red", -16.6f, -8.8f, 40f); k.Put("lamp_floor", -13.6f, -9.4f); k.Put("kitty_black", -14.2f, -8.4f, 210f, 0f, false);
         k.Put("bed", -20.9f, -6.95f, 180f, 0f, false); k.Collider(new Vector3(-20.9f, 0.4f, -6.95f), new Vector3(1.6f, 0.8f, 2.1f), Quaternion.identity); k.Put("desk_home", -19f, -9.5f, 0f); k.Coats(-21f, -2.4f, 90f); k.Put("poster_wanted", -17.75f, -9.5f, -90f, -0.9f, false, 0.8f);
         k.LowShelf(-20.3f, 0.9f, 90f, I("Cheese"), I("Honey"), I("Can")); k.Counter(-19f, 4.35f, 180f, 3.6f, 0.8f, 0.95f, "wood", "tile_a", false, I("Cheese"), I("Honey"), I("Cheese")); k.Put("barrel_blue", -16.6f, 4.3f);
         k.Lamp(-15.4f, 2.8f, -5.4f, 4.5f, 8f, amber, false); k.Lamp(-19.6f, 2.8f, -8f, 2.5f, 6f, amber, false); k.Lamp(-18.8f, 2.8f, 2f, 4f, 7f, amber, false); k.Put("mailbox", -11.4f, -8.6f, 90f); k.Bush(-11f, -1.4f, 85f); k.Bush(-14f, 2.4f, 80f); k.Put("flowers", -12.4f, -3f, 90f, 0f, false); k.Bush(-24.2f, -8.4f, 95f, 0.95f);

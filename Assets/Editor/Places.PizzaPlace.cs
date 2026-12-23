@@ -17,7 +17,7 @@ public static partial class Places
         // ------------------------------------------------ paving: a brick shell with white cuts, like a pizza in nine slices
         k.Tiles(-31f, -26f, 31f, 31f, 1.4f, "tile_b", "tan", 0.01f); k.Disc(0f, 0f, 14.4f, 14.4f, "cream", 0.016f, 0f); k.Disc(0f, 0f, 13.9f, 13.9f, "card", 0.020f, 0f); k.Disc(0f, 0f, 9.2f, 9.2f, "tan", 0.024f, 0f); k.Disc(0f, 0f, 8.9f, 8.9f, "card", 0.028f, 0f); k.Disc(0f, 0f, 3.4f, 3.4f, "cream", 0.036f, 0f);
         for (int i = 0; i < 9; i++) { Quaternion q = Q(i * 40f + 20f); k.Face("cream", q * V(-0.16f, 0.032f, 3f), q * V(-0.16f, 0.032f, 14.1f), q * V(0.16f, 0.032f, 14.1f), q * V(0.16f, 0.032f, 3f)); }
-        k.Ground(-7f, -60f, 7f, -14f, "tile_b", 0.013f); k.Ground(-140f, -38f, 140f, -31f, "charcoal", 0.02f);
+        k.Ground(-7f, -60f, 7f, -14f, "tile_b", 0.013f); k.Road(-140f, 140f, -34.5f, 7f); k.Junction(-7.2f, -42f, 7.2f, -28f);
         for (int i = 0; i < 12; i++) foreach (int s in new[] { -1, 1 }) k.Box(V(s * 6.9f, 0.1f, -15.5f - i * 1.3f), V(0.4f, 0.2f, 1.2f), "cream");
 
         // ------------------------------------------------ the houses: warm plaster, green shutters, washing between them
@@ -88,7 +88,7 @@ public static partial class Places
         k.Wall(-24.9f, 7.2f, -24.9f, -7.2f, h, "skin2", "cream", false, PlaceKit.Door(2f, 3.8f, 2.5f), PlaceKit.Door(10.4f, 12.2f, 2.5f)); k.Tiles(-24.8f, -7f, -14f, 7f, 1f, "tile_a", "red_dark", 0.03f); k.Slab(-25.2f, -7.6f, -13.4f, 7.6f, 4.62f, 0.2f, "cream"); k.Gable(-25.2f, -7.6f, -13.4f, 7.6f, 4.8f, 2f, "red_dark", "skin2");
         foreach (float z in new[] { -3.6f, 3.6f }) { k.Put("column", -19.4f, z, 0f, 0f, true, 1.22f); k.Lamp(-19.4f, 4.4f, z * 0.6f + 3f, 5f, 10f, lamp, false); }
         k.Table("table_farm", -16.6f, 0f, 90f, true, cheese, pizza); k.Table("table_plain", -22.2f, 0.2f, -90f, true, pizza, soda); k.Table("table_farm", -19.4f, 0.6f, 0f, true, soda, cheese); k.Table("stall_counter", -21.8f, 5.6f, 180f, false, cookies, soda); k.Put("produce", -16.4f, -4.9f, 0f, 0f, true, 0.85f); k.Put("produce_red", -21.4f, -4.8f, 0f, 0f, true, 0.85f); k.Coats(-23.5f, -2.5f, 90f); k.Coats(-15.6f, 5f, 0f);
-        k.Put("crate", -24.2f, 0.6f, 5f); k.Put("crate", -24.2f, 0.6f, 25f, 0.8f, false, 0.8f); k.Put("barrel_blue", -24.3f, 6.6f); k.Put("stock_crates", -18.6f, 6.4f, 0f, 0f, true, 0.8f); k.Put("cat", -15f, -1.8f, 40f, 0f, false);
+        k.Put("crate", -24.2f, 0.6f, 5f); k.Put("crate", -24.2f, 0.6f, 25f, 0.8f, false, 0.8f); k.Put("barrel_blue", -24.3f, 6.6f); k.Put("stock_crates", -18.6f, 6.4f, 0f, 0f, true, 0.8f); k.Put("kitty_black", -15f, -1.8f, 40f, 0f, false);
 
         // ------------------------------------------------ the piazza
         k.Put("fountain", 0f, 0f);
@@ -101,7 +101,7 @@ public static partial class Places
 
         // ------------------------------------------------ the back lane
         k.Put("dumpster", -8.6f, 27.4f, 90f); k.Put("crate", 2.6f, 26.8f, 10f); k.Put("crate", 3.5f, 26.9f, -8f); k.Put("crate", 3f, 26.8f, 24f, 0.8f, false); k.Hide(4.8f, 27f, 1.6f, 1.6f, false); k.Put("tyres", 5.9f, 27f); k.Put("bin", -1.4f, 26.6f); k.Put("car_red", 13.8f, 28.4f, 90f); k.Put("scooter", 22.6f, 23.6f, 200f);
-        k.Fort(-21.6f, 21.6f, 135f); k.Fort(22.4f, 20.2f, -130f); k.Fort(-27.6f, -11.4f, 90f); k.Coats(27.6f, 6.4f, 0f); k.Fort(27.8f, -13f, -90f); k.Put("bench", -27.8f, 3f, 90f); k.Put("barrel_red", 26f, 0.8f); k.Put("barrel_red", 26.1f, 1.5f); k.Put("table_plain", 27.8f, -4.6f, 90f); k.Put("bicycle", -26f, 14.6f, 10f); k.Put("cat", -28.6f, 8.6f, 100f, 0f, false); k.Put("bin", -26f, 4.4f); k.Put("stock_crates", 28.8f, 14f, 90f, 0f, true); k.Put("moving_boxes", -14f, 27.2f, 20f); k.Put("water_cooler", 8f, 26.6f);
+        k.Fort(-21.6f, 21.6f, 135f); k.Fort(22.4f, 20.2f, -130f); k.Fort(-27.6f, -11.4f, 90f); k.Coats(27.6f, 6.4f, 0f); k.Fort(27.8f, -13f, -90f); k.Put("bench", -27.8f, 3f, 90f); k.Put("barrel_red", 26f, 0.8f); k.Put("barrel_red", 26.1f, 1.5f); k.Put("table_plain", 27.8f, -4.6f, 90f); k.Put("bicycle", -26f, 14.6f, 10f); k.Put("kitty_grey", -28.6f, 8.6f, 100f, 0f, false); k.Put("bin", -26f, 4.4f); k.Put("stock_crates", 28.8f, 14f, 90f, 0f, true); k.Put("moving_boxes", -14f, 27.2f, 20f); k.Put("water_cooler", 8f, 26.6f);
         k.Hide(-11.9f, 25.6f, 1.6f, 1.6f, false); k.Put("crate", -12.9f, 25.4f, 12f); k.Put("barrel_blue", -10.2f, 25f); k.Put("barrel_red", -11.2f, 24.6f); k.Put("crate", -10.3f, 23.6f, 30f); k.Lamp(0f, 4.2f, 27.6f, 5f, 10f, lamp, false); k.Lamp(27.4f, 4.4f, 0f, 5f, 10f, lamp, false); k.Lamp(-27.4f, 4.4f, 0f, 5f, 10f, lamp, false);
 
         // Corners: a kitchen garden, a wine yard, a flower stall and a quiet place for the pigeons

@@ -11,6 +11,10 @@ Shader "SnackShack/World"
         _Flutter ("Flutter", Float) = 0
         _Tips ("Lighter tips, height in metres", Float) = 0
         _Push ("Pushed aside by people", Float) = 0
+        [HideInInspector] _Creature ("Animal: feet, heading", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _Gait ("Leg top, stride, phase, kind", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _Head ("Start, length, nod, look", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _Tail ("Start, sway, high start, high sway", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -22,6 +26,7 @@ Shader "SnackShack/World"
             float4 _BaseMap_ST;
             half4 _BaseColor;
             half _Smoothness, _Bend, _Flutter, _Tips, _Push;
+            float4 _Creature, _Gait, _Head, _Tail;
         CBUFFER_END
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         TEXTURE2D(_RoofMap); SAMPLER(sampler_RoofMap);
@@ -38,8 +43,36 @@ Shader "SnackShack/World"
             return lerp(lerp(h.x, h.y, f.x), lerp(h.z, h.w, f.x), f.y);
         }
 
+        // Bends one stiff model into a walking, looking, tail-swishing animal. Numbers come from Critter.cs.
+        float3 Alive(float3 p)
+        {
+            float2 ahead = float2(sin(_Creature.w), cos(_Creature.w)), right = float2(ahead.y, -ahead.x);
+            float2 flat_ = p.xz - _Creature.xz;
+            float f = dot(flat_, ahead), s = dot(flat_, right), h = p.y - _Creature.y;
+            float two = step(9.5, _Gait.w), kind = _Gait.w - 10.0 * two, f0 = f;
+            if (kind > 0.5 && kind < 1.5)
+            {
+                float low = saturate(1.0 - h / max(_Gait.x, 0.001));
+                float turn = _Gait.z + ((two > 0.5 ? s : s * f) > 0.0 ? 0.0 : 3.14159);
+                f += sin(turn) * _Gait.y * low;
+                h += max(0.0, cos(turn)) * _Gait.y * 0.45 * low + abs(sin(_Gait.z)) * _Gait.y * 0.12 * (1.0 - low);
+            }
+            else if (kind > 1.5 && kind < 2.5)
+                s += sin(_Gait.z - f0 * 2.2 / max(_Gait.x, 0.05)) * _Gait.y * saturate(0.75 - f0 / max(_Gait.x, 0.05));
+            else
+                h *= 1.0 + 0.012 * sin(_Time.y * 1.8 + _Creature.x);
+            float head = smoothstep(0.0, 1.0, (f0 - _Head.x) / max(_Head.y, 0.001)) * step(_Gait.x * 0.6, h);
+            h += _Head.z * head;
+            s += _Head.w * head;
+            float tail = saturate((-f0 - _Tail.x) * 5.0 / max(_Tail.x, 0.02) * 0.5);
+            s += _Tail.y * tail * tail;
+            if (_Tail.w != 0.0) s += _Tail.w * smoothstep(_Tail.z, _Tail.z * 1.5, h);
+            return float3(_Creature.xz + ahead * f + right * s, _Creature.y + h).xzy;
+        }
+
         float3 Sway(float3 p)
         {
+            if (_Gait.w > 0.5) p = Alive(p);
             float height = max(p.y, 0.0);
             #if !defined(_STILL)
             if (_Bend + _Flutter > 0.0)

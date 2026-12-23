@@ -230,41 +230,130 @@ public class GameHUD : MonoBehaviour
     // MISSION SCREEN
     // ------------------------
     private const int CardsPerPage = 5;
-    private int page = -1;
 
     /// <summary>The job board, up close.</summary>
     public void ShowMissions()
     {
         GameManager game = GameManager.Instance;
         game.OpenMenu();
-        int pages = (game.Missions.Length + CardsPerPage - 1) / CardsPerPage;
-        if (page < 0) page = (game.UnlockedMissions - 1) / CardsPerPage;
-        page = Mathf.Clamp(page, 0, pages - 1);
 
         OpenOverlay(null);
         Image frame = AddImage(overlay.transform, "panel", new Color32(92, 58, 34, 255), true);
-        Place(frame.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1262f, 660f));
+        Place(frame.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1262f, 690f));
         Image cork = AddImage(frame.transform, "panel", new Color32(196, 148, 92, 255), false);
-        Place(cork.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1230f, 628f));
+        Place(cork.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1230f, 658f));
 
-        TextMeshProUGUI title = AddTitle(overlay.transform, "Jobs", 104, Paper);
-        Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(500f, 112f));
+        TextMeshProUGUI title = AddTitle(overlay.transform, "Jobs", 84, Paper);
+        Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -32f), new Vector2(500f, 92f));
         title.transform.localRotation = Quaternion.Euler(0f, 0f, -1.5f);
         Animate(title.gameObject, 0f);
+        AddCashPill(overlay.transform, new Vector2(0f, 1f), new Vector2(48f, -50f)).text = game.Cash.ToString();
+        AddSugarPill(overlay.transform, new Vector2(1f, 1f), new Vector2(-48f, -50f));
+
+        // Every job on one long board: roll the wheel, drag, or use the bar.
+        const float width = 222f, gap = 12f, rowHeight = 418f, viewHeight = 484f;
+        Image view = AddImage(overlay.transform, null, Color.clear, true);
+        Place(view.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -124f), new Vector2(1212f, viewHeight));
+        view.gameObject.AddComponent<RectMask2D>();
+        int rows = (game.Missions.Length + CardsPerPage - 1) / CardsPerPage;
+        var board = (RectTransform)new GameObject("Board", typeof(RectTransform)).transform;
+        board.SetParent(view.transform, false);
+        board.anchorMin = board.anchorMax = board.pivot = new Vector2(0.5f, 1f);
+        board.sizeDelta = new Vector2(1212f, rows * rowHeight + 16f);
+
+        int now = (game.UnlockedMissions - 1) / CardsPerPage;
         string[] parts = { "Small time", "Sticky fingers", "Regular customer", "Getting bolder", "Out of town", "After dark", "Showtime", "Wanted", "Master thief", "Legend" };
-        TextMeshProUGUI part = AddTitle(overlay.transform, (page + 1) + "/" + pages + "  " + parts[Mathf.Min(page, parts.Length - 1)], 38, Tomato);
-        Place(part.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -146f), new Vector2(500f, 44f));
+        for (int row = 0; row < rows; row++)
+        {
+            float top = -row * rowHeight;
+            TextMeshProUGUI part = AddTitle(board, parts[Mathf.Min(row, parts.Length - 1)], 36, row <= now ? Tomato : Ink);
+            Place(part.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, top - 4f), new Vector2(600f, 42f));
+            int first = row * CardsPerPage, count = Mathf.Min(CardsPerPage, game.Missions.Length - first);
+            for (int i = 0; i < count; i++)
+                AddMissionCard(board, first + i, new Vector2((i - (count - 1) * 0.5f) * (width + gap) - 8f, top - 84f), new Vector2(width, 318f), row == now ? 0.06f + i * 0.05f : 0f);
+        }
 
-        AddCashPill(overlay.transform, new Vector2(0f, 1f), new Vector2(48f, -56f)).text = game.Cash.ToString();
+        Image track = AddImage(overlay.transform, "panel", new Color32(92, 58, 34, 255), true);
+        Place(track.rectTransform, new Vector2(0.5f, 1f), new Vector2(597f, -128f), new Vector2(16f, viewHeight - 8f));
+        Image handle = AddImage(track.transform, "panel", Mustard, true);
+        Stretch(handle.rectTransform);
+        var bar = track.gameObject.AddComponent<Scrollbar>();
+        bar.handleRect = handle.rectTransform;
+        bar.targetGraphic = handle;
+        bar.navigation = new Navigation { mode = Navigation.Mode.None };
+        bar.direction = Scrollbar.Direction.BottomToTop;
 
-        const float width = 222f, gap = 14f;
-        int first = page * CardsPerPage, count = Mathf.Min(CardsPerPage, game.Missions.Length - first);
-        for (int i = 0; i < count; i++)
-            AddMissionCard(first + i, new Vector2((i - (count - 1) * 0.5f) * (width + gap), 138f), new Vector2(width, 318f), 0.08f + i * 0.06f);
+        var scroll = view.gameObject.AddComponent<ScrollRect>();
+        scroll.content = board;
+        scroll.viewport = view.rectTransform;
+        scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 34f;
+        scroll.decelerationRate = 0.08f;
+        scroll.verticalScrollbar = bar;
+        board.anchoredPosition = new Vector2(0f, Mathf.Min(now * rowHeight, board.sizeDelta.y - viewHeight));
 
-        if (page > 0) AddButton(overlay.transform, "Earlier", Paper, new Vector2(-330f, 52f), new Vector2(200f, 60f), () => { page--; ShowMissions(); }, 0.2f);
-        if (page < pages - 1) AddButton(overlay.transform, "More jobs", Paper, new Vector2(330f, 52f), new Vector2(200f, 60f), () => { page++; ShowMissions(); }, 0.2f);
-        AddButton(overlay.transform, "Step back", Mustard, new Vector2(0f, 52f), new Vector2(240f, 60f), game.EnterHome, 0.2f);
+        AddButton(overlay.transform, "Step back", Mustard, new Vector2(0f, 36f), new Vector2(240f, 60f), game.EnterHome, 0.2f);
+    }
+
+    // ------------------------
+    // SUGAR AND ADS
+    // ------------------------
+    private void AddSugarPill(Transform parent, Vector2 anchor, Vector2 position)
+    {
+        AddPill(parent, anchor, position, new Vector2(176f, 50f), "sugar", Color.white, out TextMeshProUGUI text);
+        text.fontSize = 22f;
+        Live(text, () => Energy.Amount + "/" + Energy.Max + (Energy.Wait > 0 ? "  " + Clock(Energy.Wait) : ""));
+    }
+
+    private static string Clock(int seconds) => seconds / 60 + ":" + (seconds % 60).ToString("00");
+
+    private static void Live(TextMeshProUGUI text, System.Func<string> say)
+    {
+        var live = text.gameObject.AddComponent<LiveText>();
+        live.Say = say;
+        text.text = say();
+    }
+
+    public void ShowNoSugar(int mission)
+    {
+        GameManager game = GameManager.Instance;
+        OpenOverlay(null);
+        Transform panel = AddDialog(new Vector2(620f, 430f), Vector2.zero);
+        TextMeshProUGUI title = AddTitle(panel, "Sugar crash!", 66, Tomato);
+        Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -46f), new Vector2(560f, 74f));
+        for (int i = 0; i < Energy.Max; i++)
+        {
+            Image lump = AddImage(panel, "sugar", new Color(1f, 1f, 1f, 0.35f), false);
+            Place(lump.rectTransform, new Vector2(0.5f, 1f), new Vector2((i - (Energy.Max - 1) * 0.5f) * 62f, -128f), new Vector2(54f, 54f));
+        }
+        TextMeshProUGUI text = AddBody(panel, "", 21, Ink);
+        Place(text.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -192f), new Vector2(540f, 62f));
+        Live(text, () => Energy.Amount > 0 ? "You found a lump down the back of the sofa. Off you go!" : "Too sleepy to sneak. Every getaway gives its sugar back.\nNext lump in " + Clock(Energy.Wait));
+
+        bool ad = Ads.Ready;
+        if (ad)
+            AddButton(panel, "Watch an ad  +1", Leaf, new Vector2(0f, 98f), new Vector2(360f, 66f), () => Ads.Show(earned =>
+            {
+                if (earned) Energy.Give(1);
+                if (earned) game.StartMission(mission); else ShowNoSugar(mission);
+            }), 0.1f);
+        AddButton(panel, "Try again", Mustard, new Vector2(-140f, 22f), new Vector2(260f, 62f), () => game.StartMission(mission), 0.14f);
+        AddButton(panel, Home.Instance != null ? "Back" : "Go home", Paper, new Vector2(140f, 22f), new Vector2(260f, 62f), Home.Instance != null ? ShowMissions : (UnityAction)game.ReturnToMissions, 0.17f);
+    }
+
+    /// <summary>Stands in for a real ad in the editor.</summary>
+    public void ShowPretendAd(System.Action<bool> done)
+    {
+        OpenOverlay(null);
+        overlay.GetComponent<Image>().color = Sea;
+        TextMeshProUGUI title = AddTitle(overlay.transform, "Pretend ad", 96, Paper);
+        Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 70f), new Vector2(900f, 110f));
+        float until = Time.unscaledTime + 5f;
+        TextMeshProUGUI text = AddBody(overlay.transform, "", 26, Paper);
+        Place(text.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -30f), new Vector2(800f, 40f));
+        Live(text, () => Time.unscaledTime < until ? "Your sugar is ready in " + Mathf.CeilToInt(until - Time.unscaledTime) : "Done! Take your sugar.");
+        AddButton(overlay.transform, "Close", Mustard, new Vector2(0f, 60f), new Vector2(240f, 62f), () => done(Time.unscaledTime >= until), 0.1f);
     }
 
     // ------------------------
@@ -396,14 +485,14 @@ public class GameHUD : MonoBehaviour
         curtain.color = new Color(0f, 0f, 0f, Mathf.MoveTowards(curtain.color.a, curtainTarget, Time.unscaledDeltaTime * curtainSpeed));
     }
 
-    private void AddMissionCard(int index, Vector2 position, Vector2 size, float delay)
+    private void AddMissionCard(Transform parent, int index, Vector2 position, Vector2 size, float delay)
     {
         GameManager game = GameManager.Instance;
         Mission mission = game.Missions[index];
         bool unlocked = index < game.UnlockedMissions;
 
-        Image card = AddImage(overlay.transform, "panel", unlocked ? Paper : Kraft, true);
-        Place(card.rectTransform, new Vector2(0.5f, 0f), position, size);
+        Image card = AddImage(parent, "panel", unlocked ? Paper : Kraft, true);
+        Place(card.rectTransform, new Vector2(0.5f, 1f), position, size);
         card.gameObject.name = $"Mission {index + 1}";
         UIAnim anim = Animate(card.gameObject, delay);
         Transform t = card.transform;
@@ -615,7 +704,7 @@ public class GameHUD : MonoBehaviour
     private void ShowSettings(UnityAction back)
     {
         OpenOverlay(null);
-        Transform panel = AddDialog(new Vector2(560f, 420f), Vector2.zero);
+        Transform panel = AddDialog(new Vector2(560f, 580f), Vector2.zero);
 
         TextMeshProUGUI title = AddTitle(panel, "Settings", 60, Tomato);
         Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -50f), new Vector2(480f, 66f));
@@ -655,6 +744,41 @@ public class GameHUD : MonoBehaviour
             RefreshSound();
         }, 0.11f, new Vector2(1f, 1f));
         RefreshSound();
+
+        TextMeshProUGUI airLabel = AddTitle(panel, "Effects", 30, Ink);
+        airLabel.alignment = TextAlignmentOptions.Left;
+        Place(airLabel.rectTransform, new Vector2(0f, 1f), new Vector2(48f, -308f), new Vector2(300f, 36f));
+        TextMeshProUGUI airDetail = AddBody(panel, "Turn off if the game runs slowly", 17, Ink);
+        airDetail.alignment = TextAlignmentOptions.Left;
+        Place(airDetail.rectTransform, new Vector2(0f, 1f), new Vector2(48f, -344f), new Vector2(300f, 26f));
+        Button air = null;
+        void RefreshAir()
+        {
+            air.image.color = Atmosphere.On ? Leaf : Kraft;
+            air.GetComponentInChildren<TextMeshProUGUI>().text = Atmosphere.On ? "On" : "Off";
+        }
+        air = AddButton(panel, "On", Leaf, new Vector2(-44f, -306f), new Vector2(130f, 64f), () =>
+        {
+            Atmosphere.On = !Atmosphere.On;
+            RefreshAir();
+        }, 0.13f, new Vector2(1f, 1f));
+        RefreshAir();
+
+        TextMeshProUGUI musicLabel = AddTitle(panel, "Music", 30, Ink);
+        musicLabel.alignment = TextAlignmentOptions.Left;
+        Place(musicLabel.rectTransform, new Vector2(0f, 1f), new Vector2(48f, -404f), new Vector2(300f, 36f));
+        Button music = null;
+        void RefreshMusic()
+        {
+            music.image.color = Music.On ? Leaf : Kraft;
+            music.GetComponentInChildren<TextMeshProUGUI>().text = Music.On ? "On" : "Off";
+        }
+        music = AddButton(panel, "On", Leaf, new Vector2(-44f, -390f), new Vector2(130f, 64f), () =>
+        {
+            Music.On = !Music.On;
+            RefreshMusic();
+        }, 0.15f, new Vector2(1f, 1f));
+        RefreshMusic();
 
         AddButton(panel, "Back", Mustard, new Vector2(0f, 26f), new Vector2(300f, 66f), back, 0.14f);
     }
@@ -968,7 +1092,7 @@ public class GameHUD : MonoBehaviour
         Button button = image.gameObject.AddComponent<Button>();
         button.transition = Selectable.Transition.None;
         button.navigation = new Navigation { mode = Navigation.Mode.None };
-        button.onClick.AddListener(Sfx.Pickup);
+        button.onClick.AddListener(Sfx.Click);
         button.onClick.AddListener(onClick);
         Animate(image.gameObject, delay).Hover = true;
 

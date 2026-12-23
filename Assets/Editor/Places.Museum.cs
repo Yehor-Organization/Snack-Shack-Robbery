@@ -173,7 +173,7 @@ public static partial class Places
         foreach (Vector3 t in new[] { new Vector3(-24f, -25f, 1.2f), new Vector3(-33f, -5f, 1.3f), new Vector3(-33.4f, 18f, 1.1f), new Vector3(24.6f, -24f, 1.2f), new Vector3(33f, -15f, 1f), new Vector3(33.4f, 5f, 1.3f), new Vector3(24f, -14f, 0.9f), new Vector3(-24.6f, 21f, 1.2f), new Vector3(-13.8f, -25.4f, 0.9f), new Vector3(14f, -25.4f, 1f) }) k.Tree("tree", t.x, t.y, t.z);
 
         // Behind the museum
-        k.Put("dumpster", 21.4f, 26f, 90f); k.Put("crate", 21f, 21.2f, 12f); k.Put("crate", 21.1f, 22.1f, 30f); k.Put("van", 25f, 23.6f, 180f); k.Put("tyres", 27.4f, 28f); k.Put("barrel_red", 12.6f, 27.8f); k.Put("barrel_blue", 13.4f, 28f); k.Put("streetlamp", 7f, 28.8f, 0f); k.Put("car_teal", 24f, 33f, 90f); k.Put("cat", 14.4f, 28.4f, 200f, 0f, false);
+        k.Put("dumpster", 21.4f, 26f, 90f); k.Put("crate", 21f, 21.2f, 12f); k.Put("crate", 21.1f, 22.1f, 30f); k.Put("van", 25f, 23.6f, 180f); k.Put("tyres", 27.4f, 28f); k.Put("barrel_red", 12.6f, 27.8f); k.Put("barrel_blue", 13.4f, 28f); k.Put("streetlamp", 7f, 28.8f, 0f); k.Put("car_teal", 24f, 33f, 90f); k.Put("kitty_ginger", 14.4f, 28.4f, 200f, 0f, false);
         k.Put("car_navy", -17f, -32.4f, 90f); k.Put("car_taxi", 15f, -32.4f, 90f); k.Put("streetlamp", -24f, -30.2f, 180f); k.Put("streetlamp", 24f, -30.2f, 180f);
         k.Forest(38, 0f, 4f, 46f, 44f, -118f, 118f, "tree", "pine", "tree");
         k.Tower(-44f, -52f, 16f, 12f, 17f, "tan", "red_dark", false); k.Tower(-24f, -54f, 14f, 12f, 11f, "cream", "teal", false); k.Tower(-4f, -53f, 17f, 12f, 14f, "wall", "charcoal", false); k.Tower(18f, -54f, 13f, 12f, 20f, "maroon", "charcoal", false); k.Tower(39f, -52f, 18f, 12f, 12f, "cream", "red_dark", false);

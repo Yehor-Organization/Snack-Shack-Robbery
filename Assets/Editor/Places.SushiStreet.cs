@@ -93,7 +93,7 @@ public static partial class Places
         // Hiding places in the alleys and between the stalls
         void Boxes(float x, float z, float turn) { k.Hide(x, z, 1.5f, 1.4f, false, turn); k.Put("moving_boxes", x, z, turn, 0f, false); k.Put("crate", x + 0.1f, z, turn + 20f, 0.88f, false, 0.7f); }
         Boxes(-11.6f, -7.8f, 0f); Boxes(-19.6f, -0.2f, 90f); Boxes(7.5f, 0.2f, 90f); Boxes(-10.4f, 9.6f, 90f); Boxes(-18.2f, -19.7f, 0f); Boxes(5.6f, -19.8f, 0f); Boxes(-14.4f, 24.3f, 0f); Boxes(0f, 24.3f, 0f); Boxes(-14.4f, 3f, 0f); k.Bush(-33f, 6f, 90f); k.Bush(-33f, -11f, 90f); k.Coats(-32.8f, 18f, 90f);
-        k.Put("dumpster", -13.4f, -3.4f, 90f); k.Put("dumpster", 11f, -5.8f, 90f, 0f, true, 0.75f); k.Put("barrel_blue", -14f, 13.2f); k.Put("bin", -20.9f, -6.3f); k.Put("bin", 10.8f, 9.4f); k.Put("cat", -25f, -6.3f, 80f, 0f, false); k.Put("cat", 11f, 15.6f, 20f, 0f, false);
+        k.Put("dumpster", -13.4f, -3.4f, 90f); k.Put("dumpster", 11f, -5.8f, 90f, 0f, true, 0.75f); k.Put("barrel_blue", -14f, 13.2f); k.Put("bin", -20.9f, -6.3f); k.Put("bin", 10.8f, 9.4f); k.Put("kitty_grey", -25f, -6.3f, 80f, 0f, false); k.Put("kitty_ginger", 11f, 15.6f, 20f, 0f, false);
 
         // ------------------------------------------------ the shrine garden in the east: gravel, a red gate, a pond and cherry trees
         k.Ground(17.8f, -20.6f, 35f, 17.6f, "leaf_dark", 0.014f); k.Path("tile_b", 3f, P(18f, -17f), P(26f, -16.4f), P(26f, 4f)); k.Path("tile_b", 2.4f, P(17.8f, 5f), P(33f, 4.6f)); k.Path("tile_b", 2.4f, P(20f, 5f), P(20.4f, 18f)); k.Path("tile_b", 2f, P(31.8f, 5f), P(32f, 18f));

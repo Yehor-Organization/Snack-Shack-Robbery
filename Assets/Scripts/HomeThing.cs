@@ -81,12 +81,14 @@ public class HomeThing : MonoBehaviour
                     speaker.volume = 0.55f;
                 }
                 if (on) speaker.Play(); else speaker.Pause();
+                Music.Radio = on;
                 break;
             case EKind.Cat:
                 if (bubble == null) bubble = ChatBubble.On(transform, null);
                 string[] words = { "Purrrr...", "Mrow?", "*slow blink*", "Feed me, thief.", "Purr purr purr." };
                 bubble.Say(words[line++ % words.Length], ChatBubble.ETone.Normal, 2.4f);
-                Sfx.Clip(Ambience.Purr(), 0.8f);
+                if (line % 3 == 1) Sfx.At(line % 2 == 0 ? "meow1" : "meow2", transform.position, 0.6f, 9f);
+                else Sfx.Clip(Ambience.Purr(), 0.8f);
                 StartCoroutine(Wiggle());
                 break;
             case EKind.Trophies:

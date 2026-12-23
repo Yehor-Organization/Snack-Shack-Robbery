@@ -67,7 +67,7 @@ public static partial class Places
         foreach (float x in new[] { 12.7f, 19.3f }) { k.Box(V(x, 0.85f, -6.5f), V(2.9f, 0.1f, 0.12f), "wood"); k.Box(V(x, 0.45f, -6.5f), V(2.9f, 0.08f, 0.08f), "wood"); k.Collider(V(x, 0.5f, -6.5f), V(3f, 1f, 0.14f), Quaternion.identity); }
         k.Put("sign_treats", 16f, -6.26f, 0f, 4.0f, false); k.Box(V(19f, 4.9f, -16.6f), V(0.9f, 3f, 0.9f), "grey"); k.Box(V(19f, 6.45f, -16.6f), V(1.1f, 0.16f, 1.1f), "charcoal");
         k.Lamp(16f, 3.05f, -11.8f, 7f, 9f, C(1f, 0.86f, 0.62f)); k.Lamp(16f, 3.05f, -16.8f, 6f, 8f, C(1f, 0.82f, 0.56f)); k.Lamp(16f, 3.0f, -7.4f, 5f, 8f, C(1f, 0.78f, 0.48f), false);
-        k.Put("bench", 12.8f, -8.35f, 0f); k.Put("ice_chest", 19.2f, -8.4f, 0f); k.Put("cat", 14.5f, -8.2f, 25f, 0.04f, false); k.Put("plant", 20.7f, -7.2f, 40f, 0.04f, false, 0.7f);
+        k.Put("bench", 12.8f, -8.35f, 0f); k.Put("ice_chest", 19.2f, -8.4f, 0f); k.Put("kitty_grey", 14.5f, -8.2f, 25f, 0.04f, false); k.Put("plant", 20.7f, -7.2f, 40f, 0.04f, false, 0.7f);
 
         Item sweet = I("Marshmallows");
         k.Counter(18.5f, -12.6f, -90f, 2.4f, 0.8f, 0.95f, "wood_dark", "tan", false, sweet, I("ChocolateBar"));

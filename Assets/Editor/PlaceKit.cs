@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>Building blocks for the mission scenes: walls with real windows, floors, roofs, shelves and props.</summary>
-public class PlaceKit
+public partial class PlaceKit
 {
     // Same order as PALETTE in ArtSource/Blender/characters.py
     private static readonly string[] Palette = { "ink", "black", "charcoal", "grey", "steel", "white", "shirt_blue", "navy", "navy_dark", "gold", "brass", "red", "mustard", "leaf", "teal", "cream", "tan", "brown", "leather", "denim", "olive", "maroon", "orange", "skin1", "skin2", "skin3", "skin4", "mouth", "lip1", "lip2", "lip3", "lip4", "hair_dark", "hair_brown", "hair_blond", "hair_grey", "hair_ginger", "leaf_dark", "red_dark", "c_skin", "c_lip", "c_hair", "c_top", "c_trim", "c_legs", "c_legs_dark", "c_shoes", "c_accent", "wall", "tile_a", "tile_b", "card", "card_dark", "glass", "eye", "iris_brown", "iris_blue", "iris_green", "grass", "straw", "wood", "wood_dark", "soil" };
@@ -54,6 +54,7 @@ public class PlaceKit
         int first = part.V.Count;
         foreach (Vector3 c in corners) { part.V.Add(c); part.U.Add(color == null ? Vector2.zero : Swatch(color)); }
         for (int i = 2; i < corners.Length; i++) { part.T.Add(first); part.T.Add(first + i - 1); part.T.Add(first + i); }
+        if (color != null) Remember(part, first, corners, Swatch(color));
     }
 
     /// <summary>color null makes it glass.</summary>
@@ -159,25 +160,72 @@ public class PlaceKit
     {
         Box(new Vector3(x, height / 2, z), new Vector3(sizeX, height, sizeZ), wall, null, true);
         Box(new Vector3(x, height + 0.2f, z), new Vector3(sizeX + 0.5f, 0.4f, sizeZ + 0.5f), roof);
-        int floors = Mathf.FloorToInt((height - 1.6f) / 3f);
-        for (int f = 0; f < floors; f++)
+        int seed = Mathf.Abs(Mathf.RoundToInt(x * 3f + z * 5f));
+        // Things on the roof
+        Box(new Vector3(x - sizeX * 0.22f, height + 1.25f, z + sizeZ * 0.12f), new Vector3(2.2f, 1.7f, 2.4f), wall);
+        Box(new Vector3(x - sizeX * 0.22f, height + 2.16f, z + sizeZ * 0.12f), new Vector3(2.5f, 0.14f, 2.7f), roof);
+        for (int i = 0; i < 2; i++) Box(new Vector3(x + sizeX * 0.12f + i * 1.7f, height + 0.8f, z - sizeZ * 0.15f), new Vector3(1.1f, 0.8f, 1.1f), "steel");
+        Dress(x, z, sizeX, sizeZ, height, wall, seed, night);
+    }
+
+    /// <summary>Windows, doors, shop fronts and drainpipes on all four sides of a plain block.</summary>
+    public void Dress(float x, float z, float sizeX, float sizeZ, float height, string wall, int seed, bool night)
+    {
+        string[] awnings = { "red", "teal", "mustard", "leaf", "navy", "maroon" }, doors = { "red_dark", "teal", "leaf_dark", "wood_dark", "navy" };
+        bool pale = wall == "white" || wall == "cream" || wall == "wall" || wall == "tile_b";
+        string trim = pale ? "tan" : "cream", foot = wall == "charcoal" || wall == "ink" ? "steel" : "charcoal";
+        // Up on the roofs there is no street, so no front doors either.
+        bool street = name != "ArcadeHall";
+        if (street) Box(new Vector3(x, 0.26f, z), new Vector3(sizeX + 0.16f, 0.52f, sizeZ + 0.16f), foot);
+        int floors = Mathf.Max(1, Mathf.FloorToInt((height - 0.8f) / 3f));
+        if (floors > 1 && street) Box(new Vector3(x, 3.72f, z), new Vector3(sizeX + 0.18f, 0.16f, sizeZ + 0.18f), trim);
+        for (int side = 0; side < 4; side++)
         {
-            float y = 2.4f + f * 3f;
-            for (int side = 0; side < 4; side++)
+            Quaternion turn = Quaternion.Euler(0f, side * 90f, 0f);
+            float length = side % 2 == 0 ? sizeX : sizeZ, deep = (side % 2 == 0 ? sizeZ : sizeX) * 0.5f;
+            Vector3 P(float along, float up, float off) => new Vector3(x, up, z) + turn * new Vector3(along, 0f, deep + off);
+            void Bit(float along, float up, float off, float w, float h, float d, string color) => Box(P(along, up, off), new Vector3(w, h, d), color, turn);
+            // Flat pane: far cheaper than a box, and there are hundreds.
+            void Pane(float along, float up, float w, float h, string color)
             {
-                bool alongX = side < 2;
-                float length = alongX ? sizeX : sizeZ;
-                int n = Mathf.FloorToInt((length - 0.8f) / 2.2f);
+                Vector3 c = P(along, up, 0.05f), r = turn * Vector3.left * w * 0.5f, t = Vector3.up * h * 0.5f;
+                Face(color, c - r - t, c - r + t, c + r + t, c + r - t);
+            }
+            int n = Mathf.Max(1, Mathf.FloorToInt((length - 0.8f) / 2.2f));
+            bool shop = street && floors > 1 && (seed + side) % 3 == 0;
+            for (int f = 0; f < floors; f++)
                 for (int i = 0; i < n; i++)
                 {
-                    float o = (i - (n - 1) * 0.5f) * 2.2f, sign = side % 2 == 0 ? 1f : -1f;
-                    Vector3 p = alongX ? new Vector3(x + o, y, z + sign * sizeZ / 2) : new Vector3(x + sign * sizeX / 2, y, z + o);
-                    bool lit = night && (i * 7 + f * 5 + side * 3 + Mathf.RoundToInt(x)) % 3 == 0;
-                    Vector3 size = alongX ? new Vector3(1.2f, 1.5f, 0.08f) : new Vector3(0.08f, 1.5f, 1.2f);
-                    Box(p, size + (alongX ? new Vector3(0.2f, 0.2f, -0.03f) : new Vector3(-0.03f, 0.2f, 0.2f)), "white");
-                    Box(p, size, lit ? "mustard" : "navy");
+                    float o = (i - (n - 1) * 0.5f) * 2.2f, y = 2.2f + f * 3f;
+                    if (f > 0) y += 0.2f;
+                    bool lit = night && (i * 7 + f * 5 + side * 3 + seed) % 3 == 0;
+                    string glass = lit ? "mustard" : "navy";
+                    if (f == 0 && street && i == n / 2)
+                    {
+                        Bit(o, 1.32f, 0.03f, 1.36f, 2.64f, 0.10f, trim);
+                        Bit(o, 1.24f, 0.07f, 1.06f, 2.36f, 0.08f, doors[(seed + side) % doors.Length]);
+                        Bit(o, 1.75f, 0.10f, 0.62f, 0.86f, 0.05f, glass);
+                        Bit(o + 0.40f, 1.12f, 0.13f, 0.07f, 0.16f, 0.07f, "brass");
+                        Bit(o, 0.09f, 0.45f, 1.7f, 0.18f, 0.9f, "steel");
+                        Bit(o, 2.86f, 0.42f, 1.8f, 0.10f, 0.9f, foot);
+                        continue;
+                    }
+                    if (f == 0 && shop)
+                    {
+                        Bit(o, 1.66f, 0.01f, 2.0f, 2.1f, 0.06f, trim);
+                        Pane(o, 1.66f, 1.82f, 1.92f, glass);
+                        Bit(o, 1.66f, 0.05f, 0.06f, 1.92f, 0.04f, trim);
+                        Box(P(o, 2.92f, 0.52f), new Vector3(2.1f, 0.09f, 1.15f), awnings[(seed + i) % awnings.Length], turn * Quaternion.Euler(18f, 0f, 0f));
+                        continue;
+                    }
+                    Bit(o, y, 0.01f, 1.4f, 1.7f, 0.06f, trim);
+                    Pane(o, y, 1.2f, 1.5f, glass);
+                    Bit(o, y, 0.05f, 0.06f, 1.5f, 0.04f, trim);
+                    Bit(o, y + 0.18f, 0.05f, 1.2f, 0.05f, 0.03f, trim);
+                    Bit(o, y - 0.90f, 0.08f, 1.6f, 0.10f, 0.22f, trim);
+                    if ((i * 5 + f * 3 + side + seed) % 9 == 0) { Bit(o, y - 0.72f, 0.20f, 1.2f, 0.24f, 0.28f, "wood"); Bit(o, y - 0.54f, 0.20f, 1.1f, 0.20f, 0.24f, "leaf"); }
                 }
-            }
+            Bit(-length * 0.5f + 0.22f, height * 0.5f, 0.08f, 0.13f, height, 0.13f, foot);
         }
     }
 
@@ -210,8 +258,8 @@ public class PlaceKit
         Collider(mid + Vector3.down * 0.25f, new Vector3(x1 - x0 + 60f, 0.5f, z1 - z0 + 60f), Quaternion.identity).name = "Floor";
         foreach (int s in new[] { -1, 1 })
         {
-            Collider(mid + new Vector3(s * (x1 - x0 + 1f) / 2, 4f, 0f), new Vector3(1f, 8f, z1 - z0 + 2f), Quaternion.identity, 2);
-            Collider(mid + new Vector3(0f, 4f, s * (z1 - z0 + 1f) / 2), new Vector3(x1 - x0 + 2f, 8f, 1f), Quaternion.identity, 2);
+            Collider(mid + new Vector3(s * (x1 - x0 + 1f) / 2, 4f, 0f), new Vector3(1f, 8f, z1 - z0 + 2f), Quaternion.identity, 2).name = "Edge";
+            Collider(mid + new Vector3(0f, 4f, s * (z1 - z0 + 1f) / 2), new Vector3(x1 - x0 + 2f, 8f, 1f), Quaternion.identity, 2).name = "Edge";
         }
     }
 
@@ -294,7 +342,8 @@ public class PlaceKit
             if (!gap.Glass) continue;
 
             Slab(gap.From - 0.06f, gap.To + 0.06f, gap.Bottom - 0.02f, gap.Bottom + 0.06f, 0f, 0.42f, frame);
-            Slab(gap.From + f, gap.To - f, gap.Bottom, gap.Top, 0f, 0.02f, null);
+            // Its rim goes a little into the frame, so the two never share a plane.
+            Slab(gap.From + f - 0.015f, gap.To - f + 0.015f, gap.Bottom + 0.04f, gap.Top - f + 0.015f, 0f, 0.02f, null);
             int panes = Mathf.Max(1, Mathf.RoundToInt((gap.To - gap.From) / 1.9f));
             for (int i = 1; i < panes; i++)
             {
@@ -336,7 +385,8 @@ public class PlaceKit
     {
         GameObject made = StoreDressing.Place(model, parent != null ? parent : Root, new Vector3(x, y, z), turn);
         made.transform.localScale *= scale;
-        if (!solid) return made;
+        Enliven(made, model, y);
+        if (!solid || IsSmallAnimal(model)) return made;
         BoxCollider box = Fit(made);
         // Nobody strolls over tables, benches and crates.
         if (y < 0.5f && box.size.y * made.transform.localScale.y < 1.6f)
@@ -369,6 +419,7 @@ public class PlaceKit
     /// <summary>A tree only stops people at its trunk.</summary>
     public void Tree(string model, float x, float z, float scale = 1f)
     {
+        if (roads.Any(road => x > road.xMin && x < road.xMax && z > road.yMin - 2.6f && z < road.yMax + 2.6f)) return;
         GameObject made = Put(model, x, z, (x * 37f + z * 91f) % 360f, 0f, false, scale);
         var box = made.AddComponent<BoxCollider>();
         box.center = Vector3.up * 1.5f;
@@ -713,6 +764,8 @@ public class PlaceKit
             field.Bare = bare.Where(b => b.Overlaps(field.Lawn)).ToArray();
             field.BareRound = bareRound.ToArray();
         }
+        FinishRoads();
+        Debug.Log(name + ": moved " + Separate() + " flickering surfaces apart");
         var look = new GameObject("Building").transform;
         look.SetParent(Root);
         var store = ScriptableObject.CreateInstance<MeshStore>();
@@ -739,13 +792,16 @@ public class PlaceKit
         }
 
         Weather weather = Object.FindAnyObjectByType<Weather>();
-        Mesh far = Backdrop.Make(this, name, weather != null && weather.Night, weather != null ? weather.Map : new Rect(-35f, -35f, 70f, 70f));
+        Mesh far = Backdrop.Make(this, name, weather != null && weather.Night, name == "Menu" ? new Rect(-150f, -150f, 300f, 300f) : weather != null ? weather.Map : new Rect(-35f, -35f, 70f, 70f));
         AssetDatabase.AddObjectToAsset(far, store);
+        foreach (Mesh beam in beams) AssetDatabase.AddObjectToAsset(beam, store);
         const string farPath = "Assets/Models/Props/Backdrop.mat";
         var farLook = AssetDatabase.LoadAssetAtPath<Material>(farPath);
         if (farLook == null) AssetDatabase.CreateAsset(farLook = new Material(AssetDatabase.LoadAssetAtPath<Shader>("Assets/Graphics/Backdrop.shader")), farPath);
         var backdrop = new GameObject("Backdrop");
         backdrop.transform.SetParent(look);
+        // The apartment is five floors up.
+        if (name == "Menu") backdrop.transform.position = Vector3.up * -14f;
         backdrop.AddComponent<MeshFilter>().sharedMesh = far;
         var backdropShown = backdrop.AddComponent<MeshRenderer>();
         backdropShown.sharedMaterial = farLook;
@@ -771,7 +827,7 @@ public class PlaceKit
                 if (towed.GetArrayElementAtIndex(i).objectReferenceValue is Transform wagon) pulled.UnionWith(wagon.GetComponentsInChildren<Transform>());
         }
         foreach (MeshRenderer shown in Root.GetComponentsInChildren<MeshRenderer>())
-            if (!pulled.Contains(shown.transform) && shown.GetComponentInParent<Getaway>() == null && shown.GetComponentInParent<SecurityCamera>() == null && shown.GetComponentInParent<BagPickup>() == null)
+            if (!pulled.Contains(shown.transform) && shown.GetComponentInParent<Getaway>() == null && shown.GetComponentInParent<SecurityCamera>() == null && shown.GetComponentInParent<BagPickup>() == null && shown.GetComponentInParent<Critter>() == null && shown.GetComponentInParent<Turning>() == null)
                 GameObjectUtility.SetStaticEditorFlags(shown.gameObject, StaticEditorFlags.BatchingStatic);
     }
 }

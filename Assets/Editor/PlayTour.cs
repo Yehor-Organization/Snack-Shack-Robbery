@@ -30,6 +30,7 @@ public static class PlayTour
         Directory.CreateDirectory(Folder);
         report.Clear();
         Application.runInBackground = true;
+        Energy.Free = true;
         steps = Tour(places);
         waitUntil = 0f;
         Application.logMessageReceived -= Note;
@@ -74,11 +75,16 @@ public static class PlayTour
 
             NPC[] people = Object.FindObjectsByType<NPC>();
             Vector3[] before = people.Select(p => p.transform.position).ToArray();
+            Critter[] animals = Object.FindObjectsByType<Critter>();
+            Vector3[] animalsBefore = animals.Select(a => a.transform.position).ToArray();
+            Transform[] cars = Object.FindObjectsByType<Traffic>().SelectMany(t => t.transform.Cast<Transform>()).ToArray();
+            Vector3[] carsBefore = cars.Select(c => c.position).ToArray();
             int frames = Time.frameCount;
             float from = Time.unscaledTime;
             yield return 3f;
             float fps = (Time.frameCount - frames) / (Time.unscaledTime - from);
             int moved = people.Where((p, i) => p != null && Vector3.Distance(p.transform.position, before[i]) > 0.3f).Count();
+            string life = $"animals {animals.Where((a, i) => a != null && Vector3.Distance(a.transform.position, animalsBefore[i]) > 0.05f).Count()}/{animals.Length}, cars {cars.Where((c, i) => c != null && Vector3.Distance(c.position, carsBefore[i]) > 0.5f).Count()}/{cars.Length}, sounds {Object.FindObjectsByType<AudioSource>().Count(a => a.isPlaying && a.volume > 0.005f)}";
             int stock = AisleStocker.Instance == null ? 0 : AisleStocker.Instance.Spots.Count(s => !s.IsEmpty);
             string short_ = string.Join(",", game.Mission.Objectives.Where(o => AisleStocker.Instance.Spots.Count(s => s.Item == o.Item && !s.IsEmpty) < o.Amount).Select(o => o.Item.name));
             string state = game.State.ToString();
@@ -101,11 +107,12 @@ public static class PlayTour
                 }
                 yield return 0.3f;
             }
-            report.AppendLine($"{place}: load {loading:F1}s, fps {fps:F0}, people {moved}/{people.Length} moved, stock {stock}{(short_ == "" ? "" : " SHORT OF " + short_)}, after 5s {state}, ride {ride}, end {game.State}, errors {errors.Count}{(errors.Count > 0 ? ": " + string.Join(" || ", errors.Distinct().Take(3)) : "")}");
+            report.AppendLine($"{place}: load {loading:F1}s, fps {fps:F0}, people {moved}/{people.Length} moved, {life}, stock {stock}{(short_ == "" ? "" : " SHORT OF " + short_)}, after 5s {state}, ride {ride}, end {game.State}, errors {errors.Count}{(errors.Count > 0 ? ": " + string.Join(" || ", errors.Distinct().Take(3)) : "")}");
             File.WriteAllText(Folder + "/report.txt", report.ToString());
         }
         foreach (var pair in saved)
             if (pair.Value == null) PlayerPrefs.DeleteKey(pair.Key); else PlayerPrefs.SetInt(pair.Key, pair.Value.Value);
         PlayerPrefs.Save();
+        Energy.Free = false;
     }
 }

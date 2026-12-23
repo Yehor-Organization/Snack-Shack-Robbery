@@ -72,6 +72,13 @@ public class ChatBubble : MonoBehaviour
 
     public void Say(string text, ETone tone, float seconds)
     {
+        // People mumble in a voice of their own.
+        NPC speaker = GetComponentInParent<NPC>();
+        if (speaker != null)
+        {
+            float voice = 0.82f + Mathf.Abs(speaker.GetHashCode() % 100) * 0.0045f;
+            Sfx.At("mumble" + Random.Range(1, 7), transform.position, tone == ETone.Normal ? 0.35f : 0.6f, tone == ETone.Angry ? 18f : 11f, voice * (tone == ETone.Worried ? 1.15f : tone == ETone.Angry ? 0.88f : 1f));
+        }
         words.text = text;
         Vector2 wanted = words.GetPreferredValues(text, 1.75f, 10f);
         size = new Vector2(Mathf.Min(1.75f, wanted.x) + 0.26f, wanted.y + 0.18f);
