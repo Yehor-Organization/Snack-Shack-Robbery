@@ -66,9 +66,11 @@ jobs:
           
           NEW="$MAJOR.$MINOR.$PATCH"
       
-          # Android version code: up by one on every run (Google Play never accepts the same code twice)
-          OLD_CODE=$(grep -m1 "AndroidBundleVersionCode:" "$FILE" | awk '{print $2}')
-          VERSION_CODE=$((OLD_CODE + 1))
+          # Android version code: up by one with every bump, unchanged for "none"
+          VERSION_CODE=$(grep -m1 "AndroidBundleVersionCode:" "$FILE" | awk '{print $2}')
+          if [ "$MODE" != "none" ]; then
+            VERSION_CODE=$((VERSION_CODE + 1))
+          fi
           
           echo "Version $NEW (code $VERSION_CODE)"
           sed -i "s/^\s*bundleVersion:.*/  bundleVersion: $NEW/" "$FILE"
@@ -79,6 +81,7 @@ jobs:
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
     
       - name: Commit version bump
+        if: github.event.inputs.version_bump != 'none'
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
