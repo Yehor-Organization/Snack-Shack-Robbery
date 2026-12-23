@@ -330,6 +330,7 @@ public partial class PlaceKit
         foreach (Gap gap in gaps.OrderBy(g => g.From))
         {
             Piece(at, gap.From, 0f, height);
+            RememberWall(a, along, inward, at, gap.From, height, outside, inside);
             Piece(gap.From, gap.To, 0f, gap.Bottom);
             Piece(gap.From, gap.To, gap.Top, height);
             at = gap.To;
@@ -354,6 +355,7 @@ public partial class PlaceKit
             Collider(a + along * (gap.From + gap.To) / 2 + Vector3.up * (gap.Bottom + gap.Top) / 2, new Vector3(gap.To - gap.From, gap.Top - gap.Bottom, 0.1f), turn, 2);
         }
         Piece(at, length + 0.12f, 0f, height);
+        RememberWall(a, along, inward, at, length + 0.12f, height, outside, inside);
         Slab(-0.2f, length + 0.2f, height, height + 0.14f, 0f, 0.42f, "charcoal");
     }
 
@@ -765,6 +767,7 @@ public partial class PlaceKit
             field.BareRound = bareRound.ToArray();
         }
         FinishRoads();
+        Debug.Log(name + ": hung " + DressWalls() + " things on the walls");
         Debug.Log(name + ": moved " + Separate() + " flickering surfaces apart");
         var look = new GameObject("Building").transform;
         look.SetParent(Root);

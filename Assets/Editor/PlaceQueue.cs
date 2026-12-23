@@ -28,6 +28,7 @@ public static class PlaceQueue
                 var watch = Stopwatch.StartNew();
                 string found = "";
                 if (build) found = name == "Menu" ? Apartment() : PlaceCheck.BuildAndCheck(name).Trim();
+                if (build && name != "Menu") found += "\n    " + PlaceCheck.Walls(name);
                 found += "\n    " + PlaceCheck.Edges(name).Trim();
                 File.AppendAllText(Report, found + "\n    " + (watch.ElapsedMilliseconds / 1000f).ToString("F1") + " s\n");
             });

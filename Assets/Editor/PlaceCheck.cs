@@ -188,6 +188,20 @@ public static class PlaceCheck
     private static bool Inside(Vector3 p, Tri t) =>
         Vector3.Dot(Vector3.Cross(t.B - t.A, p - t.A), t.N) > 0f && Vector3.Dot(Vector3.Cross(t.C - t.B, p - t.B), t.N) > 0f && Vector3.Dot(Vector3.Cross(t.A - t.C, p - t.C), t.N) > 0f;
 
+    /// <summary>Pictures of six walls with things on them. Only right after building the place.</summary>
+    public static string Walls(string place)
+    {
+        int count = Mathf.Min(6, PlaceKit.Hung.Count);
+        for (int i = 0; i < count; i++)
+        {
+            var (foot, way) = PlaceKit.Hung[i * PlaceKit.Hung.Count / count];
+            float back = Physics.SphereCast(foot + Vector3.up * 1.7f + way * 0.5f, 0.2f, way, out RaycastHit hit, 3.6f) ? hit.distance + 0.4f : 4f;
+            Vector3 aside = Vector3.Cross(Vector3.up, way) * back * 0.25f;
+            Picture(place + "_wall" + i, foot + Vector3.up * 1.7f + way * back + aside, foot + Vector3.up * 1.6f, true);
+        }
+        return "hung " + PlaceKit.Hung.Count;
+    }
+
     /// <summary>Pictures from inside: standing at three pieces of loot, looking into the room.</summary>
     public static string Inside(params string[] places)
     {
