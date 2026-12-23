@@ -12,46 +12,151 @@ EditorBuildSettings:
     path: Assets/Scenes/Missions/Farm.unity
     guid: 078ef12731bd0304693ddb0fa0a6bddd
   - enabled: 1
+    path: Assets/Scenes/Missions/LemonadeLane.unity
+    guid: 53b505f0047204442ae0989a25a0de9c
+  - enabled: 1
     path: Assets/Scenes/Missions/Campsite.unity
-    guid: 00000000000000000000000000000000
+    guid: 3c8301a0a314e164fad099ff77eeb7ea
+  - enabled: 1
+    path: Assets/Scenes/Missions/Treehouse.unity
+    guid: 012efa8b92fd72842a433363caf888fe
   - enabled: 1
     path: Assets/Scenes/Missions/PetrolStation.unity
     guid: 25ae2fdbee3b17f46a0213a98b0ee6a0
   - enabled: 1
     path: Assets/Scenes/Missions/Bakery.unity
-    guid: 00000000000000000000000000000000
+    guid: 5c20d060cda75f942984dc403b6690b3
+  - enabled: 1
+    path: Assets/Scenes/Missions/FishingPier.unity
+    guid: 1ccf37f59dc1ac14d9f4bcc946609080
+  - enabled: 1
+    path: Assets/Scenes/Missions/School.unity
+    guid: 0e13553076246de4fac0949e16de7e5e
+  - enabled: 1
+    path: Assets/Scenes/Missions/Laundromat.unity
+    guid: 31a04aa8141011a41875bdad20570d4f
   - enabled: 1
     path: Assets/Scenes/Missions/Fair.unity
     guid: 5b4e37bd90079ef40aca8d8dbc527a7d
   - enabled: 1
+    path: Assets/Scenes/Missions/GardenCentre.unity
+    guid: cb5e869c8040e084ca98578b20796d00
+  - enabled: 1
     path: Assets/Scenes/Missions/Beach.unity
-    guid: 00000000000000000000000000000000
+    guid: e390d6db4f6800b4481e91f23076e7ce
+  - enabled: 1
+    path: Assets/Scenes/Missions/Library.unity
+    guid: 028c53d85b90ecb4b81993b265da20af
+  - enabled: 1
+    path: Assets/Scenes/Missions/PizzaPlace.unity
+    guid: 4307a1aafd5e2c44d913ff98b304e8d9
   - enabled: 1
     path: Assets/Scenes/Missions/Diner.unity
-    guid: 00000000000000000000000000000000
+    guid: 753df3f893b0c4c40bac87f18cbf446e
+  - enabled: 1
+    path: Assets/Scenes/Missions/SwimmingPool.unity
+    guid: 23d265176a2bcd148bf9e91d9f559c59
+  - enabled: 1
+    path: Assets/Scenes/Missions/BowlingAlley.unity
+    guid: e0e3323bd1522484f898ee59345c4734
   - enabled: 1
     path: Assets/Scenes/Missions/Cinema.unity
-    guid: 00000000000000000000000000000000
+    guid: bedddd8931cb56e4abc23bb14ab7bebb
+  - enabled: 1
+    path: Assets/Scenes/Missions/ToyShop.unity
+    guid: 953dc0ef39912de45a18fd5e8ef124c7
+  - enabled: 1
+    path: Assets/Scenes/Missions/ConstructionSite.unity
+    guid: 77c60073e0bf25f488847fbfb06e9b5d
+  - enabled: 1
+    path: Assets/Scenes/Missions/Zoo.unity
+    guid: c871496daecc84f48afab9d57b63822f
+  - enabled: 1
+    path: Assets/Scenes/Missions/SkiLodge.unity
+    guid: 04751ea7419fb54449d667c737c20924
   - enabled: 1
     path: Assets/Scenes/Missions/Warehouse.unity
     guid: 9cdd8c384310c8146936fe4ab76e5feb
   - enabled: 1
+    path: Assets/Scenes/Missions/SushiStreet.unity
+    guid: 5fd0cf06a4497424d9d8ef9fa81043ec
+  - enabled: 1
+    path: Assets/Scenes/Missions/WesternTown.unity
+    guid: 0a2e67f170a752a42baa087b5782f5f0
+  - enabled: 1
+    path: Assets/Scenes/Missions/Lighthouse.unity
+    guid: 620d1108b3b2721458f39ddf911f8721
+  - enabled: 1
     path: Assets/Scenes/Missions/FreightYard.unity
-    guid: 00000000000000000000000000000000
+    guid: 7d23d6bfcca7eac43b1f39af09cf7ddc
+  - enabled: 1
+    path: Assets/Scenes/Missions/ArcadeHall.unity
+    guid: bfe11c1af4375ea458a4fb90d7e12b97
+  - enabled: 1
+    path: Assets/Scenes/Missions/Castle.unity
+    guid: 3ae6b48ce9809c44496ff74de04f3a83
   - enabled: 1
     path: Assets/Scenes/Missions/Office.unity
-    guid: 00000000000000000000000000000000
+    guid: c8ac68b869d89574f8514658d659a4b7
+  - enabled: 1
+    path: Assets/Scenes/Missions/Aquarium.unity
+    guid: bb10818643f3e924bb644247b8f27484
+  - enabled: 1
+    path: Assets/Scenes/Missions/FilmStudio.unity
+    guid: 73c72c35f1561cf4dba24bc8fa62b6e3
   - enabled: 1
     path: Assets/Scenes/Missions/Supermarket.unity
     guid: 91afaf6ca2be44f4e81d50e4b71741ec
   - enabled: 1
+    path: Assets/Scenes/Missions/Theatre.unity
+    guid: 9c362274ec0e1834c932d67a3bc02660
+  - enabled: 1
+    path: Assets/Scenes/Missions/Stadium.unity
+    guid: a0f6fb44a49a21e40a9c43aae8491ab9
+  - enabled: 1
+    path: Assets/Scenes/Missions/TrainStation.unity
+    guid: 8bd550e03d8e07f46adb1938b72daca8
+  - enabled: 1
+    path: Assets/Scenes/Missions/PoliceStation.unity
+    guid: cac37a5cfd15c364bb6d27324bba135c
+  - enabled: 1
     path: Assets/Scenes/Missions/Museum.unity
-    guid: 00000000000000000000000000000000
+    guid: a46a75ee1ddcfe247a16b915f2486c95
+  - enabled: 1
+    path: Assets/Scenes/Missions/HauntedHouse.unity
+    guid: 1d41cc38084b86940846d2b2c41e9761
+  - enabled: 1
+    path: Assets/Scenes/Missions/Bazaar.unity
+    guid: 794c4a71c5d8b4d49be7fe7cb8ce8faa
+  - enabled: 1
+    path: Assets/Scenes/Missions/Airport.unity
+    guid: bc34018d730ccc74cb63d68b6081f77b
+  - enabled: 1
+    path: Assets/Scenes/Missions/PirateShip.unity
+    guid: a8cc95157bc18cb40bccba539b997e13
   - enabled: 1
     path: Assets/Scenes/Missions/Mansion.unity
-    guid: 00000000000000000000000000000000
+    guid: 784d2ff5092b9a549801f88f596be67b
+  - enabled: 1
+    path: Assets/Scenes/Missions/CruiseShip.unity
+    guid: a3d0222274850b94dbb97f5bbfd0977e
+  - enabled: 1
+    path: Assets/Scenes/Missions/ArcticBase.unity
+    guid: 8cdba8951cd525846809537d0a70d6c3
   - enabled: 1
     path: Assets/Scenes/Missions/Factory.unity
-    guid: 00000000000000000000000000000000
+    guid: 70d0f9e8f74a7e44aa141246b5626a1f
+  - enabled: 1
+    path: Assets/Scenes/Missions/JungleTemple.unity
+    guid: e7c0076af231f7a41a711de938bf90ab
+  - enabled: 1
+    path: Assets/Scenes/Missions/VolcanoLair.unity
+    guid: 91dcd2e189bca9e429845da880d3aa5e
+  - enabled: 1
+    path: Assets/Scenes/Missions/SpaceCentre.unity
+    guid: 0a604af2af997e74ab53d89baa8741f9
+  - enabled: 1
+    path: Assets/Scenes/Missions/MoonBase.unity
+    guid: 3e5ca28871ee5a647934e8945d74f46b
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 99f9c9493070a9d4c979a8fec7c5a8d3, type: 2}

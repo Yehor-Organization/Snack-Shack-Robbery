@@ -1,0 +1,113 @@
+using System.Linq;
+using UnityEngine;
+
+public static partial class Places
+{
+    // ---------------------------------------------------------------- Bigshot Studios, at high noon
+    private static void FilmStudioFloor(PlaceKit k, float y, string color, params Vector2[] p) => k.Face(color, p.Select(c => new Vector3(c.x, y, c.y)).ToArray());
+
+    /// <summary>One painted house front of the western street. Behind it: two props and a sandbag.</summary>
+    private static void FilmStudioFront(PlaceKit k, float x, float z, float turn, float wide, float high, string wall, string trim, string door)
+    {
+        Quaternion q = Quaternion.Euler(0f, turn, 0f); Vector3 at = new Vector3(x, 0f, z);
+        void B(float bx, float by, float bz, float sx, float sy, float sz, string color, bool solid = false) => k.Box(at + q * new Vector3(bx, by, bz), new Vector3(sx, sy, sz), color, q, solid);
+        B(0f, high / 2f, 0f, wide, high, 0.14f, wall, true); B(0f, high + 0.35f, 0.04f, wide * 0.72f, 0.8f, 0.16f, wall); B(0f, high + 0.8f, 0.06f, wide * 0.78f, 0.14f, 0.3f, trim); B(0f, high - 0.05f, 0.08f, wide + 0.2f, 0.16f, 0.36f, trim);
+        for (float y = 0.4f; y < high; y += 0.45f) B(0f, y, 0.075f, wide, 0.03f, 0.02f, trim == "cream" ? "wood_dark" : "leather");
+        B(0f, 1.2f, 0.09f, 1.3f, 2.4f, 0.06f, trim); B(0f, 1.15f, 0.12f, 1.05f, 2.2f, 0.06f, door); B(0.36f, 1.1f, 0.16f, 0.09f, 0.09f, 0.05f, "gold");
+        foreach (int s in new[] { -1, 1 })
+        {
+            B(s * wide * 0.33f, 1.65f, 0.09f, wide * 0.2f, 1.3f, 0.06f, trim); B(s * wide * 0.33f, 1.65f, 0.12f, wide * 0.2f - 0.2f, 1.1f, 0.05f, "navy"); B(s * wide * 0.33f, 1.65f, 0.15f, 0.06f, 1.1f, 0.03f, trim); B(s * (wide / 2f - 0.1f), high / 2f, 0.10f, 0.18f, high, 0.10f, trim);
+            k.Box(at + q * new Vector3(s * wide * 0.38f, high * 0.42f, -0.62f), new Vector3(0.09f, high * 0.95f, 0.09f), "tan", q * Quaternion.Euler(17f, 0f, 0f)); B(s * wide * 0.38f, 0.12f, -1.1f, 0.4f, 0.24f, 0.4f, "charcoal", true); B(s * wide * 0.25f, high / 2f, -0.1f, 0.1f, high, 0.08f, "tan");
+        }
+        B(0f, 2.75f, 0.62f, wide, 0.08f, 1.15f, "wood_dark"); B(0f, 0.06f, 0.62f, wide, 0.10f, 1.1f, "wood"); B(-wide / 2f + 0.15f, 1.4f, 1.1f, 0.12f, 2.7f, 0.12f, "wood_dark", true); B(wide / 2f - 0.15f, 1.4f, 1.1f, 0.12f, 2.7f, 0.12f, "wood_dark", true);
+    }
+
+    public static void FilmStudio()
+    {
+        PlaceKit k = Begin("FilmStudio", -30.6f, -31f + 0.8f, -18f);
+        Sky("FilmStudio", 66f, 25f, C(1f, 0.96f, 0.84f), 1.7f, C(0.62f, 0.68f, 0.76f), C(0.66f, 0.60f, 0.50f), C(0.48f, 0.42f, 0.32f), C(0.12f, 0.44f, 0.86f), C(0.52f, 0.78f, 0.96f), 0f, C(0.96f, 0.90f, 0.78f), 60f, 185f);
+        k.Ground(-140f, -140f, 140f, 140f, "straw");
+        k.Bounds(-35f, -31.6f, 35f, 34f);
+        k.Road(-140f, 140f, -36f, 7f);
+        k.Ground(-34.6f, -28f, 34.6f, 33.6f, "tile_b", 0.01f); k.Ground(-34f, -4f + 0.4f, 60f, 1.6f, "charcoal", 0.02f); k.Ground(-2.4f, -32.6f, 3.4f, -3.6f, "charcoal", 0.019f); for (int i = 0; i < 17; i++) k.Ground(-32f + i * 4f, -1.1f, -30f + i * 4f, -0.9f, "cream", 0.03f); for (int i = 0; i < 6; i++) k.Ground(0.4f, -27f + i * 4f, 0.6f, -25f + i * 4f, "cream", 0.03f);
+        Color cold = C(0.76f, 0.86f, 1f), warm = C(1f, 0.88f, 0.70f), odd = C(0.66f, 0.70f, 1f);
+
+        // Stage 1 is a round dome with the moon in it
+        const float r = 10f, tall = 7f; Vector2 mid = new Vector2(-21f, 17.6f);
+        Vector2 V(int i, float radius) => new Vector2(mid.x + Mathf.Sin((15f + i * 30f) * Mathf.Deg2Rad) * radius, mid.y + Mathf.Cos((15f + i * 30f) * Mathf.Deg2Rad) * radius);
+        Vector3 Up(Vector2 p, float y) => new Vector3(p.x, y, p.y);
+        FilmStudioFloor(k, 0.03f, "grey", Enumerable.Range(0, 12).Select(i => V(i, r)).ToArray());
+        for (int i = 0; i < 12; i++)
+        {
+            Vector2 a = V(i + 1, r), b = V(i, r); Vector3 cap = new Vector3(mid.x, 10.6f, mid.y);
+            // side i looks to 30 + 30 i degrees: 2 is east, 5 is south, 11 is north
+            if (i == 2 || i == 5 || i == 11) k.Wall(a.x, a.y, b.x, b.y, tall, "white", "navy_dark", false, PlaceKit.Door(i == 11 ? 1.7f : 1.2f, i == 11 ? 3.5f : 4f, i == 11 ? 2.6f : 3.8f)); else k.Wall(a.x, a.y, b.x, b.y, tall, "white", "navy_dark", false);
+            k.Face(i % 2 == 0 ? "steel" : "grey", Up(V(i + 1, r + 0.3f), tall), cap, Up(V(i, r + 0.3f), tall)); k.Face("navy_dark", Up(V(i, r), tall), Up(V(i + 1, r), tall), cap + Vector3.down * 0.4f);
+            if (i < 6) k.Collider(new Vector3(mid.x, tall + 0.1f, mid.y), new Vector3(19f, 0.1f, 5.3f), Quaternion.Euler(0f, i * 30f, 0f));
+            Quaternion q = Quaternion.Euler(0f, 30f + i * 30f, 0f); Vector3 centre = new Vector3(mid.x, 0f, mid.y);
+            for (int s = 0; s < 9; s++) k.Box(centre + q * new Vector3(-2.3f + s * 1.93f % 4.6f, 4.1f + (s * 1.37f + i * 0.7f) % 2.7f, 9.50f), new Vector3(0.10f + s % 3 * 0.04f, 0.10f + s % 3 * 0.04f, 0.03f), s % 4 == 0 ? "mustard" : "white", q * Quaternion.Euler(0f, 0f, 45f));
+            k.Box(centre + q * new Vector3(0f, 5.6f, 9.86f), new Vector3(5.1f, 0.5f, 0.08f), i % 2 == 0 ? "red" : "mustard", q);
+        }
+        k.Put("film_pod", -22f, 18.6f, 150f, 0f, true, 0.94f); foreach (Vector3 c in new[] { new Vector3(-26.4f, 13.6f, 1.5f), new Vector3(-17f, 22.4f, 1.8f), new Vector3(-25f, 23.4f, 1.1f), new Vector3(-16.4f, 14.6f, 1.2f), new Vector3(-21f, 12f, 1f) }) { k.Disc(c.x, c.y, c.z, c.z, "steel", 0.036f, 0.04f); k.Disc(c.x, c.y, c.z * 0.78f, c.z * 0.78f, "charcoal", 0.042f, 0.05f); }
+        void Rock(float x, float z, float s) { for (int i = 0; i < 3; i++) k.Box(new Vector3(x + (i - 1) * 0.5f * s, 0.5f * s, z + i % 2 * 0.35f * s), new Vector3(1.1f, 1.25f - i % 2 * 0.3f, 0.9f) * s, i % 2 == 0 ? "steel" : "grey", Quaternion.Euler(i * 11f, x * 40f + i * 35f, i * 14f - 10f), true); }
+        Rock(-28.2f, 18.4f, 1.1f); k.Hide(-28.9f, 19.9f, 1.4f, 1.2f, false); Rock(-17.4f, 25f, 1f); k.Hide(-15.8f, 24f, 1.2f, 1.2f, false, 30f); Rock(-24.6f, 25.4f - 0.4f, 0.8f); k.Box(new Vector3(-18.6f, 1.2f, 20.4f), new Vector3(0.05f, 2.4f, 0.05f), "steel"); k.Box(new Vector3(-18.1f, 2.05f, 20.4f), new Vector3(1f, 0.6f, 0.03f), "red"); k.Box(new Vector3(-18.1f, 2.05f, 20.42f), new Vector3(0.3f, 0.3f, 0.05f), "mustard", Quaternion.Euler(0f, 0f, 45f));
+        for (int i = 0; i < 6; i++) k.Box(new Vector3(-28.6f, 5f, 22.4f), new Vector3(2.2f, 2.2f, 0.1f + i * 0.004f), i % 2 == 0 ? "teal" : "iris_blue", Quaternion.Euler(0f, -58f, i * 15f));
+        k.Put("film_camera", -17.6f, 17.4f - 1f, -65f); k.Put("film_light", -26.4f, 11.4f, 40f); k.Put("film_light", -14f, 20.4f, -110f); k.Put("film_chair", -15.4f, 17.6f, -80f); k.Table("table_plain", -24.4f, 10.2f - 0.4f, 0f, false, I("Donuts"), I("MoonCheese"), I("Soda")); k.Put("cooler", -28.6f, 13.2f, 70f); k.Coats(-13.2f, 22.4f, 60f); k.Lamp(-24f, 5.4f, 15f, 12f, 13f, odd, false); k.Lamp(-18f, 5.4f, 20.6f, 12f, 13f, cold, false);
+
+        // Stage 2: a family kitchen with three walls, and the audience where the fourth should be
+        const float h = 6.4f;
+        k.Wall(-31f, -20f, -8f, -20f, h, "white", "charcoal", false, PlaceKit.Door(18f, 20f)); k.Wall(-8f, -20f, -8f, -5f, h, "white", "charcoal", false, PlaceKit.Door(4.4f, 8f, 3.6f)); k.Wall(-8f, -5f, -31f, -5f, h, "white", "charcoal", false, PlaceKit.Door(1.2f, 3.2f)); k.Wall(-31f, -5f, -31f, -20f, h, "white", "charcoal", false, PlaceKit.Door(10.4f, 12.2f));
+        k.Room(-31f, -20f, -8f, -5f, 6.2f, 2.4f, "charcoal", "ink", "charcoal", "steel"); foreach (float x in new[] { -27f, -19.5f, -12f }) k.Box(new Vector3(x, 7.2f, -12.5f), new Vector3(2f, 0.9f, 14f), "steel"); k.Box(new Vector3(-19.5f, 4.6f, -20.2f), new Vector3(23f, 0.7f, 0.1f), "teal"); k.Box(new Vector3(-7.8f, 4.9f, -12.5f), new Vector3(0.1f, 0.7f, 15f), "teal");
+        k.Tiles(-29.4f, -11.4f, -20.6f, -7f, 0.7f, "white", "red", 0.034f); k.Tiles(-19.8f, -11.4f, -12.2f, -7f, 0.9f, "wood", "tan", 0.034f);
+        void Flat(float x, float z, float turn, float wide, string color, float high = 2.9f) { Quaternion q = Quaternion.Euler(0f, turn, 0f); k.Box(new Vector3(x, high / 2f, z) + q * Vector3.forward * 0.03f, new Vector3(wide, high, 0.06f), color, q); k.Box(new Vector3(x, high / 2f, z) - q * Vector3.forward * 0.03f, new Vector3(wide, high, 0.06f), "tan", q); k.Collider(new Vector3(x, high / 2f, z), new Vector3(wide, high, 0.14f), q); for (int i = 0; i < 3; i++) k.Box(new Vector3(x, high / 2f, z) + q * new Vector3((i - 1) * wide * 0.4f, 0f, -0.1f), new Vector3(0.08f, high, 0.08f), "wood", q); }
+        Flat(-25f, -6.9f, 180f, 8.8f, "mustard"); Flat(-29.5f, -9f, 90f, 4.2f, "mustard"); Flat(-20.2f, -8f, -90f, 2.3f, "mustard"); Flat(-20f, -8f, 90f, 2.3f, "shirt_blue"); Flat(-16.9f, -6.9f, 180f, 5.6f, "shirt_blue"); Flat(-12f, -9.6f, -90f, 3.4f, "shirt_blue");
+        k.Put("kitchen", -26.4f, -7.4f, 180f); k.Put("fridge_home", -24.2f, -7.5f, 180f); k.Counter(-25.4f, -10f, 0f, 2.6f, 0.9f, 0.92f, "teal", "wood", true, I("Pizza"), I("Donuts"), I("Trophy")); k.Put("window_snacks", -21.8f, -7.02f, 180f, 1.9f, false, 0.42f); k.Put("stool", -27.6f, -10.4f); k.Put("lamp_floor", -28.9f, -7.6f);
+        k.Put("sofa", -16.6f, -8f, 180f); k.Put("coffee_table", -16.6f, -9.7f, 180f); k.Put("bookshelf", -19f, -7.2f, 180f, 0f, true, 0.98f); k.Put("board_cone", -16.4f, -7.05f, 180f, 2.1f, false, 0.5f); k.Stand("pedestal", -13f, -7.7f, 180f, 0.96f, 0.62f, 0f, false, 1f, I("Trophy")); k.Put("cat", -15.7f, -8.1f, 170f, 0.55f, false);
+        foreach (float x in new[] { -26.4f, -23.6f, -20.8f, -18f }) k.Put("cinema_seats", x, -16.2f, 0f); foreach (float x in new[] { -26.4f, -23.6f, -20.8f }) k.Put("cinema_seats", x, -18.3f, 0f); k.Stand("stall_counter", -13.6f, -18.9f, 0f, 1.01f, 2.3f, 0.2f, false, 1.1f, I("Popcorn"), I("Soda")); k.Put("popcorn_machine", -16f, -19.2f, 0f); k.Put("board_popcorn", -14f, -19.8f, 0f, 3.2f, false, 0.8f);
+        k.Put("film_camera", -24.8f, -13f, 5f); k.Put("film_camera", -17.6f, -12.8f, -8f); k.Put("film_light", -29.4f, -12.6f, 40f); k.Put("film_light", -20.6f, -12.5f, 10f); k.Put("film_light", -12.4f, -13f, -40f); k.Put("film_chair", -22.4f, -13.4f, 180f); k.Hide(-24.6f, -5.95f, 3f, 1.2f, true); k.Hide(-10f, -9.4f, 1.2f, 1.6f, false); k.Put("moving_boxes", -9f, -10.6f, 90f); k.Coats(-29.6f, -18.6f, 0f); k.Coats(-9.6f, -18.4f, 0f);
+        k.Lamp(-25f, 5f, -10.4f, 14f, 12f, warm, false); k.Lamp(-16f, 5f, -10.4f, 12f, 12f, warm, false); k.Lamp(-20f, 5.2f, -17.4f, 7f, 12f, cold, false); k.Lamp(-10f, 4.4f, -15f, 5f, 9f, cold, false);
+
+        // Stage 3 is outdoors: Main Street, Nowhere. Every house is one plank deep
+        k.Ground(5f, 13.6f, 33.6f, 28.4f, "soil", 0.02f); k.Path("tan", 3.4f, new Vector2(3f, 19f), new Vector2(12f, 20.6f), new Vector2(23f, 20f), new Vector2(33f, 22f));
+        k.Put("film_saloon", 11f, 27f, 180f); FilmStudioFront(k, 17.2f, 27.2f, 178f, 5.4f, 3.6f, "teal", "cream", "red_dark"); FilmStudioFront(k, 23.2f, 26.8f, 184f, 5f, 4.2f, "mustard", "wood_dark", "teal"); FilmStudioFront(k, 29.2f, 27.6f, 176f, 5.4f, 3.4f, "maroon", "cream", "wood_dark"); FilmStudioFront(k, 13f, 13.4f, 2f, 5.6f, 3.6f, "shirt_blue", "white", "maroon"); FilmStudioFront(k, 20.8f, 13f, -3f, 5.4f, 4f, "cream", "red_dark", "wood_dark"); FilmStudioFront(k, 28.8f, 13.4f, 0f, 5.2f, 3.4f, "olive", "cream", "red_dark");
+        k.Put("sign_treats", 17.18f, 26.96f, 178f, 3.86f, false, 1f); k.Put("sign_prizes", 23.2f, 26.5f, 184f, 4.5f, false, 0.95f); k.Put("sign_toys", 13f, 13.6f, 2f, 3.86f, false); k.Put("board_wanted", 24.6f, 13.3f, -3f, 1.7f, true, 0.45f); k.Put("board_pizza", 28.8f, 13.6f, 0f, 3.7f, false, 0.55f);
+        void Cactus(float x, float z, float s) { k.Box(new Vector3(x, 1.1f * s, z), new Vector3(0.42f, 2.2f, 0.42f) * s, "leaf", Quaternion.Euler(0f, 20f, 0f), true); k.Box(new Vector3(x + 0.42f * s, 1.1f * s, z), new Vector3(0.6f, 0.28f, 0.28f) * s, "leaf"); k.Box(new Vector3(x + 0.66f * s, 1.5f * s, z), new Vector3(0.28f, 0.9f, 0.28f) * s, "leaf"); k.Box(new Vector3(x - 0.40f * s, 0.8f * s, z), new Vector3(0.6f, 0.26f, 0.26f) * s, "leaf"); k.Box(new Vector3(x - 0.62f * s, 1.15f * s, z), new Vector3(0.26f, 0.8f, 0.26f) * s, "leaf"); k.Box(new Vector3(x, 2.25f * s, z), new Vector3(0.22f, 0.16f, 0.22f) * s, "red"); k.Box(new Vector3(x, 0.08f, z), new Vector3(1f, 0.16f, 1f), "wood_dark"); }
+        Cactus(7.2f, 24f, 1f); Cactus(32.4f, 17.4f, 1.2f); Cactus(17f, 16f, 0.9f); Cactus(26.2f, 24.4f, 0.8f);
+        k.Table("table_farm", 25.4f, 17f, 180f, true, I("Popcorn"), I("Taco"), I("Pie")); k.Stand("stall_counter", 14.2f, 23.6f, 180f, 1.01f, 2.3f, 0.2f, false, 1.1f, I("Popcorn"), I("Trophy"), I("HotDog")); k.Put("barrel_red", 8f, 25.6f); k.Put("barrel_blue", 20.1f, 25.2f); k.Put("hay", 31.6f, 25.4f, 80f); k.Put("hay", 32.5f, 25.2f, 86f); k.Put("hay_round", 9f, 15.4f, 50f); k.Put("grass_tall", 31.4f, 24f, 0f, 0f, false); k.Hide(31.4f, 24f, 2f, 1.5f, false); k.Put("campfire", 21.4f, 17.4f); k.Put("log_seat", 23.2f, 18f, 80f); k.Put("log_seat", 19.6f, 18.2f, -70f); k.Fence(17f, 23.4f, 20f, 23.4f);
+        k.Put("film_camera", 7.4f, 20.4f, 85f); k.Put("film_light", 6.6f, 17.6f, 70f); k.Put("film_chair", 5f, 21.6f, 95f); k.Put("film_chair", 5.2f, 22.8f, 75f); k.Fort(20.2f, 30.4f, 180f); k.Hide(13f, 11.8f, 3f, 1.3f, true); k.Hide(28.8f, 11.9f, 2.8f, 1.2f, true); k.Coats(11.6f, 31f, 0f); k.Hide(23f, 29f, 2.6f, 1.2f, true, 4f); k.Put("crate", 29f, 30.4f, 20f); k.Put("moving_boxes", 27f, 30.8f, 170f);
+
+        // Catering between the stages. It is the only thing here that is real
+        k.Put("tent_teal", -5.4f, 7.4f, 90f, 0f, false); k.Table("table_farm", -5.4f, 7.4f, 90f, true, I("Donuts"), I("Popcorn")); k.Put("tent_mustard", 0.4f, 9.4f, 180f, 0f, false); k.Table("stall_counter", 0.4f, 8.6f, 180f, false, I("Donuts"), I("Lemonade"), I("Taco")); k.Table("table_plain", 0.4f, 10.4f, 0f, false, I("Popcorn"), I("Donuts"));
+        foreach (Vector2 p in new[] { new Vector2(-5.4f, 7.4f), new Vector2(0.4f, 9.4f) }) foreach (int s in new[] { -1, 1 }) foreach (int t in new[] { -1, 1 }) k.Collider(new Vector3(p.x + s * 1.45f, 1.2f, p.y + t * 1.45f), new Vector3(0.12f, 2.4f, 0.12f), Quaternion.identity);
+        k.Put("picnic", -2.4f, 4.2f, 80f); k.Put("picnic", 4.6f, 5.4f, 15f); k.Put("umbrella_teal", 4.6f, 5.4f, 0f, 0f, false); k.Put("beach_umbrella", -2.4f, 4.2f, 0f, 0f, false); k.Put("water_cooler", -7.4f, 11f, 120f); k.Put("bin", 2.8f, 7.4f); k.Put("ice_chest", -7.9f, 4.4f, 90f); k.Coats(-5.4f, 13.4f, 80f); k.Put("plant", 3.4f, 11.4f); k.Bush(8.6f, 9f, 0f, 0.95f); k.Bush(23f, 8.6f, 10f); k.Bush(-7f, 24.6f, 80f); k.Put("golf_cart", 9.6f, 4f, 80f); k.Put("bicycle", 16f, 4.2f, 90f); k.Put("vending", 18.4f, 9f, 180f);
+
+        // Trailers for the stars, and the producer's bungalow full of prizes
+        k.Put("film_trailer", 10f, -9.2f, 180f); k.Put("film_trailer", 9f, -18.6f, 0f); k.Put("film_trailer", 25.8f, -9f, 176f); k.Put("lounger", 13f, -13.8f, 150f); k.Put("umbrella_teal", 13.6f, -14.4f, 0f, 0f, false); k.Coats(6.2f, -13.6f, 20f); k.Coats(16.4f, -10f, 90f); k.Put("film_chair", 11f, -14.6f, 40f); k.Put("topiary", 5f, -10.4f); k.Put("rug", 9.4f, -14.4f, 0f, 0.012f, false); k.Put("bin", 5.2f, -20f); k.Bush(14.6f, -21.6f, 60f); k.Bush(8.4f, -24.6f, 0f);
+        k.Wall(18f, -27f, 32f, -27f, 3.4f, "orange", "cream", true, PlaceKit.Window(2f, 5f, 0.9f, 2.6f), PlaceKit.Window(9f, 12f, 0.9f, 2.6f)); k.Wall(32f, -27f, 32f, -17f, 3.4f, "orange", "cream", true, PlaceKit.Door(6f, 7.8f)); k.Wall(32f, -17f, 18f, -17f, 3.4f, "orange", "cream", true, PlaceKit.Window(1.6f, 4.6f, 0.9f, 2.6f), PlaceKit.Door(9.4f, 11.2f)); k.Wall(18f, -17f, 18f, -27f, 3.4f, "orange", "cream", true, PlaceKit.Door(6.4f, 8.2f)); k.Wall(25f, -27f, 25f, -17f, 3.4f, "cream", "cream", true, PlaceKit.Door(3.2f, 4.9f));
+        k.Tiles(18.1f, -26.9f, 25f, -17.1f, 1f, "tan", "wood", 0.03f); k.Tiles(25f, -26.9f, 31.9f, -17.1f, 1f, "teal", "leaf_dark", 0.03f); k.Slab(18f, -27f, 32f, -17f, 3.2f, 0.12f, "white"); k.Slab(17.5f, -27.5f, 32.5f, -16.5f, 3.54f, 0.16f, "red_dark"); for (int i = 0; i < 8; i++) k.Box(new Vector3(18.6f + i * 1.83f, 3.4f, -16.5f), new Vector3(0.16f, 0.16f, 0.8f), "wood_dark");
+        k.Counter(28.9f, -24.6f, 0f, 2.6f, 1f, 0.8f, "wood_dark", "maroon", false); BagPickup bag = k.Bag(28.1f, 0.8f, -24.6f); k.Put("laptop", 29.4f, -24.6f, 180f, 0.8f, false); k.Put("office_chair", 28.9f, -25.9f, 0f); k.Stand("pedestal", 25.9f, -25.9f, 45f, 0.96f, 0.62f, 0f, false, 1f, I("Trophy")); k.LowShelf(28f, -18.1f, 180f, I("Trophy"), I("Donuts"), I("Popcorn")); k.Put("sofa", 25.9f, -20.2f, 90f); k.Put("plant", 31.2f, -18f); k.Put("bookshelf", 31.5f, -23.4f, -90f); foreach (int i in new[] { 0, 1, 2 }) k.Put("board_" + new[] { "camera", "popcorn", "donut" }[i], 31.84f, -25.6f + i * 0f + (i == 1 ? 0f : i == 2 ? 6.2f + 1f : 0f), -90f, i == 0 ? 2.5f : i == 1 ? 1.5f : 2.4f, false, 0.42f); k.Hide(28.9f, -26f, 2.2f, 1.2f, false);
+        k.Coats(19.6f, -25.8f, 0f); k.Coats(22.6f, -25.8f, 0f); k.Coats(24f, -18.7f, 0f); k.Put("wardrobe", 18.5f, -23.6f, 90f); k.Put("dressing_table", 20f, -17.5f, 180f, 0f, true, 0.98f); k.Counter(21.6f, -22.4f, 0f, 2.2f, 0.9f, 0.86f, "teal", "white", true, I("Donuts"), I("Sneakers"), I("Trophy")); k.Lamp(21.6f, 3f, -21.8f, 7f, 10f, warm); k.Lamp(28.6f, 3f, -22f, 7f, 10f, warm);
+
+        Getaway car = k.Vehicle("film_crane_car", 11f, -1.4f, 90f, new Vector3(0.42f, 1.86f, 0.05f), "Do your own stunt", "Get to the camera car on the lot's main street.");
+        k.Camera(-11.8f, 5f, 17.6f + 0f, -120f); k.Camera(-8.5f, 5f, -5.6f, -130f); k.Camera(24.6f, 2.9f, -26.4f, -40f); k.Camera(31.5f, 2.9f, -26.5f, -30f); k.Camera(4.2f, 3.9f, -27.6f, -20f); k.Camera(18f, 3.2f, 13.6f, 20f);
+
+        // The lot wall: a grand gate, a car gate in the east, and one loose panel in the far left corner
+        const float w = 2.7f;
+        k.Wall(-35f, -28.2f, 35f, -28.2f, w, "orange", "cream", false, PlaceKit.Door(2.2f, 4.2f, 2.2f), PlaceKit.Door(32.6f, 38.4f, w)); k.Wall(34.6f, -28.2f, 34.6f, -4.4f, w, "orange", "cream", false); k.Wall(34.6f, 2.2f, 34.6f, 33.8f, w, "orange", "cream", false); k.Wall(34.6f, 33.8f, -34.8f, 33.8f, w, "orange", "cream", false); k.Wall(-34.8f, 33.8f, -34.8f, -28.2f, w, "orange", "cream", false);
+        foreach (float x in new[] { -3f, 4f }) { k.Box(new Vector3(x, 3f, -28.2f), new Vector3(1.4f, 6f, 1.4f), "cream", null, true); k.Box(new Vector3(x, 6.2f, -28.2f), new Vector3(1.8f, 0.4f, 1.8f), "red_dark"); k.Box(new Vector3(x, 6.8f, -28.2f), new Vector3(0.7f, 0.7f, 0.7f), "gold", Quaternion.Euler(0f, 45f, 0f)); } k.Box(new Vector3(0.5f, 5f, -28.2f), new Vector3(6.4f, 0.4f, 0.8f), "cream"); k.Put("sign_studio", 0.5f, -28.7f, 180f, 5.9f, false, 0.8f);
+        k.Box(new Vector3(-4.8f, 1.5f, -25.6f), new Vector3(2.2f, 3f, 2.2f), "cream", null, true); k.Box(new Vector3(-3.66f, 1.9f, -25.6f), new Vector3(0.06f, 1.1f, 1.5f), "navy"); k.Box(new Vector3(-4.8f, 3.1f, -25.6f), new Vector3(2.8f, 0.2f, 2.8f), "red_dark"); k.Box(new Vector3(-1.4f, 1f, -25.6f), new Vector3(3.6f, 0.12f, 0.12f), "red", Quaternion.Euler(0f, 0f, 38f)); k.Put("board_camera", -6.6f, -28f, 0f, 1.7f, false, 0.6f);
+        foreach (float z in new[] { -4.4f, 2.2f }) { k.Box(new Vector3(34.4f, 2f, z), new Vector3(1f, 4f, 1f), "cream", null, true); k.Box(new Vector3(34.4f, 4.1f, z), new Vector3(1.3f, 0.25f, 1.3f), "red_dark"); }
+        // Water tower with a very big mug
+        foreach (int s in new[] { -1, 1 }) foreach (int t in new[] { -1, 1 }) k.Box(new Vector3(-31.8f + s * 1.2f, 4.4f, 30.6f + t * 1.2f), new Vector3(0.24f, 8.8f, 0.24f), "red_dark", null, true); k.Box(new Vector3(-31.8f, 8.9f, 30.6f), new Vector3(3.6f, 0.2f, 3.6f), "wood_dark"); k.Put("vat", -31.8f, 30.6f, 135f, 9f, false, 1.55f); foreach (float y in new[] { 3f, 6f }) { k.Box(new Vector3(-31.8f, y, 29.4f), new Vector3(2.4f, 0.12f, 0.12f), "red_dark"); k.Box(new Vector3(-30.6f, y, 30.6f), new Vector3(0.12f, 0.12f, 2.4f), "red_dark"); }
+
+        k.Bush(-33f, -16f, 90f, 0.9f); k.Bush(-33f, -6f, 90f, 0.9f); k.Bush(-32.6f, -25f, 30f); k.Bush(-14f, -24f, 0f); k.Bush(-22f, -25.4f, 10f); k.Put("dumpster", -27f, -22f, 180f); k.Put("portaloo", -18.2f, -26.6f, 0f); k.Put("portaloo", -16.8f, -26.6f, 0f); k.Put("car_red", -9.6f, -25.2f, 90f); k.Put("car_cream", 6.4f, -26.2f + 0.2f, 88f); k.Put("container_orange", -13f, 30.8f, 4f); k.Put("container_teal", -20f, 31f, -3f); k.Fort(-5f, 29.4f, 200f); k.Put("cooler", -9f, 3.6f, 20f); k.Put("scooter", -11.6f, 3.9f, 70f); k.Put("rope_post", -20f, 6f, 0f); k.Put("board_wanted", -21f, 7.72f, 180f, 4.4f, false, 0.6f); k.Put("surfboards", -7.2f, 16.6f, 90f); k.Put("giant_donut", 0f, 25.4f, 200f, 0f, true, 0.95f); k.Put("teddy", -3f, 19.4f, 140f, 0f, true, 4f); k.Put("dino", -3.4f, 22.4f - 0.6f, 100f, 0f, true, 0.62f); k.Hide(-4.6f, 18.9f, 1.4f, 1.2f, false); k.Put("street".Length > 0 ? "bench" : "bench", 4.4f, 15f - 0.4f, -90f); k.Put("crate", 1.4f, 14f, 20f);
+        foreach (Vector2 p in new[] { new Vector2(5.4f, -6f), new Vector2(18.6f, -6.2f), new Vector2(32.6f, -14f), new Vector2(-6f, -22f), new Vector2(3.6f, 30.4f), new Vector2(31.6f, 5.4f), new Vector2(-10.4f, 27.6f), new Vector2(5.6f, 3.6f) }) k.Tree("palm", p.x, p.y, 1.15f);
+        for (int i = 0; i < 9; i++) k.Tree("palm", -48f + i * 12f, i % 2 == 0 ? -42.5f : 40f, 1.3f); for (int i = 0; i < 6; i++) { k.Tree("palm", 42f + i % 2 * 5f, -24f + i * 11f, 1.3f); k.Tree("palm", -42f - i % 2 * 5f, -22f + i * 11f, 1.2f); }
+        k.Hill(8f, 104f, 58f, 27f, "olive"); k.Hill(-62f, 100f, 46f, 17f, "olive"); k.Hill(84f, 88f, 44f, 15f, "olive"); k.Hill(-110f, 20f, 40f, 12f, "straw"); k.Hill(118f, 10f, 42f, 13f, "straw"); k.Put("film_letters", 8f, 70f, 180f, 10.4f, false, 1.25f);
+        k.Tower(-60f, 62f, 14f, 12f, 9f, "white", "grey", false); k.Tower(56f, 50f, 20f, 14f, 9f, "cream", "grey", false); k.Tower(62f, -18f, 16f, 20f, 10f, "white", "grey", false); k.Tower(-64f, 0f, 16f, 24f, 9f, "cream", "grey", false);
+        k.Wild(44, 40, -70f, -70f, 70f, -41f, "grass_tall", "bush"); k.Wild(45, 26, -70f, 36f, 70f, 60f, "bush", "grass_tall");
+        k.Sky(new Rect(-36f, -33f, 72f, 68f), false, false, Weather.EKind.Sunny, Weather.EKind.Breezy, Weather.EKind.Cloudy, Weather.EKind.Fog);
+        End(k, "FilmStudio", car, k.Point("Checkout", 0.4f, 6.8f, 0f), k.Point("Exit", 0.5f, -29.8f, 0f), bag,
+            k.Area(-1f, 6.4f, 9f, 2f), k.Area(0f, -1f, 60f, 3f), k.Area(0.5f, -14f, 4f, 18f), k.Area(15f, 20f, 18f, 5f), k.Area(-20f, 14f, 9f, 4f), k.Area(-19f, 23f, 7f, 3f), k.Area(-19.6f, -14.6f, 18f, 1.2f), k.Area(-21f, -11.4f, 14f, 1.4f), k.Area(21.6f, -20f, 4f, 3f), k.Area(28.6f, -21.4f, 4f, 3f), k.Area(9.6f, -14f, 8f, 2.4f), k.Area(20f, 31f, 20f, 2f));
+    }
+}

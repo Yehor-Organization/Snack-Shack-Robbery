@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Mission
   Title: Strike Three
   Scene: BowlingAlley
-  Place: Lucky Strike Lanes
+  Place: Lucky Pins Lanes
   Description: Ten pins, two guards, one trophy case.
   Objectives:
   - Item: {fileID: 11400000, guid: 01c62eb4118af3b49adaecf8c926215a, type: 2}

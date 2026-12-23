@@ -961,8 +961,11 @@ exec(compile(open(os.path.join(HERE, "worlds.py"), encoding="utf-8").read(), os.
 # One file per group of locations. They share all the helpers above, but not each other's functions.
 for _file in sorted(f for f in os.listdir(os.path.join(HERE, "worlds")) if f.endswith(".py")):
     _space = dict(globals())
+    _before = dict(PROPS)
     exec(compile(open(os.path.join(HERE, "worlds", _file), encoding="utf-8").read(), os.path.join(HERE, "worlds", _file), "exec"), _space)
-PLANTS = tuple(PLANTS) + ("palm", "hedge", "topiary")
+    _twice = [n for n, v in _before.items() if PROPS[n] is not v]
+    assert not _twice, (_file, "uses names that are taken", _twice)
+PLANTS = tuple(PLANTS) + ("palm", "hedge", "topiary", "cherry_tree", "cypress", "tree_giant")
 
 TURN = {"cereal": 90, "chocolate": 90}
 

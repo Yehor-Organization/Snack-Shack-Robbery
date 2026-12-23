@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 /// </summary>
 public class Weather : MonoBehaviour
 {
-    public enum EKind { Sunny, Breezy, Cloudy, Rain, Storm, Snow, Fog }
+    public enum EKind { Sunny, Breezy, Cloudy, Rain, Storm, Snow, Fog, Space }
 
     public static Weather Current { get; private set; }
 
@@ -33,7 +33,9 @@ public class Weather : MonoBehaviour
         { EKind.Rain, new Look { Wind = 1.9f, Rain = 0.65f, Clouds = 1f, Dark = 0.55f, Fog = 0.6f, Sun = 0.35f } },
         { EKind.Storm, new Look { Wind = 3.8f, Rain = 1f, Clouds = 1f, Dark = 0.85f, Fog = 0.5f, Sun = 0.22f } },
         { EKind.Snow, new Look { Wind = 0.8f, Snow = 1f, Clouds = 0.9f, Dark = 0.05f, Fog = 0.55f, Sun = 0.7f } },
-        { EKind.Fog, new Look { Wind = 0.4f, Clouds = 0.7f, Dark = 0.15f, Fog = 0.24f, Sun = 0.5f } }
+        { EKind.Fog, new Look { Wind = 0.4f, Clouds = 0.7f, Dark = 0.15f, Fog = 0.24f, Sun = 0.5f } },
+        // No air: no wind, clouds, crickets or fireflies.
+        { EKind.Space, new Look { Fog = 1f, Sun = 1f } }
     };
 
     private static readonly int windId = Shader.PropertyToID("_Wind"), cloudsId = Shader.PropertyToID("_Clouds"), wetId = Shader.PropertyToID("_Wet"), snowId = Shader.PropertyToID("_Snow");
@@ -81,6 +83,13 @@ public class Weather : MonoBehaviour
         side = RenderSettings.ambientEquatorColor;
         ground = RenderSettings.ambientGroundColor;
         if (Sun != null) sunPower = Sun.intensity;
+        if (Night && !Indoors)
+        {
+            // Dark, but never so dark that you cannot see where you walk.
+            float lift = Mathf.Max(1f, 0.46f / Mathf.Max(0.05f, sky.maxColorComponent));
+            sky *= lift; side *= lift; ground *= lift;
+            sunPower = Mathf.Max(sunPower, 0.6f);
+        }
         float angle = Random.value * 2f * Mathf.PI;
         direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
 
@@ -88,7 +97,7 @@ public class Weather : MonoBehaviour
         rainSound = Loop(Ambience.Rain());
         windSound = Loop(Ambience.Wind());
         AudioSource life = Loop(Night ? Ambience.Crickets() : Ambience.Birds());
-        life.volume = Indoors ? 0.02f : 0.10f;
+        life.volume = Kinds[0] == EKind.Space ? 0f : Indoors ? 0.02f : 0.10f;
 
         string key = "Played " + gameObject.scene.name;
         bool again = PlayerPrefs.GetInt(key, 0) > 0;
@@ -134,7 +143,7 @@ public class Weather : MonoBehaviour
         if (look.Rain > 0f) Fall(2600, look.Rain, new Color(0.78f, 0.86f, 0.94f, 0.30f), new Color(0.90f, 0.95f, 1f, 0.22f), new Vector2(0.007f, 0.34f), new Vector4(11f, 0f, 0f, 0f), false);
         if (look.Snow > 0f) Fall(2600, 1f, new Color(1f, 1f, 1f, 0.95f), new Color(0.92f, 0.96f, 1f, 0.8f), new Vector2(0.022f, 0.022f), new Vector4(1.15f, 0.7f, 0.6f, 0f), false);
         if (look.Wind > 1.5f && look.Rain < 0.9f && look.Snow == 0f && !Night) Fall(130, 0.35f * look.Wind, new Color(0.56f, 0.60f, 0.26f, 1f), new Color(0.80f, 0.56f, 0.22f, 1f), new Vector2(0.050f, 0.085f), new Vector4(0.9f, 1.3f, 5f, 0f), false);
-        if (Night && look.Rain == 0f && look.Snow == 0f) Fall(170, 1f, new Color(1f, 0.95f, 0.35f, 1f), new Color(0.75f, 1f, 0.4f, 1f), new Vector2(0.030f, 0.030f), new Vector4(0.03f, 1.6f, 0f, 1.7f), true);
+        if (Night && look.Rain == 0f && look.Snow == 0f && kind != EKind.Space) Fall(170, 1f, new Color(1f, 0.95f, 0.35f, 1f), new Color(0.75f, 1f, 0.4f, 1f), new Vector2(0.030f, 0.030f), new Vector4(0.03f, 1.6f, 0f, 1.7f), true);
         if (kind == EKind.Sunny && !Night) Fall(220, 1f, new Color(1f, 0.98f, 0.85f, 0.42f), new Color(1f, 1f, 1f, 0.28f), new Vector2(0.010f, 0.010f), new Vector4(0.05f, 1.1f, 0f, 0f), true);
     }
 

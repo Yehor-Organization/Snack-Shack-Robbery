@@ -237,7 +237,7 @@ public static partial class Places
         Set(++number, "PizzaPlace", "Piazza Mozzarella", "Slice of Life", "Thirty minutes or it's free. It's always free.", 420, 66, 2, 2, 9, 1, false, "Pizza", 2, "Soda", 1);
         Set(++number, "Diner", "Route 9 Diner", "Burger Burglar", "Two burgers to go. Very much to go.", 420, 70, 2, 2, 7, 0, false, "Burger", 2, "Soda", 1);
         Set(++number, "SwimmingPool", "Splash Lagoon", "Deep End", "No running by the pool. No stealing either.", 420, 72, 2, 1, 9, 0, false, "IceCream", 2, "Pretzel", 1);
-        Set(++number, "BowlingAlley", "Lucky Strike Lanes", "Strike Three", "Ten pins, two guards, one trophy case.", 420, 76, 2, 2, 8, 1, false, "Trophy", 1, "HotDog", 2);
+        Set(++number, "BowlingAlley", "Lucky Pins Lanes", "Strike Three", "Ten pins, two guards, one trophy case.", 420, 76, 2, 2, 8, 1, false, "Trophy", 1, "HotDog", 2);
         Set(++number, "Cinema", "Starlight cinema", "Now Showing: Theft", "It's dark in there. Bring popcorn. Lots of it.", 420, 80, 2, 2, 9, 1, false, "Popcorn", 3);
         Set(++number, "ToyShop", "Tick Tock Toys", "Child's Play", "Three storeys of toys squeezed into one.", 420, 82, 2, 2, 8, 1, false, "ToyRobot", 2, "Teddy", 1);
         Set(++number, "ConstructionSite", "Tower Nine Site", "Hard Hat Job", "The builders left their lunch. Big mistake.", 480, 84, 3, 3, 0, 0, true, "Taco", 2, "Radio", 1, "Donuts", 1);
