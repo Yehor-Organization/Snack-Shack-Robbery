@@ -614,28 +614,120 @@ def limb(b, points, radii, color, n=14, steps=5, x=0.0):
     b.rings(loops, color, W, level=0)
 
 
-def kitty(b, coat="hair_grey", stripe="charcoal", paws="white"):
-    """A slim cat on its feet, nose at -Y, 0.46 m long without the tail. World.shader makes it walk."""
-    el = lambda y, z, w, h, n=18: [(w * math.cos(t), y, z + h * math.sin(t)) for t in [2 * math.pi * i / n for i in range(n)]][::-1]
-    b.rings([el(y, z, w, h) for y, z, w, h in ((-.172, .222, .012, .014), (-.160, .220, .034, .042), (-.125, .212, .050, .062), (-.07, .204, .056, .067), (0, .204, .054, .060), (.07, .208, .057, .062), (.125, .212, .056, .060), (.160, .216, .040, .044), (.176, .220, .014, .016))], coat, W)
-    limb(b, [(-.105, .215), (-.150, .252), (-.195, .302)], [.048, .040, .034], coat, 18)
-    b.ball((0, -.212, .312), (.047, .050, .042), coat, W, 20, 14)
-    b.ball((0, -.253, .300), (.024, .020, .017), "white", W, 12, 8); b.ball((0, -.2725, .306), (.0065, .005, .0045), "lip1", W, 8, 5)
+def painted(verts, faces, fields, longest=.0075):
+    """Cuts a skin exactly where each field crosses zero, so markings get clean curved edges."""
+    verts, tris = [Vector(v) for v in verts], [(f[0], f[k], f[k + 1]) for f in faces for k in range(1, len(f) - 1)]
+    for _ in range(6):                      # even triangles first: long thin ones make ragged edges
+        mid, out = {}, []
+        def half(a, c):
+            if (verts[a] - verts[c]).length <= longest: return None
+            key = (min(a, c), max(a, c))
+            if key not in mid:
+                mid[key] = len(verts); verts.append((verts[a] + verts[c]) / 2)
+            return mid[key]
+        for t in tris:
+            m = [half(t[k], t[(k + 1) % 3]) for k in range(3)]
+            n = sum(x is not None for x in m)
+            if n == 0: out.append(t)
+            elif n == 3: out += [(t[0], m[0], m[2]), (m[0], t[1], m[1]), (m[2], m[1], t[2]), tuple(m)]
+            elif n == 1:
+                k = next(k for k in range(3) if m[k] is not None)
+                out += [(t[k], m[k], t[(k + 2) % 3]), (m[k], t[(k + 1) % 3], t[(k + 2) % 3])]
+            else:
+                k = next(k for k in range(3) if m[k] is None)      # edge k stays whole, opposite corner is cut off
+                a, c, d, p, q = t[k], t[(k + 1) % 3], t[(k + 2) % 3], m[(k + 1) % 3], m[(k + 2) % 3]
+                out += [(q, p, d)] + ([(a, c, p), (a, p, q)] if (verts[a] - verts[p]).length < (verts[c] - verts[q]).length else [(a, c, q), (c, p, q)])
+        tris = out
+        if not mid: break
+    for field in fields:
+        val, made, out = [field(v) for v in verts], {}, []
+        def cross(a, c):
+            key = (min(a, c), max(a, c))
+            if key not in made:
+                t = val[a] / (val[a] - val[c])
+                made[key] = len(verts); verts.append(verts[a].lerp(verts[c], min(.96, max(.04, t))))
+            return made[key]
+        for t in tris:
+            up = [val[k] > 0 for k in t]
+            if all(up) or not any(up):
+                out.append(t); continue
+            k = next(k for k in range(3) if up[k] != up[k - 1] and up[k] != up[(k + 1) % 3])
+            a, c, d = t[k], t[(k + 1) % 3], t[(k + 2) % 3]
+            p, q = cross(a, c), cross(a, d)
+            out += [(a, p, q), (p, c, d), (p, d, q)]
+        tris = out
+    return verts, tris
+
+
+def kitty(b, light=False, coat="hair_grey", stripe="charcoal", paws="white", iris="iris_green"):
+    """A slim cat on its feet, nose at -Y, 0.46 m long without the tail. World.shader makes it walk.
+    One skin all over; the markings are painted into it."""
+    el = lambda y, z, w, h, n=20: [(w * math.cos(t), y, z + h * math.sin(t)) for t in [2 * math.pi * i / n for i in range(n)]][::-1]
+    q = Prop()
+    q.rings([el(*r) for r in ((-.152, .238, .024, .034), (-.128, .228, .043, .058), (-.095, .219, .051, .068), (-.045, .217, .051, .062), (.015, .222, .049, .054), (.065, .226, .051, .053), (.112, .225, .051, .055), (.150, .222, .041, .046), (.174, .224, .020, .024))], coat, W)
+    limb(q, [(-.100, .232), (-.145, .266), (-.186, .304)], [.054, .043, .037], coat, 18)
+    q.ball((0, -.204, .319), (.0440, .0460, .0370), coat, W, 22, 14)
+    limb(q, [(-.222, .332), (-.243, .320), (-.258, .309)], [.0190, .0135, .0090], coat, 12)
+    q.ball((0, -.247, .2905), (.0125, .0140, .0090), coat, W, 12, 8)
     for s in (1, -1):
-        b.rings([[(s * (.028 + x), -.200 + y, .342) for x, y in ((.020, 0), (0, .011), (-.017, 0), (0, -.011))][::s], [(s * (.036 + x * .1), -.199 + y * .1, .388) for x, y in ((.020, 0), (0, .011), (-.017, 0), (0, -.011))][::s]], coat, W, level=0)
-        b.ball((s * .021, -.2535, .322), (.0095, .006, .0085), "mustard", W, 10, 7); b.ball((s * .021, -.2590, .322), (.0028, .0022, .0070), "ink", W, 6, 5)
-        # Front legs straight, hind legs with a hock
-        b.ball((s * .030, -.105, .188), (.029, .040, .052), coat, W, 16, 12)
-        limb(b, [(s * .035, -.110, .170), (s * .036, -.120, .110), (s * .036, -.119, .060), (s * .036, -.123, .020)], [.0225, .0170, .0140, .0145], coat, 12); b.ball((s * .036, -.132, .013), (.0175, .025, .0130), paws, W, 14, 9)
-        b.ball((s * .030, .108, .180), (.032, .056, .060), coat, W, 18, 12)
-        limb(b, [(s * .038, .100, .150), (s * .040, .108, .112), (s * .040, .146, .076), (s * .040, .141, .046), (s * .040, .136, .020)], [.0300, .0215, .0150, .0135, .0140], coat, 12); b.ball((s * .040, .126, .013), (.0175, .027, .0130), paws, W, 14, 9)
-        for k in (-1, 0, 1): b.tube([(s * .018, -.264, .300 + k * .003), (s * .070, -.258, .300 + k * .011)], .0008, "white", W, 3, level=0)
-    limb(b, [(.150, .226), (.205, .228), (.250, .250), (.276, .300), (.274, .350), (.252, .392)], [.0185, .0165, .0155, .0150, .0145, .0125], coat, 12)
-    if stripe != coat: limb(b, [(.2705, .366), (.252, .3925)], [.0150, .0132], stripe, 12, 3)
-    if stripe != coat:
-        for y, w, h, z in ((-.09, .0553, .0660, .2075), (-.04, .0558, .0645, .2045), (.01, .0545, .0605, .2045), (.06, .0568, .0620, .2075), (.105, .0572, .0615, .2110)):
-            b.tube([(w * math.cos(a), y + .008 * math.cos(2 * a), z + h * math.sin(a)) for a in (.45, .8, 1.15, 1.57, 1.99, 2.34, 2.69)], .0042, stripe, W, 5, level=0)
+        q.ball((s * .0215, -.219, .305), (.0225, .0260, .0215), coat, W, 16, 11)
+        q.ball((s * .0090, -.2500, .3005), (.0135, .0150, .0110), coat, W, 14, 9)
+        # Ears: wide at the bottom, curved to a soft tip, turned a little outwards
+        q.rings([[(s * (x + w * math.cos(t)), y + d * math.sin(t) + .10 * w * math.cos(t), z) for t in [2 * math.pi * k / 16 for k in range(16)]][::-s] for x, y, z, w, d in ((.0245, -.200, .336, .0215, .0110), (.0265, -.199, .349, .0190, .0088), (.0290, -.197, .362, .0140, .0068), (.0318, -.195, .374, .0085, .0052), (.0338, -.194, .383, .0040, .0036))], coat, W)
+        q.ball((s * .030, -.100, .200), (.0245, .0430, .0620), coat, W, 18, 13)
+        limb(q, [(s * .0335, -.106, .180), (s * .0350, -.117, .115), (s * .0350, -.115, .058), (s * .0350, -.121, .018)], [.0235, .0172, .0140, .0145], coat, 14)
+        q.ball((s * .035, -.130, .0135), (.0180, .0240, .0135), coat, W, 14, 9)
+        q.ball((s * .030, .108, .190), (.0270, .0560, .0600), coat, W, 18, 13)
+        limb(q, [(s * .0350, .092, .158), (s * .0380, .100, .114), (s * .0385, .143, .078), (s * .0385, .139, .046), (s * .0385, .134, .018)], [.0310, .0225, .0155, .0140, .0145], coat, 14)
+        q.ball((s * .0385, .124, .0135), (.0180, .0260, .0135), coat, W, 14, 9)
+    limb(q, [(.145, .230), (.198, .232), (.246, .252), (.274, .300), (.273, .350), (.252, .392)], [.0205, .0165, .0155, .0150, .0145, .0130], coat, 14)
+
+    skin = Prop()
+    tree = skin.fuse(q, .0032, 5, 1100 if light else 5000, coat, W)
+    wave = lambda x: math.cos(2 * math.pi * x)
+    def marks(p):
+        x, y, z = abs(p.x), p.y, p.z
+        if y > .186: return wave((z + .5 * (y - .19)) / .040) - .25
+        if z > .345: return -1
+        if y < -.165: return min(wave(x / .0190) - .30, (z - .331) * 90, (y + .238) * 90)
+        side = max(0, (.268 - z) / .075)                    # stripes narrow to points down the flanks
+        body = wave((y + .018 * math.sin(z * 46) + .10 * (z - .22)) / .047) - (.30 + .75 * side ** 1.4)
+        legs = min(wave((z + .25 * y) / .034) - .55, (x - .036) * 120, (.165 - z) * 60, (z - .055) * 60)
+        return max(body, legs) if y > -.135 else -1
+    def white(p):
+        x, y, z = abs(p.x), p.y, p.z
+        socks = .036 + .004 * math.sin(p.y * 70 + p.x * 40) - z
+        face = min(.0225 - ((x / 1.05) ** 2 + ((z - .2955) / .82) ** 2) ** .5, -.232 - y)
+        bib = min(.034 - ((x / .9) ** 2 + ((z - .232) / 1.55) ** 2) ** .5, -.128 - y) if z < .285 else -1
+        return max(socks, face, bib) * 60
+    def ear(p):
+        u, h = abs(p.x) - (.0245 + (p.z - .336) * .20), p.z - .344
+        return min(h, .0125 * (1 - h / .034) - abs(u), -.2005 + .10 * u + h * .10 - p.y) * 200 if h > -.004 else -1
+    verts, faces = painted(*skin.fused, (marks, white, ear) if stripe != coat else (white, ear), 1 if stripe == coat else .034 if light else .0135)
+    def tint(f):
+        c = sum((verts[k] for k in f), Vector()) / 3
+        return "lip1" if ear(c) > 0 else paws if white(c) > 0 else stripe if stripe != coat and marks(c) > 0 else coat
+    b.big.append((len(b.verts), len(b.verts) + len(verts)))
+    b.raw(verts, faces, [tint(f) for f in faces], W)
+
+    on = lambda x, z: C["hit"](tree, x, z)[0]
+    b.ball(on(0, .3075) + Vector((0, .0005, 0)), (.0058, .0040, .0038), "lip1", W, 12, 8)
+    b.tube([on(0, z) + Vector((0, -.0004, 0)) for z in (.3045, .3015, .2985)], .0007, "ink", W, 4, level=0)
+    for s in (1, -1):
+        b.tube([on(s * x, z) + Vector((0, -.0003, 0)) for x, z in ((0, .2985), (.004, .2962), (.009, .2962), (.0130, .2985))], .0007, "ink", W, 4, level=0)
+        eye = on(s * .0205, .3235) + Vector((-s * .0012, .0042, 0))
+        tilt = Matrix.Rotation(s * -.30, 3, "Y")
+        b.ball(eye + Vector((0, .0006, 0)), (.0122, .0072, .0098), "ink", W, 16, 10, tilt)
+        b.ball(eye, (.0106, .0074, .0082), iris, W, 16, 10, tilt)
+        b.ball(eye + Vector((s * .0008, -.0054, 0)), (.0026, .0027, .0068), "ink", W, 10, 8)
+        b.ball(eye + Vector((s * .0008 + .0022, -.0074, .0030)), (.0013, .0010, .0013), "white", W, 6, 5)
+        for k in (-1, 0, 1):
+            root = on(s * .015, .3000 + k * .0032)
+            b.tube([root, root + Vector((s * .026, -.004, .002 + k * .005)), root + Vector((s * .050, .004, -.003 + k * .011))], [.0007, .0005, .0002], "white", W, 3, level=0)
+        for x, y in ((.035, -.1525), (.0385, .0995)):       # toes
+            for k in (-1, 1):
+                b.tube([(s * x + k * .0055, y + .0035, .0205), (s * x + k * .0058, y - .0008, .0135), (s * x + k * .0058, y + .0010, .0070)], .0007, "tan", W, 3, level=0)
 
 
-for _n, _a in (("kitty_grey", ()), ("kitty_ginger", ("orange", "hair_ginger", "white")), ("kitty_black", ("black", "black", "white"))):
-    PROPS[_n] = (lambda b, a=_a: kitty(b, *a), ())
+for _n, _a in (("kitty_grey", ()), ("kitty_ginger", ("orange", "hair_ginger", "white", "mustard")), ("kitty_black", ("black", "black", "white", "mustard"))):
+    PROPS[_n] = (lambda b, light=False, a=_a: kitty(b, light, *a), (1, 1))

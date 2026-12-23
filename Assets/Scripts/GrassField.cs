@@ -83,6 +83,7 @@ public class GrassField : MonoBehaviour
         var positions = new List<Vector3>();
         var normals = new List<Vector3>();
         var uvs = new List<Vector2>();
+        var loose = new List<Vector2>();
         var triangles = new List<int>();
         for (int b = 0; b < blades; b++)
         {
@@ -103,7 +104,7 @@ public class GrassField : MonoBehaviour
                 }
                 else positions.Add(at);
             }
-            for (int i = first; i < positions.Count; i++) { normals.Add((Vector3.up + way * 0.25f).normalized); uvs.Add(uv); }
+            for (int i = first; i < positions.Count; i++) { normals.Add((Vector3.up + way * 0.25f).normalized); uvs.Add(uv); loose.Add(new Vector2(positions[i].y, positions[i].y / height)); }
             for (int j = 0; j < joints; j++)
             {
                 int a = first + j * 2;
@@ -115,6 +116,7 @@ public class GrassField : MonoBehaviour
         mesh.SetVertices(positions);
         mesh.SetNormals(normals);
         mesh.SetUVs(0, uvs);
+        mesh.SetUVs(1, loose);     // height and looseness, see World.shader
         mesh.SetTriangles(triangles, 0);
         return mesh;
     }

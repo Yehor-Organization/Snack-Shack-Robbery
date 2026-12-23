@@ -30,6 +30,14 @@ def blob(b, c, r, color, seed=0, rough=.13, n=12, m=7, flat=.85):
     b.rings(rs, color, W, level=0)
 
 
+def crown(b, c, r, color, seed=0, rough=.13, n=12, m=7, flat=.85):
+    """A ball of foliage with soft rolling lumps."""
+    def at(t, a):
+        k = (1 + rough * math.sin(t) * (.55 * math.sin(3 * a + seed) + .45 * math.sin(5 * a - 3 * t + seed * 1.7) + .35 * math.sin(4 * t + 2 * a + seed * .6)))
+        return Vector((c[0] + r * math.sin(t) * k * math.cos(a), c[1] + r * math.sin(t) * k * math.sin(a), c[2] - r * flat * math.cos(t) * (1 + (k - 1) * .6)))
+    b.rings([[tuple(at(math.pi * (j + .35) / (m - .3), 2 * math.pi * i / n)) for i in range(n)] for j in range(m)], color, W, level=0)
+
+
 def leaf(b, pts, w, color):
     """A pointed strap leaf along pts."""
     rs = []
@@ -182,9 +190,9 @@ def tree(b, light=False):
             a = i * 1.26
             leafy = [(0, 0, .25), (.22 * math.cos(a), .22 * math.sin(a), .08), (.42 * math.cos(a), .42 * math.sin(a), -.02)]
             b.tube(leafy, .06, "brown", W, 6, level=0)
-    n, m = (9, 6) if light else (18, 11)
+    n, m = (9, 6) if light else (24, 14)
     for i, (x, y, z, r) in enumerate(((0, 0, 4.2, 1.45), (1.05, .3, 3.4, 1.0), (-1.0, .45, 3.5, 1.05), (.2, -1.05, 3.45, 1.0), (-.1, .9, 4.0, .95))):
-        blob(b, (x, y, z), r, "leaf" if i % 2 == 0 else "leaf_dark", i * 11, .12, n, m)
+        crown(b, (x, y, z), r, "leaf" if i % 2 == 0 else "leaf_dark", i * 11, .13, n, m)
 
 
 def pine(b, light=False):
@@ -199,7 +207,7 @@ def pine(b, light=False):
 
 def bush(b, light=False):
     for i, (x, y, z, r) in enumerate(((0, 0, .55, .72), (.62, .1, .42, .55), (-.60, -.05, .45, .56), (.15, -.40, .36, .46), (-.2, .42, .40, .48))):
-        blob(b, (x, y, z), r, "leaf_dark" if i % 2 else "leaf", i * 9 + 3, .15, 9 if light else 18, 6 if light else 11)
+        crown(b, (x, y, z), r, "leaf_dark" if i % 2 else "leaf", i * 9 + 3, .15, 9 if light else 24, 6 if light else 14)
 
 
 def corn(b, light=False):

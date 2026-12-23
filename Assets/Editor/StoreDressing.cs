@@ -27,7 +27,7 @@ public static class StoreDressing
 
     /// <summary>
     /// Everything that is not a person uses the World shader: it gets wet and snowed on, and plants and cloth move in
-    /// the wind. Bend is how far the wind leans it, growing with height; flutter is the small, quick movement.
+    /// the wind. Bend is how far the wind leans it, growing with height; flutter is how much the leaves stir, in metres.
     /// </summary>
     public static Material World(string name, float bend, float flutter, float tips = 0f, float push = 0f)
     {
@@ -53,11 +53,11 @@ public static class StoreDressing
     {
         switch (model)
         {
-            case "tree": case "pine": return World("Trees", 0.0045f, 0.022f);
-            case "palm": return World("Palms", 0.0100f, 0.045f);
-            case "bush": case "hedge": case "topiary": case "plant": return World("Bushes", 0.012f, 0.012f);
-            case "corn": case "grass_tall": case "flowers": return World("Stalks", 0.045f, 0.018f, 0f, 1f);
-            case "bunting": case "balloons": case "lights_string": return World("Cloth", 0.004f, 0.030f);
+            case "tree": case "pine": case "cherry_tree": case "cypress": case "tree_giant": case "dead_tree": return World("Trees", 0.020f, 0.030f);
+            case "palm": case "banana_plant": return World("Palms", 0.030f, 0.055f);
+            case "bush": case "hedge": case "topiary": case "plant": case "jun_fern": case "pineapple_bush": return World("Bushes", 0.070f, 0.014f);
+            case "corn": case "grass_tall": case "flowers": return World("Stalks", 0.110f, 0.014f, 0f, 1f);
+            case "bunting": case "balloons": case "lights_string": return World("Cloth", 1.6f, 0.020f);
             default: return World("World", 0f, 0f);
         }
     }

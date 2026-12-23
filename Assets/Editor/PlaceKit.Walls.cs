@@ -39,15 +39,9 @@ public partial class PlaceKit
         stretches.Add(new Stretch { Start = a + along * u0 - inward * 0.12f, Along = along, Out = -inward, Length = u1 - u0, Height = height, Color = outside });
     }
 
-    private int DressWalls()
+    /// <summary>Tells whether a spot has a ceiling or roof above it.</summary>
+    private System.Func<Vector3, bool> Covers()
     {
-        Hung.Clear();
-        string[] things = WallThings();
-        if (things.Length == 0) return 0;
-        var random = new System.Random(name.Sum(c => c * 31) + name.Length);
-        Physics.SyncTransforms();
-        Bounds[] hung = Root.GetComponentsInChildren<MeshRenderer>().Select(r => r.bounds).ToArray();
-
         // Everything that looks down from above: ceilings and roofs.
         var covers = new List<Vector3[]>();
         foreach (Part part in Solids())
@@ -66,6 +60,41 @@ public partial class PlaceKit
             }
             return false;
         }
+        return Covered;
+    }
+
+    /// <summary>There is no wind indoors: plants and flags under a roof get the material that stands still.</summary>
+    private int Shelter()
+    {
+        System.Func<Vector3, bool> covered = Covers();
+        Material still = StoreDressing.World("World", 0f, 0f);
+        Physics.SyncTransforms();
+        int count = 0;
+        foreach (MeshRenderer shown in Root.GetComponentsInChildren<MeshRenderer>())
+        {
+            Material[] looks = shown.sharedMaterials;
+            if (!looks.Any(Moves)) continue;
+            Vector3 at = shown.bounds.center;
+            // The floor below decides, so the street under the apartment is still outside.
+            bool roofed = shown.bounds.min.y > -1f && covered(at) || Physics.RaycastAll(at, Vector3.up, 14f, 1, QueryTriggerInteraction.Ignore).Any(h => h.point.y > 2.1f && h.normal.y < -0.5f && !(h.collider.transform.IsChildOf(shown.transform) || shown.transform.IsChildOf(h.collider.transform)));
+            if (!roofed) continue;
+            shown.sharedMaterials = looks.Select(m => Moves(m) ? still : m).ToArray();
+            count++;
+        }
+        return count;
+    }
+    private static bool Moves(Material m) => m != null && m.HasProperty("_Bend") && m.GetFloat("_Bend") + m.GetFloat("_Flutter") > 0f;
+
+    private int DressWalls()
+    {
+        Hung.Clear();
+        string[] things = WallThings();
+        if (things.Length == 0) return 0;
+        var random = new System.Random(name.Sum(c => c * 31) + name.Length);
+        Physics.SyncTransforms();
+        Bounds[] hung = Root.GetComponentsInChildren<MeshRenderer>().Select(r => r.bounds).ToArray();
+
+        System.Func<Vector3, bool> Covered = Covers();
 
         int made = 0, next = random.Next(things.Length);
         foreach (Stretch wall in stretches)

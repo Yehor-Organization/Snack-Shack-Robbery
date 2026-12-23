@@ -979,6 +979,31 @@ def glow_material():
     return mat
 
 
+MOVES = ("tree", "pine", "palm", "bush", "hedge", "topiary", "plant", "corn", "grass_tall", "flowers", "bunting", "balloons", "lights_string",
+         "cherry_tree", "cypress", "tree_giant", "banana_plant", "jun_fern", "pineapple_bush", "dead_tree")
+FIRM = ("brown", "card_dark", "card", "wood", "wood_dark", "soil", "leather", "charcoal", "cream", "tan", "hair_brown", "hair_grey", "grey", GLOW)
+
+
+def sway(name, p, color):
+    """What World.shader needs to know about a point: how far up it can lean in metres, and how loose it is (0 to 1)."""
+    x, z = p[0], max(0, p[2])
+    if name == "bunting":
+        drop = min(.34, max(0, 3.4 - .45 * (1 - (x / 3) ** 2) - z))
+        return (0, 0) if color == "ink" else (drop, drop / .34)
+    if name == "lights_string":
+        free = 0 if color == "wood" else max(0, 1 - (x / 3) ** 2)
+        return .25 * free, .4 * free
+    if name == "balloons":
+        free = min(1, max(0, (z - .24) / 2.2))
+        return .45 * free, free
+    if name in ("hedge", "topiary", "tree_giant"):      # clipped, or with a house in it
+        return 0, 0 if color in FIRM or color == "orange" else .35
+    if name in ("plant", "pineapple_bush"):              # the pot stands still
+        up = max(0, z - (.42 if name == "plant" else .55))
+        return up, min(1, up / .5)
+    return z, 0 if color in FIRM and name not in ("flowers", "corn") else min(1, z / .5)      # still at the roots
+
+
 def mesh_of(name, light=False, turn=0):
     b = Prop()
     PROPS[name][0](b, True) if light else PROPS[name][0](b)
@@ -995,6 +1020,12 @@ def mesh_of(name, light=False, turn=0):
         for li in poly.loop_indices:
             uv.data[li].uv = (.5, .5) if color == GLOW else swatch_uv(color)
         poly.material_index = 1 if color == GLOW else 0
+    if name in MOVES:
+        loose = me.uv_layers.new(name="Sway")
+        for poly, color in zip(me.polygons, b.colors):
+            for li, vi in zip(poly.loop_indices, poly.vertices):
+                loose.data[li].uv = sway(name, me.vertices[vi].co, color)
+        me.uv_layers.active_index = 0
     bm = bmesh.new()
     bm.from_mesh(me)
     bmesh.ops.dissolve_degenerate(bm, dist=1e-6, edges=bm.edges)

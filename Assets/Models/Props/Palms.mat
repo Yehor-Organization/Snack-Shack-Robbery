@@ -29,8 +29,8 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Bend: 0.01
-    - _Flutter: 0.045
+    - _Bend: 0.03
+    - _Flutter: 0.055
     - _Push: 0
     - _Smoothness: 0.15
     - _Tips: 0

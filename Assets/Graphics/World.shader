@@ -70,21 +70,26 @@ Shader "SnackShack/World"
             return float3(_Creature.xz + ahead * f + right * s, _Creature.y + h).xzy;
         }
 
-        float3 Sway(float3 p)
+        // loose.x: metres above the plant's own roots, loose.y: 0 for wood and pots, 1 for leaves. Written by props.py.
+        // Everything here is smooth across a whole tree, so crowns lean and breathe in one piece instead of wobbling.
+        float3 Sway(float3 p, float2 loose)
         {
             if (_Gait.w > 0.5) p = Alive(p);
-            float height = max(p.y, 0.0);
+            float height = max(loose.x, 0.0);
             #if !defined(_STILL)
             if (_Bend + _Flutter > 0.0)
             {
-                float gust = Noise2((p.xz - _Wind.xy * _Wind.w) * 0.11);
+                float gust = Noise2((p.xz - _Wind.xy * _Wind.w) * 0.06);
                 float push = _Wind.z * (0.35 + 1.1 * gust);
-                float lean = _Bend * pow(height, 1.45) * push;
-                float swing = sin(_Time.y * 1.9 + dot(p.xz, float2(0.7, 0.9))) * 0.28 + 0.72;
-                p.xz += _Wind.xy * lean * swing;
-                p.y -= lean * lean * 0.25;
-                float busy = _Flutter * saturate(height * 0.8) * (0.25 + push);
-                p += busy * float3(sin(_Time.y * 5.1 + dot(p, float3(3.1, 2.3, 1.7))), 0.6 * sin(_Time.y * 6.3 + dot(p, float3(1.9, 3.7, 2.9))), cos(_Time.y * 4.3 + dot(p, float3(2.7, 1.3, 3.3))));
+                push /= 1.0 + 0.2 * push;      // storms bend things further, but do not break them
+                float swing = sin(_Time.y * 1.3 + dot(p.xz, float2(0.11, 0.13))) * 0.30 + 0.70;
+                float lean = _Bend * height * height / (height + 2.0) * push * swing;
+                float busy = _Flutter * loose.y * push;
+                float3 q = p;
+                p.xz += _Wind.xy * lean;
+                p.y -= lean * lean / (2.0 * max(height, 0.3));
+                p += busy * float3(sin(_Time.y * 1.7 + dot(q, float3(0.9, 0.6, 0.7))), 0.5 * sin(_Time.y * 2.1 + dot(q, float3(0.7, 0.5, 1.0))), sin(_Time.y * 1.5 + dot(q, float3(0.8, 0.9, 0.6))));
+                p += busy * 0.3 * sin(_Time.y * 3.3 + dot(q, float3(2.1, 1.7, 1.9))) * float3(_Wind.y, 0.4, -_Wind.x);
             }
             if (_Push > 0.0)
             {
@@ -126,7 +131,7 @@ Shader "SnackShack/World"
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
-            struct Attributes { float4 position : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Attributes { float4 position : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; float2 loose : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 position : SV_POSITION; float2 uv : TEXCOORD0; float3 world : TEXCOORD1; half3 normal : TEXCOORD2; half4 fogLight : TEXCOORD3; half shade : TEXCOORD4; UNITY_VERTEX_OUTPUT_STEREO };
 
             Varyings vert(Attributes v)
@@ -135,8 +140,8 @@ Shader "SnackShack/World"
                 UNITY_SETUP_INSTANCE_ID(v);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 float3 p = TransformObjectToWorld(v.position.xyz);
-                o.shade = _Tips > 0.0 ? lerp(0.72, 1.18, saturate(p.y / _Tips)) : 1.0;
-                o.world = Sway(p);
+                o.shade = _Tips > 0.0 ? lerp(0.72, 1.18, saturate(v.loose.x / _Tips)) : 1.0;
+                o.world = Sway(p, v.loose);
                 o.normal = TransformObjectToWorldNormal(v.normal);
                 o.position = TransformWorldToHClip(o.world);
                 o.uv = v.uv;
@@ -203,11 +208,11 @@ Shader "SnackShack/World"
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             float3 _LightDirection, _LightPosition;
-            struct Attributes { float4 position : POSITION; float3 normal : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Attributes { float4 position : POSITION; float3 normal : NORMAL; float2 loose : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
             float4 vert(Attributes v) : SV_POSITION
             {
                 UNITY_SETUP_INSTANCE_ID(v);
-                float3 p = Sway(TransformObjectToWorld(v.position.xyz)), n = TransformObjectToWorldNormal(v.normal);
+                float3 p = Sway(TransformObjectToWorld(v.position.xyz), v.loose), n = TransformObjectToWorldNormal(v.normal);
                 #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
                 float3 way = normalize(_LightPosition - p);
                 #else
@@ -228,8 +233,8 @@ Shader "SnackShack/World"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
-            struct Attributes { float4 position : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            float4 vert(Attributes v) : SV_POSITION { UNITY_SETUP_INSTANCE_ID(v); return TransformWorldToHClip(Sway(TransformObjectToWorld(v.position.xyz))); }
+            struct Attributes { float4 position : POSITION; float2 loose : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            float4 vert(Attributes v) : SV_POSITION { UNITY_SETUP_INSTANCE_ID(v); return TransformWorldToHClip(Sway(TransformObjectToWorld(v.position.xyz), v.loose)); }
             half4 frag(float4 p : SV_POSITION) : SV_Target { return p.z; }
             ENDHLSL
         }
@@ -242,13 +247,13 @@ Shader "SnackShack/World"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
-            struct Attributes { float4 position : POSITION; float3 normal : NORMAL; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Attributes { float4 position : POSITION; float3 normal : NORMAL; float2 loose : TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 position : SV_POSITION; float3 normal : TEXCOORD0; };
             Varyings vert(Attributes v)
             {
                 UNITY_SETUP_INSTANCE_ID(v);
                 Varyings o;
-                o.position = TransformWorldToHClip(Sway(TransformObjectToWorld(v.position.xyz)));
+                o.position = TransformWorldToHClip(Sway(TransformObjectToWorld(v.position.xyz), v.loose));
                 o.normal = TransformObjectToWorldNormal(v.normal);
                 return o;
             }

@@ -106,7 +106,7 @@ public partial class PlaceKit
         field.Height = height;
         field.LightBlade = Swatch(light);
         field.DarkBlade = Swatch(dark);
-        field.Material = StoreDressing.World("Grass", 0.55f, 0.012f, 0.24f, 1f);
+        field.Material = StoreDressing.World("Grass", 2.0f, 0.010f, 0.24f, 1f);
         lawns.Add(field);
     }
     private readonly List<GrassField> lawns = new List<GrassField>();
@@ -767,6 +767,7 @@ public partial class PlaceKit
             field.BareRound = bareRound.ToArray();
         }
         FinishRoads();
+        Debug.Log(name + ": sheltered " + Shelter() + " plants from the wind");
         Debug.Log(name + ": hung " + DressWalls() + " things on the walls");
         Debug.Log(name + ": moved " + Separate() + " flickering surfaces apart");
         var look = new GameObject("Building").transform;
