@@ -5,10 +5,10 @@ using UnityEngine.SceneManagement;
 /// <summary>Runs the mission loop: mission screen, playing, passed or jailed.</summary>
 public class GameManager : MonoBehaviour
 {
-    public enum EState { Menu, Playing, Paused, Won, Lost }
+    public enum EState { Menu, Home, Playing, Paused, Won, Lost }
 
     public static GameManager Instance { get; private set; }
-    public static bool IsPlaying => Instance == null || Instance.State == EState.Playing;
+    public static bool IsPlaying => Instance == null || Instance.State == EState.Playing || Instance.State == EState.Home;
 
     private const string UnlockedKey = "UnlockedMissions";
     private const string CashKey = "Cash";
@@ -38,6 +38,7 @@ public class GameManager : MonoBehaviour
     }
 
     private GameHUD hud;
+    private EState pausedFrom;
 
     /// <summary>The player is on the getaway vehicle: nobody can stop them now.</summary>
     public bool IsEscaping { get; set; }
@@ -68,11 +69,7 @@ public class GameManager : MonoBehaviour
             // Pressed Play in a mission's own scene.
             Begin(SceneMission());
         }
-        else
-        {
-            SetState(EState.Menu);
-            hud.ShowMissions();
-        }
+        // Otherwise this is the apartment, and Home decides what happens.
     }
 
     private void OnDestroy()
@@ -98,6 +95,16 @@ public class GameManager : MonoBehaviour
             }
         }
     }
+
+    /// <summary>Walking around the apartment.</summary>
+    public void EnterHome()
+    {
+        SetState(EState.Home);
+        hud.HideOverlay();
+    }
+
+    /// <summary>A screen that needs the mouse, like the job board. Everything else stops.</summary>
+    public void OpenMenu() => SetState(EState.Menu);
 
     private int SceneMission()
     {
@@ -162,16 +169,32 @@ public class GameManager : MonoBehaviour
 
     public void TogglePause()
     {
-        if (State == EState.Playing)
+        if (State == EState.Menu)
         {
+            // Leave the job board, the laptop or the wardrobe.
+            if (Home.Instance != null && !Home.Instance.IsBusy) EnterHome();
+        }
+        else if (State == EState.Playing || State == EState.Home)
+        {
+            pausedFrom = State;
             SetState(EState.Paused);
             hud.ShowPause();
         }
         else if (State == EState.Paused)
         {
-            SetState(EState.Playing);
+            SetState(pausedFrom);
             hud.HideOverlay();
         }
+    }
+
+    public void Quit()
+    {
+        PlayerPrefs.Save();
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     public void Retry() => StartMission(MissionIndex);
@@ -190,7 +213,7 @@ public class GameManager : MonoBehaviour
     private void SetState(EState state)
     {
         State = state;
-        bool playing = state == EState.Playing;
+        bool playing = state == EState.Playing || state == EState.Home;
         Time.timeScale = playing ? 1f : 0f;
 
         bool lockCursor = playing && !PlayerController.IsTouch;

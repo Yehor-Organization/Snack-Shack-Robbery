@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -23,6 +25,43 @@ public static class StoreDressing
         DressScene();
     }
 
+    /// <summary>
+    /// Everything that is not a person uses the World shader: it gets wet and snowed on, and plants and cloth move in
+    /// the wind. Bend is how far the wind leans it, growing with height; flutter is the small, quick movement.
+    /// </summary>
+    public static Material World(string name, float bend, float flutter, float tips = 0f, float push = 0f)
+    {
+        string path = Props + name + ".mat";
+        var body = AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Characters/Character.mat");
+        var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (material == null)
+        {
+            material = new Material(AssetDatabase.LoadAssetAtPath<Shader>("Assets/Graphics/World.shader"));
+            AssetDatabase.CreateAsset(material, path);
+        }
+        material.SetTexture("_BaseMap", body.GetTexture("_BaseMap"));
+        material.SetFloat("_Bend", bend);
+        material.SetFloat("_Flutter", flutter);
+        material.SetFloat("_Tips", tips);
+        material.SetFloat("_Push", push);
+        material.enableInstancing = true;
+        EditorUtility.SetDirty(material);
+        return material;
+    }
+
+    public static Material WorldFor(string model)
+    {
+        switch (model)
+        {
+            case "tree": case "pine": return World("Trees", 0.0045f, 0.022f);
+            case "palm": return World("Palms", 0.0100f, 0.045f);
+            case "bush": case "hedge": case "topiary": case "plant": return World("Bushes", 0.012f, 0.012f);
+            case "corn": case "grass_tall": case "flowers": return World("Stalks", 0.045f, 0.018f, 0f, 1f);
+            case "bunting": case "balloons": case "lights_string": return World("Cloth", 0.004f, 0.030f);
+            default: return World("World", 0f, 0f);
+        }
+    }
+
     public static void ImportModels()
     {
         var body = AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Characters/Character.mat");
@@ -42,20 +81,32 @@ public static class StoreDressing
             AssetDatabase.CreateAsset(floor, Props + "Floor.mat");
         }
 
+        var changed = new List<string>();
         foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { "Assets/Models/Props" }))
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
             var importer = (ModelImporter)AssetImporter.GetAtPath(path);
+            Material look = path.EndsWith("/floor.fbx") ? floor : WorldFor(Path.GetFileNameWithoutExtension(path));
+            // Models that are set up already are left alone, which saves minutes.
+            var known = importer.GetExternalObjectMap();
+            if (!importer.importAnimation && known.Count > 0 && known.Values.All(m => m == look || m == glow)) continue;
             importer.importAnimation = importer.importCameras = importer.importLights = false;
             importer.animationType = ModelImporterAnimationType.None;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            // Materials that were replaced before are no longer in the model, only in this list.
+            foreach (var old in known.Keys.Where(k => k.type == typeof(Material))) importer.AddRemap(old, old.name.StartsWith("Glow") ? glow : look);
             foreach (Material embedded in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Material>())
             {
                 bool shines = embedded.name.StartsWith("Glow");
-                importer.AddRemap(new AssetImporter.SourceAssetIdentifier(embedded), shines ? glow : path.EndsWith("/floor.fbx") ? floor : body);
+                importer.AddRemap(new AssetImporter.SourceAssetIdentifier(embedded), shines ? glow : look);
             }
-            importer.SaveAndReimport();
+            AssetDatabase.WriteImportSettingsIfDirty(path);
+            changed.Add(path);
         }
+        // All together, so Unity can import several at once.
+        AssetDatabase.StartAssetEditing();
+        try { foreach (string path in changed) AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate); }
+        finally { AssetDatabase.StopAssetEditing(); }
     }
 
     // ---------------------------------------------------------------- prefabs

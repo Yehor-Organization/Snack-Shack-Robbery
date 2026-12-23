@@ -5,12 +5,12 @@ using UnityEngine;
 /// <summary>Patrols the store, checks out anything suspicious, and chases thieves.</summary>
 public class GuardAI : NPCComponent
 {
-    public enum EState { Patrol, Investigate, Chase, Search }
+    public enum EState { Patrol, Shadow, Investigate, Chase, Search }
 
     public static readonly List<GuardAI> All = new List<GuardAI>();
 
     [SerializeField] private float patrolSpeed = 1.45f;
-    [SerializeField] private float alertSpeed = 3f;
+    [SerializeField] private float alertSpeed = 2.1f;
     [SerializeField] private float chaseSpeed = 4.6f;
     [SerializeField] private float viewRange = 14f;
     [SerializeField] private float fieldOfView = 110f;
@@ -28,11 +28,26 @@ public class GuardAI : NPCComponent
     private float repathTimer;
     private float cooldown;
     private bool grabbing;
+    private float heard, shadowTimer, searchTurn, listening;
+    private Vector3 lookSpot;
 
     private void OnEnable() => All.Add(this);
     private void OnDisable() => All.Remove(this);
 
-    private void Start() => ChangeState(EState.Patrol);
+    private void Start()
+    {
+        npc.Mind.Role = NPCMind.ERole.Guard;
+        ChangeState(EState.Patrol);
+    }
+
+    /// <summary>A shopper has something to say.</summary>
+    public void Listen(NPCMind who)
+    {
+        listening = 1.4f;
+        lookSpot = who.transform.position;
+        npc.Agent.ResetPath();
+        npc.Mind.Say(Chatter.GuardTold);
+    }
 
     private void Update()
     {
@@ -57,12 +72,21 @@ public class GuardAI : NPCComponent
             return;
         }
 
-        bool sees = cooldown <= 0f && Vision.CanSeePlayer(transform, viewRange, fieldOfView);
+        bool sees = cooldown <= 0f && Vision.CanSeePlayer(transform, viewRange * Weather.Visibility, fieldOfView);
         Watch(sees, alert, player);
+        Hear(sees, player);
+
+        if (listening > 0f && State != EState.Chase)
+        {
+            listening -= Time.deltaTime;
+            npc.Face(lookSpot);
+            return;
+        }
 
         switch (State)
         {
-            case EState.Patrol: Patrol(alert); break;
+            case EState.Patrol: Patrol(alert, sees); break;
+            case EState.Shadow: Shadow(sees, player); break;
             case EState.Investigate: GoAndLook(); break;
             case EState.Chase: Chase(sees, alert, player); break;
             case EState.Search: Search(); break;
@@ -87,16 +111,58 @@ public class GuardAI : NPCComponent
         }
     }
 
-    private void Patrol(AlertSystem alert)
+    /// <summary>Running can be heard through walls. Rain and soft socks help.</summary>
+    private void Hear(bool sees, PlayerController player)
     {
+        bool loud = !sees && cooldown <= 0f && Vector3.Distance(transform.position, player.transform.position) < player.Noise * Weather.Hearing;
+        heard = loud ? heard + Time.deltaTime : Mathf.Max(0f, heard - Time.deltaTime * 0.5f);
+        if (heard < 1f || State != EState.Patrol) return;
+        heard = 0f;
+        npc.Mind.Say(Chatter.GuardHeard, ChatBubble.ETone.Worried);
+        Investigate(player.transform.position);
+    }
+
+    /// <summary>Follows somebody who behaves oddly, without a reason to arrest them yet.</summary>
+    private void Shadow(bool sees, PlayerController player)
+    {
+        shadowTimer -= Time.deltaTime;
+        if (Vector3.Distance(transform.position, player.transform.position) > 3.6f && sees) npc.GoTo(player.transform.position, patrolSpeed * 1.15f);
+        else
+        {
+            if (npc.Agent.hasPath && sees) npc.Agent.ResetPath();
+            if (sees) npc.Face(player.transform.position);
+        }
+        if (shadowTimer > 0f && npc.Mind.Worry > 25f) return;
+        npc.Mind.Say(Chatter.GuardFine);
+        cooldown = 0f;
+        ChangeState(EState.Patrol);
+    }
+
+    private void Patrol(AlertSystem alert, bool sees)
+    {
+        if (sees && npc.Mind.IsUneasy && shadowTimer <= -12f)
+        {
+            ChangeState(EState.Shadow);
+            return;
+        }
+        shadowTimer -= Time.deltaTime;
         bool worried = alert.Level != AlertSystem.ELevel.Calm;
         if (!npc.HasArrived()) return;
+
+        // Has a good look around while standing, instead of staring at a wall.
+        if (searchTurn <= 0f)
+        {
+            searchTurn = Random.Range(1.6f, 3.5f);
+            lookSpot = transform.position + Quaternion.Euler(0f, Random.Range(-100f, 100f), 0f) * transform.forward * 3f;
+        }
+        searchTurn -= Time.deltaTime;
+        npc.Face(lookSpot);
 
         waitTimer -= Time.deltaTime * (worried ? 3f : 1f);
         if (waitTimer > 0f) return;
 
         npc.GoTo(Location.Current.GetRandomPoint(), worried ? alertSpeed : patrolSpeed);
-        waitTimer = Random.Range(1f, 5f);
+        waitTimer = Random.Range(2f, 7f);
     }
 
     public void Investigate(Vector3 position)
@@ -158,6 +224,7 @@ public class GuardAI : NPCComponent
         grabbing = true;
         npc.Agent.ResetPath();
         npc.Grab();
+        npc.Mind.Say(Chatter.GuardCaught, ChatBubble.ETone.Angry);
         PlayerController.Instance.GrabbedBy(transform);
         yield return new WaitForSeconds(grabTime);
         grabbing = false;
@@ -166,9 +233,23 @@ public class GuardAI : NPCComponent
 
     private void Search()
     {
-        transform.Rotate(0f, 90f * Time.deltaTime, 0f);
+        // Checks a few spots nearby, looking about at each one.
         waitTimer -= Time.deltaTime;
-        if (waitTimer <= 0f) ChangeState(EState.Patrol);
+        searchTurn -= Time.deltaTime;
+        if (npc.HasArrived(0.6f))
+        {
+            npc.Face(lookSpot);
+            if (searchTurn <= 0f)
+            {
+                searchTurn = Random.Range(1.5f, 2.6f);
+                lookSpot = transform.position + Quaternion.Euler(0f, Random.Range(-140f, 140f), 0f) * transform.forward * 3f;
+                Vector2 aside = Random.insideUnitCircle * 5f;
+                if (Random.value < 0.55f && UnityEngine.AI.NavMesh.SamplePosition(transform.position + new Vector3(aside.x, 0f, aside.y), out var hit, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) npc.GoTo(hit.position, patrolSpeed);
+            }
+        }
+        if (waitTimer > 0f) return;
+        npc.Mind.Say(Chatter.GuardQuiet);
+        ChangeState(EState.Patrol);
     }
 
     private void ChaseSuspect(AlertSystem alert)
@@ -207,15 +288,23 @@ public class GuardAI : NPCComponent
                 npc.Agent.ResetPath();
                 npc.SetLabel("", Color.white);
                 break;
+            case EState.Shadow:
+                shadowTimer = 11f;
+                npc.Mind.Say(Chatter.GuardShadow, ChatBubble.ETone.Worried);
+                break;
             case EState.Investigate:
                 npc.SetLabel("?", Color.yellow);
                 break;
             case EState.Search:
-                waitTimer = 5f;
+                waitTimer = 9f;
+                searchTurn = 1.5f;
+                lookSpot = transform.position + transform.forward * 3f;
+                npc.Mind.Say(Chatter.GuardLost, ChatBubble.ETone.Worried);
                 npc.Agent.ResetPath();
                 npc.SetLabel("?", Color.yellow);
                 break;
             case EState.Chase:
+                npc.Mind.Say(Chatter.GuardChase, ChatBubble.ETone.Angry);
                 npc.SetLabel("!", Color.red);
                 break;
         }

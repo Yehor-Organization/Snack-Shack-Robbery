@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34cc9d64819e1b447b125a09ea6659cf, type: 3}
+  m_Name: Mission26
+  m_EditorClassIdentifier: Assembly-CSharp::Mission
+  Title: Lights Out
+  Scene: Lighthouse
+  Place: Foghorn Point
+  Description: The beam goes round. So should you.
+  Objectives:
+  - Item: {fileID: 11400000, guid: 0ea5eb3e946cbf14db442d0de513cd63, type: 2}
+    Amount: 2
+  - Item: {fileID: 11400000, guid: 3c1bf2ee19eb7084d9db5d0fc243cfd6, type: 2}
+    Amount: 2
+  - Item: {fileID: 11400000, guid: 7e1c836f2abe3cf448b2fdcb8e7a4d27, type: 2}
+    Amount: 1
+  TimeLimit: 480
+  Reward: 100
+  Guards: 3
+  Workers: 1
+  Customers: 0
+  Shoplifters: 0
+  HasBag: 1

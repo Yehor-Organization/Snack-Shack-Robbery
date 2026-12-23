@@ -1094,7 +1094,26 @@ def shopper_curly(b):
     b.box((.235, -.030, .930), (.008, .026, .020), "gold", "Hips", .3)
 
 
-CHARACTERS = {"guard": guard, "worker": worker, "farmer": farmer, "shopper_long": shopper_long, "shopper_bun": shopper_bun, "shopper_hoodie": shopper_hoodie, "shopper_grandad": shopper_grandad, "shopper_curly": shopper_curly}
+def thief(b):
+    """The player: black hoodie, red beanie and a burglar's eye mask."""
+    o = dict(CLOTHES, muscle=.30, jaw=1.0, head_scale=1.02, nose_w=1.05, lips=1.0, brow_thick=1.2, smile=.0030, lid_up=20, lid_low=16, iris="iris_green", hem="charcoal", skin="skin1", hair="hair_ginger", top="ink", trim="charcoal")
+    pants, cloth, w, sleeves, xf, face = dressed(b, o, False)
+    hood(b, "ink"); strings(b, cloth, "red")
+    hair_shell(b, o, xf, [9, 9, 9, 1.700, 1.622, 1.585, 1.565, 1.560], .006)
+    b.xf = lambda v: xf((v[0] * 1.02, v[1] * 1.02, v[2]))
+    dome(b, "red", 1.690, .120, "red_dark")
+    b.xf = None
+    k = o["head_scale"]
+    for s in (1, -1):          # the mask, with an opening for each eye
+        c = Vector((s * .0345, -.0965, 1.6385))
+        rs = [[c + Vector((rx * math.cos(a), .010 * abs(math.cos(a)) * (1 if math.cos(a) * s > 0 else .1) - lift, rz * math.sin(a))) for a in [2 * math.pi * i / 20 for i in range(20)]] for rx, rz, lift in ((.021, .0125, .002), (.024, .016, .006), (.034, .024, .004), (.037, .026, -.004))]
+        b.rings(rs, "ink", "Head", level=0)
+        b.tube([(s * .066, -.080, 1.640), (s * .088, -.045, 1.642), (s * .097, .010, 1.642), (s * .092, .060, 1.642)], .010, "ink", "Head", 7, level=0)
+    b.block((0, -.108, 1.640), (.022, .012, .018), "ink", "Head") if False else b.tube([(-.014, -.104, 1.642), (0, -.112, 1.644), (.014, -.104, 1.642)], .009, "ink", "Head", 7, level=0)
+    patch(b, cloth, [(-.070, 1.170), (.070, 1.170), (.110, 1.100), (.112, 1.035), (-.112, 1.035), (-.110, 1.100)], "charcoal", w, .0060, cols=14, rows=8)
+
+
+CHARACTERS = {"thief": thief, "guard": guard, "worker": worker, "farmer": farmer, "shopper_long": shopper_long, "shopper_bun": shopper_bun, "shopper_hoodie": shopper_hoodie, "shopper_grandad": shopper_grandad, "shopper_curly": shopper_curly}
 
 
 # ------------------------------------------------------------------ scene

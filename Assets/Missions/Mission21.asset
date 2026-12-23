@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34cc9d64819e1b447b125a09ea6659cf, type: 3}
+  m_Name: Mission21
+  m_EditorClassIdentifier: Assembly-CSharp::Mission
+  Title: Monkey Business
+  Scene: Zoo
+  Place: Pocket Zoo
+  Description: The monkeys are watching. They want a cut.
+  Objectives:
+  - Item: {fileID: 11400000, guid: 5a7d5c87417fc64408adf310654978ce, type: 2}
+    Amount: 3
+  - Item: {fileID: 11400000, guid: affe74a0abd80d248931f0305b2a5f88, type: 2}
+    Amount: 2
+  TimeLimit: 480
+  Reward: 88
+  Guards: 3
+  Workers: 2
+  Customers: 10
+  Shoplifters: 1
+  HasBag: 1

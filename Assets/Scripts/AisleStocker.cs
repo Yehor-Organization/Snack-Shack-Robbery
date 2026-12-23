@@ -58,11 +58,23 @@ public class AisleStocker : MonoBehaviour
         return null;
     }
 
+    /// <summary>Something to buy, but never the last few of what the thief needs.</summary>
+    public Spot SpotForShopper()
+    {
+        Mission mission = GameManager.Instance == null ? null : GameManager.Instance.Mission;
+        for (int i = 0; i < 12; i++)
+        {
+            Spot spot = RandomSpot(false);
+            if (spot == null || mission == null || !IsShort(mission, spot.Item, 3)) return spot;
+        }
+        return null;
+    }
+
     /// <summary>Not enough of a wanted product is out yet.</summary>
-    private bool IsShort(Mission mission, Item item)
+    private bool IsShort(Mission mission, Item item, int spare = 2)
     {
         foreach (var objective in mission.Objectives)
-            if (objective.Item == item) return spots.FindAll(s => s.Item == item && !s.IsEmpty).Count < objective.Amount + 2;
+            if (objective.Item == item) return spots.FindAll(s => s.Item == item && !s.IsEmpty).Count < objective.Amount + spare;
         return false;
     }
 

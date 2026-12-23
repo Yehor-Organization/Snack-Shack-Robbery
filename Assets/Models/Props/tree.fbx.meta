@@ -8,7 +8,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: CharacterPalette
-    second: {fileID: 2100000, guid: 0c5aa720a65ef714ca3efa4109bc2cab, type: 2}
+    second: {fileID: 2100000, guid: 7fe3a720c4ace1b41baf5095ae0eb71e, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

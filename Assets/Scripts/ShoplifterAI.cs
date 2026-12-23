@@ -33,6 +33,7 @@ public class ShoplifterAI : CustomerAI
     protected override void Update()
     {
         if (!GameManager.IsPlaying) return;
+        if (npc.Mind.Busy) stalking = false;
 
         if (!stalking)
         {

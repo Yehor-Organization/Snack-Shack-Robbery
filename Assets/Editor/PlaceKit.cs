@@ -16,7 +16,7 @@ public class PlaceKit
     public static Gap Door(float from, float to, float top = 2.6f) => new Gap { From = from, To = to, Top = top };
     public static Gap Window(float from, float to, float bottom = 0.5f, float top = 2.8f) => new Gap { From = from, To = to, Bottom = bottom, Top = top, Glass = true };
 
-    private class Part { public List<Vector3> V = new List<Vector3>(); public List<Vector2> U = new List<Vector2>(); public List<int> T = new List<int>(); }
+    public class Part { public List<Vector3> V = new List<Vector3>(); public List<Vector2> U = new List<Vector2>(); public List<int> T = new List<int>(); }
 
     private readonly Dictionary<string, Part> parts = new Dictionary<string, Part>();
     private readonly string name;
@@ -40,7 +40,7 @@ public class PlaceKit
         return part;
     }
 
-    private static Vector2 Swatch(string color)
+    public static Vector2 Swatch(string color)
     {
         int i = System.Array.IndexOf(Palette, color);
         if (i < 0) throw new System.Exception("No colour called " + color);
@@ -76,8 +76,114 @@ public class PlaceKit
         return box;
     }
 
+    private readonly List<Rect> bare = new List<Rect>();
+    private readonly List<Vector3> bareRound = new List<Vector3>();
+    private readonly List<Vector4> hills = new List<Vector4>();
+    private readonly List<Rect> wet = new List<Rect>(), roads = new List<Rect>();
+
+    // What the backdrop has to know about the ground outside.
+    public IEnumerable<Part> Solids() => parts.Where(p => p.Key.StartsWith("Solid") && !p.Key.StartsWith("Solid Hill")).Select(p => p.Value);
+    public bool IsWet(float x, float z) => wet.Any(w => w.Contains(new Vector2(x, z)));
+    public bool IsBare(float x, float z, float room) => bare.Concat(roads).Any(b => x > b.xMin - room && x < b.xMax + room && z > b.yMin - room && z < b.yMax + room) || bareRound.Any(b => new Vector2(x - b.x, z - b.y).magnitude < b.z + room);
+    public float HillHeight(float x, float z)
+    {
+        float high = 0f;
+        foreach (Vector4 h in hills)
+        {
+            float a = Mathf.Atan2(z - h.y, x - h.x), k = 1f + 0.12f * Mathf.Sin(a * 3f + h.x), t = new Vector2(x - h.x, z - h.y).magnitude / (h.z * k);
+            if (t < 1f) high = Mathf.Max(high, h.w * 0.5f * (1f + Mathf.Cos(Mathf.PI * t)) - 0.2f);
+        }
+        return high;
+    }
+
+    /// <summary>Grass blades grow in this box, except on roads, floors and paths.</summary>
+    public void Lawn(float x0, float z0, float x1, float z1, float height = 0.24f, string light = "grass", string dark = "leaf")
+    {
+        var field = new GameObject("Lawn").AddComponent<GrassField>();
+        field.transform.SetParent(Root);
+        field.Lawn = Rect.MinMaxRect(x0, z0, x1, z1);
+        field.Height = height;
+        field.LightBlade = Swatch(light);
+        field.DarkBlade = Swatch(dark);
+        field.Material = StoreDressing.World("Grass", 0.55f, 0.012f, 0.24f, 1f);
+        lawns.Add(field);
+    }
+    private readonly List<GrassField> lawns = new List<GrassField>();
+
+    public void NoGrass(float x0, float z0, float x1, float z1) => bare.Add(Rect.MinMaxRect(x0, z0, x1, z1));
+
+    /// <summary>A flat round patch: a clearing, a pond, a beach.</summary>
+    public void Disc(float x, float z, float radiusX, float radiusZ, string color, float y, float wobble = 0.05f)
+    {
+        const int n = 40;
+        Vector3 At(int i)
+        {
+            float a = i * 2f * Mathf.PI / n, k = 1f + wobble * Mathf.Sin(a * 3f + x) + wobble * 0.6f * Mathf.Sin(a * 7f + z);
+            return new Vector3(x + Mathf.Cos(a) * radiusX * k, y, z + Mathf.Sin(a) * radiusZ * k);
+        }
+        for (int i = 0; i < n; i++) Face(color, new Vector3(x, y, z), At(i + 1), At(i));
+        if (color == "teal") wet.Add(Rect.MinMaxRect(x - radiusX * 0.8f, z - radiusZ * 0.8f, x + radiusX * 0.8f, z + radiusZ * 0.8f));
+        if (Mathf.Abs(radiusX - radiusZ) < 0.5f) bareRound.Add(new Vector3(x, z, radiusX * (1f + wobble)));
+        else bare.Add(Rect.MinMaxRect(x - radiusX, z - radiusZ, x + radiusX, z + radiusZ));
+    }
+
+    /// <summary>A path of overlapping patches through the given points.</summary>
+    public void Path(string color, float width, params Vector2[] points)
+    {
+        for (int i = 0; i + 1 < points.Length; i++)
+        {
+            Vector2 d = (points[i + 1] - points[i]).normalized, n = new Vector2(-d.y, d.x) * width * 0.5f, a = points[i], b = points[i + 1];
+            float y = 0.014f + i * 0.0006f;
+            Face(color, new Vector3(a.x + n.x, y, a.y + n.y), new Vector3(b.x + n.x, y, b.y + n.y), new Vector3(b.x - n.x, y, b.y - n.y), new Vector3(a.x - n.x, y, a.y - n.y));
+            int steps = Mathf.CeilToInt((b - a).magnitude / (width * 0.5f));
+            for (int k = 0; k <= steps; k++) { Vector2 p = Vector2.Lerp(a, b, k / (float)steps); bareRound.Add(new Vector3(p.x, p.y, width * 0.5f)); }
+            const int sides = 14;
+            for (int k = 0; k < sides; k++)
+            {
+                float t = k * 2f * Mathf.PI / sides, u = (k + 1) * 2f * Mathf.PI / sides, w = width * 0.5f;
+                Face(color, new Vector3(b.x, y - 0.0003f, b.y), new Vector3(b.x + Mathf.Cos(u) * w, y - 0.0003f, b.y + Mathf.Sin(u) * w), new Vector3(b.x + Mathf.Cos(t) * w, y - 0.0003f, b.y + Mathf.Sin(t) * w));
+            }
+        }
+    }
+
+    /// <summary>Water you can see but not walk into.</summary>
+    public void Water(float x0, float z0, float x1, float z1, float y = 0.03f)
+    {
+        Ground(x0, z0, x1, z1, "teal", y);
+        wet.Add(Rect.MinMaxRect(x0, z0, x1, z1));
+        Collider(new Vector3((x0 + x1) / 2, 1f, (z0 + z1) / 2), new Vector3(x1 - x0, 4f, z1 - z0), Quaternion.identity, 2);
+    }
+
+    /// <summary>A plain block of a building in the background, with rows of windows. Some are lit at night.</summary>
+    public void Tower(float x, float z, float sizeX, float sizeZ, float height, string wall, string roof, bool night)
+    {
+        Box(new Vector3(x, height / 2, z), new Vector3(sizeX, height, sizeZ), wall, null, true);
+        Box(new Vector3(x, height + 0.2f, z), new Vector3(sizeX + 0.5f, 0.4f, sizeZ + 0.5f), roof);
+        int floors = Mathf.FloorToInt((height - 1.6f) / 3f);
+        for (int f = 0; f < floors; f++)
+        {
+            float y = 2.4f + f * 3f;
+            for (int side = 0; side < 4; side++)
+            {
+                bool alongX = side < 2;
+                float length = alongX ? sizeX : sizeZ;
+                int n = Mathf.FloorToInt((length - 0.8f) / 2.2f);
+                for (int i = 0; i < n; i++)
+                {
+                    float o = (i - (n - 1) * 0.5f) * 2.2f, sign = side % 2 == 0 ? 1f : -1f;
+                    Vector3 p = alongX ? new Vector3(x + o, y, z + sign * sizeZ / 2) : new Vector3(x + sign * sizeX / 2, y, z + o);
+                    bool lit = night && (i * 7 + f * 5 + side * 3 + Mathf.RoundToInt(x)) % 3 == 0;
+                    Vector3 size = alongX ? new Vector3(1.2f, 1.5f, 0.08f) : new Vector3(0.08f, 1.5f, 1.2f);
+                    Box(p, size + (alongX ? new Vector3(0.2f, 0.2f, -0.03f) : new Vector3(-0.03f, 0.2f, 0.2f)), "white");
+                    Box(p, size, lit ? "mustard" : "navy");
+                }
+            }
+        }
+    }
+
     public void Ground(float x0, float z0, float x1, float z1, string color, float y = 0f)
     {
+        if (y > 0.001f) NoGrass(x0, z0, x1, z1);
         for (float x = x0; x < x1 - 0.01f; x += Chunk)
             for (float z = z0; z < z1 - 0.01f; z += Chunk)
             {
@@ -88,6 +194,7 @@ public class PlaceKit
 
     public void Tiles(float x0, float z0, float x1, float z1, float size, string a, string b, float y = 0.02f)
     {
+        NoGrass(x0, z0, x1, z1);
         for (int i = 0; x0 + i * size < x1 - 0.01f; i++)
             for (int j = 0; z0 + j * size < z1 - 0.01f; j++)
             {
@@ -111,6 +218,7 @@ public class PlaceKit
     public void Road(float x0, float x1, float z, float width = 7f)
     {
         Ground(x0, z - width / 2, x1, z + width / 2, "charcoal", 0.02f);
+        roads.Add(Rect.MinMaxRect(x0, z - width / 2, x1, z + width / 2));
         for (float x = x0; x < x1; x += 4f) Ground(x, z - 0.08f, x + 2f, z + 0.08f, "cream", 0.03f);
         foreach (int s in new[] { -1, 1 }) Ground(x0, z + s * (width / 2 - 0.3f) - 0.05f, x1, z + s * (width / 2 - 0.3f) + 0.05f, "cream", 0.03f);
     }
@@ -118,6 +226,7 @@ public class PlaceKit
     public void Hill(float x, float z, float radius, float height, string color)
     {
         const int sides = 28, rings = 8;
+        hills.Add(new Vector4(x, z, radius, height));
         System.Func<int, int, Vector3> at = (r, i) =>
         {
             float t = r / (float)rings, a = i * 2f * Mathf.PI / sides, k = 1f + 0.12f * Mathf.Sin(i * 6f * Mathf.PI / sides + x);
@@ -357,6 +466,98 @@ public class PlaceKit
         Goods(made.transform, 2.3f, new[] { counter ? 1.01f : 0.86f }, 0.2f, true, bothSides, 1.1f, products);
     }
 
+    /// <summary>Any piece of furniture with something worth taking on top.</summary>
+    public GameObject Stand(string model, float x, float z, float turn, float top, float length, float row, bool bothSides, float reach, params Item[] products)
+    {
+        GameObject made = Put(model, x, z, turn);
+        // Only solid up to the top, so what stands on it can be reached.
+        var box = made.GetComponent<BoxCollider>();
+        box.center = new Vector3(box.center.x, top / 2, box.center.z);
+        box.size = new Vector3(box.size.x, top, box.size.z);
+        Goods(made.transform, length, new[] { top }, row, true, bothSides, reach, products);
+        return made;
+    }
+
+    /// <summary>A plain counter or display table of any length, with products along the front edge.</summary>
+    public Transform Counter(float x, float z, float turn, float length, float depth, float height, string body, string top, bool bothSides, params Item[] products)
+    {
+        Quaternion q = Quaternion.Euler(0f, turn, 0f);
+        Box(new Vector3(x, height / 2 - 0.03f, z), new Vector3(length - 0.08f, height - 0.06f, depth - 0.1f), body, q);
+        Box(new Vector3(x, 0.06f, z), new Vector3(length - 0.04f, 0.12f, depth - 0.06f), "charcoal", q);
+        Box(new Vector3(x, height - 0.03f, z), new Vector3(length, 0.06f, depth), top, q);
+        Collider(new Vector3(x, height / 2, z), new Vector3(length, height, depth), q);
+        Transform on = Point("Counter", x, z, turn);
+        KeepOut(on, Vector3.up, new Vector3(length + 0.3f, 2.4f, depth + 0.3f));
+        if (products.Length > 0) Goods(on, length - 0.2f, new[] { height }, Mathf.Max(0f, depth / 2 - 0.24f), true, bothSides, 1.05f, products);
+        return on;
+    }
+
+    /// <summary>A goods wagon along X at turn 0, with products in its open door (towards +Z at turn 0).</summary>
+    public GameObject Boxcar(float x, float z, float turn, params Item[] products)
+    {
+        GameObject made = Put("boxcar", x, z, turn, 0f, false);
+        void Solid(Vector3 center, Vector3 size) { var box = made.AddComponent<BoxCollider>(); box.center = center; box.size = size; }
+        Solid(new Vector3(0f, 0.55f, 0f), new Vector3(9.4f, 1.1f, 2.7f));
+        Solid(new Vector3(0f, 2.35f, -1.3f), new Vector3(9f, 2.5f, 0.14f));
+        foreach (int s in new[] { -1, 1 }) Solid(new Vector3(s * 2.9f, 2.35f, 0f), new Vector3(3.3f, 2.5f, 2.7f));
+        Solid(new Vector3(0f, 3.75f, 0f), new Vector3(9.2f, 0.3f, 2.8f));
+        KeepOut(made.transform, Vector3.up, new Vector3(9.8f, 2.4f, 3f));
+        if (products.Length > 0) Goods(made.transform, 2.3f, new[] { 1.11f }, 1.0f, true, false, 1.0f, products);
+        return made;
+    }
+
+    /// <summary>Floor, ceiling and roof of a rectangular room. The walls are separate.</summary>
+    public void Room(float x0, float z0, float x1, float z1, float ceiling, float tile, string floorA, string floorB, string inside, string roof)
+    {
+        Tiles(x0, z0, x1, z1, tile, floorA, floorB);
+        Slab(x0, z0, x1, z1, ceiling, 0.12f, inside);
+        Slab(x0, z0, x1, z1, ceiling + 0.35f, 0.12f, roof);
+    }
+
+    /// <summary>A clothes rack to crouch between.</summary>
+    public void Coats(float x, float z, float turn = 0f)
+    {
+        Put("clothes_rack", x, z, turn, 0f, false);
+        Hide(x, z, 1.5f, 1.5f, false, turn);
+    }
+
+    /// <summary>A streetlamp that shines. Its arm points the way it is turned.</summary>
+    public void Streetlamp(float x, float z, float turn, Color color, float power = 18f)
+    {
+        Put("streetlamp", x, z, turn);
+        Vector3 at = new Vector3(x, 0f, z) + Quaternion.Euler(0f, turn, 0f) * Vector3.forward * 1.4f;
+        Lamp(at.x, 6f, at.z, power, 14f, color, false);
+    }
+
+    /// <summary>A sofa, chair or anything else that is just there.</summary>
+    public void Row(string model, float x, float z, float turn, int count, float stepX, float stepZ)
+    {
+        for (int i = 0; i < count; i++) Put(model, x + stepX * i, z + stepZ * i, turn);
+    }
+
+    /// <summary>Tufts, flowers and small bushes scattered about, away from roads and floors.</summary>
+    public void Wild(int seed, int count, float x0, float z0, float x1, float z1, params string[] models)
+    {
+        var random = new System.Random(seed);
+        for (int i = 0, tries = 0; i < count && tries < count * 8; tries++)
+        {
+            float x = Mathf.Lerp(x0, x1, (float)random.NextDouble()), z = Mathf.Lerp(z0, z1, (float)random.NextDouble());
+            if (bare.Any(b => x > b.xMin - 0.8f && x < b.xMax + 0.8f && z > b.yMin - 0.8f && z < b.yMax + 0.8f) || bareRound.Any(b => new Vector2(x - b.x, z - b.y).magnitude < b.z + 0.8f)) continue;
+            Put(models[random.Next(models.Length)], x, z, random.Next(360), 0f, false, 0.7f + 0.5f * (float)random.NextDouble());
+            i++;
+        }
+    }
+
+    /// <summary>A ring of trees around the map, leaving out the side the water or the town is on.</summary>
+    public void Forest(int count, float x, float z, float radiusX, float radiusZ, float from, float to, params string[] models)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            float a = Mathf.Lerp(from, to, (i + 0.5f) / count) * Mathf.Deg2Rad;
+            Tree(models[i * 7 % models.Length], x + Mathf.Sin(a) * (radiusX + i * 5 % 7 * 2.4f), z + Mathf.Cos(a) * (radiusZ + i * 3 % 7 * 2.4f), 1f + i * 5 % 4 * 0.16f);
+        }
+    }
+
     /// <summary>A full shop aisle, centred on x, z. length is 16 or 11.</summary>
     public void Aisle(float x, float z, float turn, int length, string color, string posterA, string posterB, Item[] products, params string[] top)
     {
@@ -447,7 +648,7 @@ public class PlaceKit
         return area;
     }
 
-    public Getaway Vehicle(string model, float x, float z, float turn, Vector3 seat, string action, string hint, float steer = 0f)
+    public Getaway Vehicle(string model, float x, float z, float turn, Vector3 seat, string action, string hint, float steer = 0f, float climb = 0f, float yaw = 0f, bool floats = false, float top = 13f)
     {
         GameObject made = Put(model, x, z, turn);
         var getaway = made.AddComponent<Getaway>();
@@ -456,9 +657,14 @@ public class PlaceKit
         var eyes = new GameObject("Seat").transform;
         eyes.SetParent(made.transform, false);
         eyes.localPosition = seat;
+        eyes.localRotation = Quaternion.Euler(0f, yaw, 0f);
         getaway.Seat = eyes;
         var so = new SerializedObject(getaway);
         so.FindProperty("steer").floatValue = steer;
+        so.FindProperty("climb").floatValue = climb;
+        so.FindProperty("heading").vector3Value = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+        so.FindProperty("floats").boolValue = floats;
+        so.FindProperty("topSpeed").floatValue = top;
         so.ApplyModifiedPropertiesWithoutUndo();
         return getaway;
     }
@@ -470,9 +676,43 @@ public class PlaceKit
         return made.AddComponent<BagPickup>();
     }
 
+    /// <summary>Not a vehicle: run into this box.</summary>
+    public Getaway OnFoot(float x, float z, float sizeX, float sizeZ, string hint)
+    {
+        Transform gap = Point("Getaway", x, z, 0f);
+        gap.localScale = new Vector3(sizeX, 1f, sizeZ);
+        var run = gap.gameObject.AddComponent<Getaway>();
+        run.OnFoot = true;
+        run.Hint = hint;
+        return run;
+    }
+
+    /// <summary>Several kinds of weather. The first is what a new player sees.</summary>
+    public void Sky(Rect map, bool night, bool indoors, params Weather.EKind[] kinds)
+    {
+        var weather = new GameObject("Weather").AddComponent<Weather>();
+        weather.Kinds = kinds;
+        weather.Map = map;
+        weather.Night = night;
+        weather.Indoors = indoors;
+        weather.Sun = RenderSettings.sun;
+        const string path = "Assets/Models/Props/Falling.mat";
+        weather.FallingTemplate = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (weather.FallingTemplate == null)
+        {
+            weather.FallingTemplate = new Material(AssetDatabase.LoadAssetAtPath<Shader>("Assets/Graphics/Falling.shader"));
+            AssetDatabase.CreateAsset(weather.FallingTemplate, path);
+        }
+    }
+
     // ------------------------------------------------------------ finishing
     public void Finish(string folder)
     {
+        foreach (GrassField field in lawns)
+        {
+            field.Bare = bare.Where(b => b.Overlaps(field.Lawn)).ToArray();
+            field.BareRound = bareRound.ToArray();
+        }
         var look = new GameObject("Building").transform;
         look.SetParent(Root);
         var store = ScriptableObject.CreateInstance<MeshStore>();
@@ -498,6 +738,20 @@ public class PlaceKit
             shown.shadowCastingMode = glass ? ShadowCastingMode.Off : ShadowCastingMode.On;
         }
 
+        Weather weather = Object.FindAnyObjectByType<Weather>();
+        Mesh far = Backdrop.Make(this, name, weather != null && weather.Night, weather != null ? weather.Map : new Rect(-35f, -35f, 70f, 70f));
+        AssetDatabase.AddObjectToAsset(far, store);
+        const string farPath = "Assets/Models/Props/Backdrop.mat";
+        var farLook = AssetDatabase.LoadAssetAtPath<Material>(farPath);
+        if (farLook == null) AssetDatabase.CreateAsset(farLook = new Material(AssetDatabase.LoadAssetAtPath<Shader>("Assets/Graphics/Backdrop.shader")), farPath);
+        var backdrop = new GameObject("Backdrop");
+        backdrop.transform.SetParent(look);
+        backdrop.AddComponent<MeshFilter>().sharedMesh = far;
+        var backdropShown = backdrop.AddComponent<MeshRenderer>();
+        backdropShown.sharedMaterial = farLook;
+        backdropShown.shadowCastingMode = ShadowCastingMode.Off;
+        backdropShown.receiveShadows = false;
+
         var surface = Root.gameObject.AddComponent<NavMeshSurface>();
         surface.collectObjects = CollectObjects.Children;
         surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
@@ -508,8 +762,16 @@ public class PlaceKit
         AssetDatabase.AddObjectToAsset(surface.navMeshData, store);
         AssetDatabase.SaveAssets();
 
+        // Wagons pulled by the getaway have to move with it.
+        var pulled = new HashSet<Transform>();
+        foreach (Getaway ride in Root.GetComponentsInChildren<Getaway>())
+        {
+            SerializedProperty towed = new SerializedObject(ride).FindProperty("towed");
+            for (int i = 0; i < towed.arraySize; i++)
+                if (towed.GetArrayElementAtIndex(i).objectReferenceValue is Transform wagon) pulled.UnionWith(wagon.GetComponentsInChildren<Transform>());
+        }
         foreach (MeshRenderer shown in Root.GetComponentsInChildren<MeshRenderer>())
-            if (shown.GetComponentInParent<Getaway>() == null && shown.GetComponentInParent<SecurityCamera>() == null && shown.GetComponentInParent<BagPickup>() == null)
+            if (!pulled.Contains(shown.transform) && shown.GetComponentInParent<Getaway>() == null && shown.GetComponentInParent<SecurityCamera>() == null && shown.GetComponentInParent<BagPickup>() == null)
                 GameObjectUtility.SetStaticEditorFlags(shown.gameObject, StaticEditorFlags.BatchingStatic);
     }
 }

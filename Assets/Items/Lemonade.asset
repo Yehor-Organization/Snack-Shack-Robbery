@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ecbd4a465f35d54ba35013636bfb0bf, type: 3}
+  m_Name: Lemonade
+  m_EditorClassIdentifier: Assembly-CSharp::Item
+  itemID: 37
+  ItemName: Lemonade
+  Icon: {fileID: 21300000, guid: fe19a662caf9f0147bdf8ffabb387c92, type: 3}
+  MaxAmountStacked: 2
+  Prefab: {fileID: 3503374450341985162, guid: eb62fe73e2cd77b40964e78752aa4c26, type: 3}
+  ShelfSpacing: 0.28
+  ShelfTurn: 0

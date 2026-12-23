@@ -22,7 +22,11 @@ public class WorkerAI : NPCComponent
 
     public bool CanBeBribed => state == EState.Reporting;
 
-    private void Start() => FindWork();
+    private void Start()
+    {
+        npc.Mind.Role = NPCMind.ERole.Worker;
+        FindWork();
+    }
 
     private void OnDestroy()
     {
@@ -41,6 +45,7 @@ public class WorkerAI : NPCComponent
             StartReporting(player);
         }
 
+        if (npc.Mind.Busy && state != EState.Reporting) return;
         switch (state)
         {
             case EState.Walking: Walk(); break;
@@ -70,6 +75,7 @@ public class WorkerAI : NPCComponent
             FindWork();
             return;
         }
+        if (npc.Agent.isStopped) npc.GoTo(spot.StandPoint, walkSpeed);
         if (!npc.HasArrived()) return;
 
         state = EState.Restocking;
@@ -111,6 +117,7 @@ public class WorkerAI : NPCComponent
         npc.Act("Reporting", true);
         timer = reportDelay;
         crimeScene = player.transform.position;
+        npc.Mind.Say(Chatter.Stealing, ChatBubble.ETone.Angry);
         GameHUD.Instance?.Toast("A worker saw that! Bribe them before they tell a guard.");
     }
 
@@ -130,6 +137,8 @@ public class WorkerAI : NPCComponent
     public void TakeBribe()
     {
         bribedTimer = bribeDuration;
+        npc.Mind.Forget();
+        npc.Mind.Say("I saw nothing. Nothing at all.");
         GameHUD.Instance?.Toast("The worker saw nothing.");
         FindWork();
     }

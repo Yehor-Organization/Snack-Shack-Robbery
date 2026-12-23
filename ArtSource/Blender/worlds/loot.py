@@ -1,0 +1,141 @@
+"""More things to steal. Every file in this folder is loaded by props.py. Metres; the front faces -Y."""
+
+
+def lemonade(b, light=False):
+    n = 14 if light else 28
+    b.turned([(.052, 0), (.062, .01), (.070, .20), (.074, .235), (.066, .235), (.064, .205)], "mustard", n)
+    b.shape(circle(.064, n), "cream", top(.206)); b.shape(circle(.045, 18), "white", front(-.071, 0, .11)); b.shape(circle(.034, 18), "mustard", front(-.0725, 0, .11))
+    b.tube([(.068, 0, .19), (.118, 0, .17), (.114, 0, .08), (.064, 0, .06)], .009, "cream", W, 8, level=0)
+    b.tube([(.01, .01, .16), (.035, .02, .31)], .006, "red", W, 7, level=0); b.turned([(.034, -.006), (.036, 0), (.034, .006)], "leaf", 16, (-.052, 0, .238), AX)
+
+
+def cookies(b, light=False):
+    n = 14 if light else 28
+    b.turned([(.10, 0), (.115, .015), (.115, .15), (.10, .17), (.10, .185)], "red", n); b.shape(circle(.099, n), "cream", top(.172))
+    b.shape(circle(.062, 22), "cream", front(-.1165, 0, .09)); b.text("COOKIES", .026, "red_dark", front(-.119, 0, .09), 1)
+    for i, (x, y, z, t) in enumerate(((-.04, .01, .20, .5), (.045, -.02, .195, -.4), (.0, .04, .215, .15))):
+        m = Matrix.Rotation(t, 4, "Y"); b.turned([(.046, -.008), (.052, 0), (.044, .010), (.002, .012)], "tan", 18, (x, y, z), m)
+        for k in range(5): a = k * 2.4; p = m @ Vector((.026 * math.cos(a), .026 * math.sin(a), .012)); b.ball((x + p.x, y + p.y, z + p.z), .007, "brown", W, 6, 4)
+
+
+def cupcake(b, light=False):
+    n = 16 if light else 32
+    b.rings([[((r + (.005 if i % 2 else -.003)) * math.cos(2 * math.pi * i / n), (r + (.005 if i % 2 else -.003)) * math.sin(2 * math.pi * i / n), z) for i in range(n)] for r, z in ((.050, 0), (.072, .085))], "teal", W, level=0)
+    for r, z, h in ((.078, .098, .024), (.060, .130, .022), (.038, .158, .020)): b.turned([(r * .6, z - h), (r, z), (r * .75, z + h * .8), (.004, z + h)], "cream", n)
+    for i in range(8 if light else 18): a, r = i * 2.4, .068 - i * .0024; b.ball((r * math.cos(a), r * math.sin(a), .112 + i * .0036), .0055, ("red", "mustard", "teal")[i % 3], W, 6, 4)
+    b.ball((0, 0, .193), .019, "red", W, 12, 8); b.tube([(0, 0, .208), (.012, 0, .235)], .003, "leaf_dark", W, 5, level=0)
+
+
+def fish(b, light=False):
+    n = 12 if light else 20
+    prof = ((-.20, .010, .022), (-.15, .022, .050), (-.06, .034, .072), (.05, .032, .066), (.13, .020, .040), (.18, .010, .020))
+    b.rings([[(x, w * math.cos(2 * math.pi * i / n), .080 + h * math.sin(2 * math.pi * i / n)) for i in range(n)] for x, w, h in prof], lambda i, j: "cream" if n * .55 < j < n * .95 else "teal", W, level=0)
+    for s in (1, -1): b.ball((-.155, s * .020, .094), .010, "white", W, 8, 6); b.ball((-.158, s * .027, .095), .005, "ink", W, 6, 5)
+    b.shape([(.16, -.012), (.255, -.065), (.232, 0), (.255, .065), (.16, .012)], "teal", front(0, 0, .080)); b.shape([(.16, .012), (.255, .065), (.232, 0), (.255, -.065), (.16, -.012)], "teal", lambda x, z, o=0: (x, .003 + o, .080 + z))
+    b.block((.0, 0, .152), (.10, .008, .034), "navy", .003, Matrix.Rotation(.12, 4, "Y"))
+
+
+def pizza(b, light=False):
+    b.block((0, 0, .022), (.36, .36, .044), "card", .006); b.block((0, 0, .047), (.36, .36, .008), "cream", .003); m = Matrix.Rotation(math.radians(-68), 4, "X")
+    b.block((0, .245, .19), (.36, .010, .33), "card", .004, Matrix.Rotation(math.radians(-14), 4, "X"))
+    b.turned([(.160, .050), (.166, .060), (.156, .070), (.146, .064)], "tan", 36); b.shape(circle(.150, 32), "mustard", top(.064))
+    for i in range(9): a, r = i * 2.4, .125 * math.sqrt((i + .5) / 9); b.turned([(.020, .064), (.020, .068), (.002, .069)], "red", 12, (r * math.cos(a), r * math.sin(a), 0))
+    for i in range(6): a, r = i * 2.4 + 1, .12 * math.sqrt((i + .5) / 6); b.ball((r * math.cos(a), r * math.sin(a), .067), (.012, .007, .003), "leaf_dark", W, 7, 4)
+
+
+def pretzel(b, light=False):
+    half = [(.070, -.030, .045), (.045, -.030, .075), (.012, -.020, .105), (-.012, .012, .130), (-.040, .008, .175), (-.085, 0, .200), (-.128, 0, .170), (-.135, 0, .110), (-.105, 0, .055), (-.055, 0, .026)]
+    knots = half + [(0, 0, .021)] + [(-x, y if k > 3 else (y - .002 if k < 2 else -y), z) for k, (x, y, z) in reversed(list(enumerate(half)))]
+    pts, steps = [], 2 if light else 4
+    for k in range(len(knots) - 1):
+        a, c, d, e = (Vector(knots[max(0, min(len(knots) - 1, k + o))]) for o in (-1, 0, 1, 2))
+        for q in range(steps): t = q / steps; pts.append(tuple(.5 * (2 * c + (d - a) * t + (2 * a - 5 * c + 4 * d - e) * t * t + (3 * c - a - 3 * d + e) * t ** 3)))
+    pts.append(knots[-1]); b.tube(pts, .020, "brown", W, 8 if light else 12, level=0)
+    for q in (pts[0], pts[-1]): b.ball(q, .020, "brown", W, 9, 7)
+    for q in range(4, len(pts) - 3, 5 if light else 4): x, y, z = pts[q]; b.block((x, y - .020, z), (.008, .007, .008), "white", .002)
+
+
+def lollipop(b, light=False):
+    b.tube([(0, 0, 0), (0, 0, .20)], .006, "white", W, 8, level=0); b.turned([(.070, -.012), (.078, 0), (.070, .012), (.002, .014)], "red", 30, (0, 0, .265), Matrix.Rotation(math.radians(90), 4, "X")); b.turned([(.002, -.014), (.070, -.012)], "red", 30, (0, 0, .265), Matrix.Rotation(math.radians(90), 4, "X"))
+    for s in (1, -1): b.tube([((.004 + .0105 * t) * math.cos(t * 1.0), s * .0145, .265 + (.004 + .0105 * t) * math.sin(t * 1.0)) for t in [k * .32 for k in range(20)]], .0052, "cream", W, 6, level=0)
+    b.ball((0, 0, .185), (.030, .010, .012), "teal", W, 10, 6)
+
+
+def toy_robot(b, light=False):
+    for s in (1, -1):
+        b.block((s * .045, -.01, .022), (.060, .095, .044), "red", .010); b.block((s * .045, 0, .070), (.038, .045, .06), "steel", .008)
+        b.block((s * .108, 0, .185), (.030, .042, .11), "steel", .010); b.ball((s * .108, 0, .118), .021, "red", W, 10, 7); b.ball((s * .035, -.054, .305), .018, GLOW, W, 12, 8); b.turned([(.022, 0), (.022, .014)], "charcoal", 14, (s * .078, 0, .30), AY)
+    b.block((0, 0, .165), (.170, .105, .140), "teal", .018); b.block((0, -.054, .175), (.110, .008, .070), "cream", .006); b.block((0, 0, .300), (.140, .100, .090), "steel", .018); b.block((0, -.052, .272), (.075, .006, .012), "charcoal", .002)
+    for i, c in enumerate(("red", "mustard", "leaf")): b.ball((-.032 + i * .032, -.060, .178), .010, c, W, 10, 6)
+    b.tube([(0, 0, .345), (0, 0, .385)], .004, "charcoal", W, 6, level=0); b.ball((0, 0, .392), .012, "red", W, 10, 7)
+
+
+def sushi(b, light=False):
+    b.block((0, 0, .032), (.34, .20, .020), "wood", .005)
+    for s in (1, -1): b.block((s * .12, 0, .011), (.03, .19, .022), "wood_dark", .004)
+    for i, c in enumerate(("orange", "red", "orange")): x = -.105 + i * .062; b.block((x, .035, .058), (.040, .088, .032), "white", .012); b.block((x, .035, .080), (.046, .100, .015), c, .006); b.block((x, .035, .070), (.048, .012, .040), "ink", .003) if i == 1 else None
+    for i in range(4):
+        x, y = .085 + (i % 2) * .052, .042 - (i // 2) * .055; b.turned([(.023, .042), (.025, .046), (.025, .078), (.023, .080)], "ink", 16, (x, y, 0)); b.shape(circle(.020, 14), "white", top(.081, x, y) if False else (lambda u, v, o=0, x=x, y=y: (x + u, y + v, .0812 + o))); b.ball((x, y, .081), (.008, .008, .003), ("orange", "leaf")[i % 2], W, 8, 5)
+    for y in (-.062, -.074): b.tube([(-.14, y, .046), (.07, y - .004, .046)], .0035, "red_dark", W, 6, level=0)
+    b.ball((-.145, -.03, .050), (.014, .014, .012), "leaf", W, 9, 6)
+
+
+def noodles(b, light=False):
+    n = 14 if light else 28
+    b.turned([(.052, 0), (.075, .13), (.079, .135), (.074, .135)], "red", n); b.shape(circle(.073, n), "mustard", top(.128)); b.shape(circle(.034, 18), "cream", front(-.066, 0, .075)); b.text("SLURP", .020, "red_dark", front(-.072, 0, .075), 1)
+    for i in range(5 if light else 11): a = i * 2.4; r = .046; b.tube([(r * math.cos(a), r * math.sin(a), .125), (.028 * math.cos(a + .9), .028 * math.sin(a + .9), .152), (r * math.cos(a + 1.9), r * math.sin(a + 1.9), .126)], .0065, "mustard", W, 6, level=0)
+    for s in (0, 1): b.tube([(-.01 + s * .014, .01, .11), (.055 + s * .02, .03, .27)], .004, "wood_dark", W, 6, level=0)
+    b.ball((-.03, -.03, .142), (.024, .024, .012), "white", W, 12, 7); b.ball((-.03, -.03, .152), (.010, .010, .006), "orange", W, 9, 5)
+
+
+def banana(b, light=False, c="mustard", tip="brown"):
+    for k, (y, s) in enumerate(((-.034, 1.0), (0, 1.06), (.034, .98))):
+        pts = [(s * .135 * math.sin(a), y * (1 + .3 * math.cos(a)), .175 - s * .135 * math.cos(a)) for a in [-1.05 + 2.0 * i / 11 for i in range(12)]]
+        b.tube(pts[1:-1], .021, c, W, 8 if light else 12, level=0); b.ball(pts[1], (.019, .019, .017), c, W, 8, 6); b.ball(pts[-1], (.012, .011, .014), tip, W, 8, 6); b.ball(pts[-2], (.020, .020, .020), c, W, 8, 6)
+    b.ball((-.118, 0, .112), (.022, .036, .022), tip, W, 9, 6)
+
+
+def hotdog(b, light=False):
+    b.block((0, 0, .004), (.24, .10, .008), "white", .003)
+    for s in (1, -1): b.tube([(-.085, s * .022, .038), (0, s * .025, .036), (.085, s * .022, .038)], .028, "tan", W, 12, level=0); [b.ball((x, s * .022, .038), .028, "tan", W, 12, 8) for x in (-.085, .085)]
+    b.tube([(-.105, 0, .062), (0, 0, .058), (.105, 0, .062)], .020, "red_dark", W, 12, level=0); [b.ball((x, 0, .062), .020, "red_dark", W, 10, 7) for x in (-.105, .105)]
+    b.tube([(-.095 + i * .0095, .010 * math.sin(i * 1.35), .080) for i in range(21)], .0045, "mustard", W, 6, level=0)
+
+
+def headphones(b, light=False):
+    b.tube([(.092 * math.sin(a), 0, .125 + .095 * math.cos(a)) for a in [-1.75 + 3.5 * i / 20 for i in range(21)]], .011, "charcoal", W, 10, level=0); b.tube([(.092 * math.sin(a), 0, .137 + .095 * math.cos(a)) for a in [-.8 + 1.6 * i / 10 for i in range(11)]], .015, "red", W, 10, level=0)
+    for s in (1, -1): b.turned([(.030, -.020), (.047, -.014), (.050, .008), (.040, .016), (.002, .018)], "red", 24, (s * .092, 0, .062), AY if s > 0 else AY @ Matrix.Rotation(math.pi, 4, "X")); b.turned([(.026, -.030), (.044, -.026), (.044, -.012)], "ink", 22, (s * .092, 0, .062), AY if s > 0 else AY @ Matrix.Rotation(math.pi, 4, "X"))
+
+
+def trophy(b, light=False):
+    n = 16 if light else 32
+    b.block((0, 0, .030), (.13, .13, .060), "wood_dark", .008); b.block((0, -.067, .030), (.080, .005, .030), "gold", .002)
+    b.turned([(.045, .060), (.040, .072), (.014, .090), (.012, .130), (.030, .145), (.070, .190), (.082, .270), (.088, .278), (.080, .278), (.068, .200), (.004, .165)], "gold", n)
+    for s in (1, -1): b.tube([(s * .078, 0, .255), (s * .122, 0, .250), (s * .118, 0, .205), (s * .066, 0, .185)], .008, "gold", W, 9, level=0)
+    b.shape(burst(.030, 5, .45), "red", front(-.083, 0, .232))
+
+
+def taco(b, light=False):
+    n = 16
+    for s in (1, -1): b.sheet([[((.098 * math.cos(a) * r, s * (.012 + .030 * r * math.sin(a)), .012 + .105 * r * math.sin(a)), (0, s, 0)) for a in [math.pi * i / n for i in range(n + 1)]] for r in (.02, .35, .7, 1.0)], "mustard", .005)
+    for i in range(7 if light else 16): x = -.080 + i * (.160 / (6 if light else 15)); h = .012 + .100 * math.sqrt(max(0, 1 - (x / .098) ** 2)); b.ball((x, .008 * math.sin(i * 3.1), h), (.013, .016, .013), ("leaf", "red", "brown", "cream")[i % 4], W, 7, 5)
+
+
+def pineapple(b, light=False):
+    n, m = (10, 7) if light else (16, 11)
+    prof = [(.078 * math.sin(math.pi * (.10 + .80 * i / m)) ** .55, .008 + .20 * i / m) for i in range(m + 1)]
+    b.rings([[((r + (.006 if (i + j) % 2 else -.002)) * math.cos(2 * math.pi * j / n), (r + (.006 if (i + j) % 2 else -.002)) * math.sin(2 * math.pi * j / n), z) for j in range(n)] for i, (r, z) in enumerate(prof)], lambda i, j: "mustard" if (i + j) % 2 else "orange", W, level=0)
+    for k in range(3):
+        for i in range(7 - k): a = 2 * math.pi * i / (7 - k) + k * .5; r = .052 - k * .016; b.turned([(.012, 0), (.013, .03), (.001, .10 + k * .022)], "leaf" if k % 2 else "leaf_dark", 6, (r * .4 * math.cos(a), r * .4 * math.sin(a), .200), Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(.75 - k * .28, 4, "Y"))
+
+
+def moon_cheese(b, light=False):
+    b.ball((0, 0, .125), .125, "cream", W, 16 if light else 28, 10 if light else 18)
+    for i in range(7 if light else 16):
+        z = 1 - 2 * (i + .5) / 16; a = i * 2.4; r = math.sqrt(1 - z * z); w = Vector((r * math.cos(a), r * math.sin(a), z)); s = .016 + .010 * ((i * 7) % 3)
+        q = Vector((0, 0, 1)).rotation_difference(w).to_matrix().to_4x4(); b.turned([(s, .004), (s * 1.15, .008), (s * .8, .010), (s * .7, .003), (.001, .001)], "mustard", 12, tuple(Vector((0, 0, .125)) + w * .1185), q)
+
+
+for _n, _f in (("lemonade", lemonade), ("cookies", cookies), ("cupcake", cupcake), ("fish", fish), ("pizza", pizza), ("pretzel", pretzel), ("lollipop", lollipop), ("toy_robot", toy_robot), ("sushi", sushi), ("noodles", noodles), ("banana", banana), ("hotdog", hotdog), ("headphones", headphones), ("trophy", trophy), ("taco", taco), ("pineapple", pineapple), ("moon_cheese", moon_cheese)):
+    PROPS[_n] = (_f, (1, 1))
+PROPS["golden_banana"] = (lambda b, light=False: banana(b, light, "gold", "brass"), (1, 1))

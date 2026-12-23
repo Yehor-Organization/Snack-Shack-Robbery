@@ -27,8 +27,10 @@ class Prop(Builder):
         rs = []
         for zz, i in ((-z, e), (-z + e * .3, e * .3), (-z + e, 0), (z - e, 0), (z - e * .3, e * .3), (z, e)):
             a, b = x - i, y - i
-            rs.append([(a, -b + e, zz), (a, b - e, zz), (a - e * .3, b - e * .3, zz), (a - e, b, zz), (-a + e, b, zz), (-a + e * .3, b - e * .3, zz), (-a, b - e, zz), (-a, -b + e, zz),
-                       (-a + e * .3, -b + e * .3, zz), (-a + e, -b, zz), (a - e, -b, zz), (a - e * .3, -b + e * .3, zz)])
+            # On thin, very round blocks the corners would meet in the middle and fold over.
+            k = min(e, min(a, b) * .92)
+            rs.append([(a, -b + k, zz), (a, b - k, zz), (a - k * .3, b - k * .3, zz), (a - k, b, zz), (-a + k, b, zz), (-a + k * .3, b - k * .3, zz), (-a, b - k, zz), (-a, -b + k, zz),
+                       (-a + k * .3, -b + k * .3, zz), (-a + k, -b, zz), (a - k, -b, zz), (a - k * .3, -b + k * .3, zz)])
         m = rot or Matrix()
         self.rings([[Vector(c) + m @ Vector(p) for p in r] for r in rs], color, W, level=0)
 
@@ -953,6 +955,14 @@ for _w, _n in AISLES:
 # Models whose front should not face the camera axis they were drawn on
 # The mission locations have their own file
 exec(compile(open(os.path.join(HERE, "places.py"), encoding="utf-8").read(), os.path.join(HERE, "places.py"), "exec"), globals())
+
+# The apartment and the later locations
+exec(compile(open(os.path.join(HERE, "worlds.py"), encoding="utf-8").read(), os.path.join(HERE, "worlds.py"), "exec"), globals())
+# One file per group of locations. They share all the helpers above, but not each other's functions.
+for _file in sorted(f for f in os.listdir(os.path.join(HERE, "worlds")) if f.endswith(".py")):
+    _space = dict(globals())
+    exec(compile(open(os.path.join(HERE, "worlds", _file), encoding="utf-8").read(), os.path.join(HERE, "worlds", _file), "exec"), _space)
+PLANTS = tuple(PLANTS) + ("palm", "hedge", "topiary")
 
 TURN = {"cereal": 90, "chocolate": 90}
 

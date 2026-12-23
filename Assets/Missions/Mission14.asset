@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34cc9d64819e1b447b125a09ea6659cf, type: 3}
+  m_Name: Mission14
+  m_EditorClassIdentifier: Assembly-CSharp::Mission
+  Title: Slice of Life
+  Scene: PizzaPlace
+  Place: Piazza Mozzarella
+  Description: Thirty minutes or it's free. It's always free.
+  Objectives:
+  - Item: {fileID: 11400000, guid: 542cee6bd46a00e49bfa9f6ae780d39f, type: 2}
+    Amount: 2
+  - Item: {fileID: 11400000, guid: a46e928f6871da1489830cc1ee80fcb4, type: 2}
+    Amount: 1
+  TimeLimit: 420
+  Reward: 66
+  Guards: 2
+  Workers: 2
+  Customers: 9
+  Shoplifters: 1
+  HasBag: 0

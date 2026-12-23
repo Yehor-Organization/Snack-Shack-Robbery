@@ -17,6 +17,14 @@ public class Getaway : MonoBehaviour
     [SerializeField] private float rideTime = 3.2f;
     [Tooltip("Turns while driving off, in degrees per second.")]
     [SerializeField] private float steer = 0f;
+    [Tooltip("Metres per second upwards, for the balloon.")]
+    [SerializeField] private float climb = 0f;
+    [Tooltip("Which way it drives, seen from the model.")]
+    [SerializeField] private Vector3 heading = Vector3.forward;
+    [Tooltip("Bobs on the water.")]
+    [SerializeField] private bool floats;
+    [Tooltip("Goes along too, like the rest of a train.")]
+    [SerializeField] private Transform[] towed = new Transform[0];
 
     private bool leaving;
     private bool wasInside;
@@ -54,13 +62,18 @@ public class Getaway : MonoBehaviour
         game.IsEscaping = true;
         PlayerController.Instance.RideOn(Seat);
         foreach (Collider part in GetComponentsInChildren<Collider>()) part.enabled = false;
+        foreach (Transform wagon in towed)
+            foreach (Collider part in wagon.GetComponentsInChildren<Collider>()) part.enabled = false;
 
         float speed = 0f;
         for (float t = 0f; t < rideTime; t += Time.deltaTime)
         {
             speed = Mathf.MoveTowards(speed, topSpeed, acceleration * Time.deltaTime);
             transform.Rotate(0f, steer * Mathf.Min(1f, speed / 4f) * Time.deltaTime, 0f);
-            transform.position += transform.forward * speed * Time.deltaTime;
+            Vector3 step = transform.TransformDirection(heading).normalized * speed * Time.deltaTime + Vector3.up * climb * Mathf.Min(1f, t) * Time.deltaTime;
+            if (floats) step += Vector3.up * Mathf.Cos(t * 4f) * 0.12f * Time.deltaTime;
+            transform.position += step;
+            foreach (Transform part in towed) part.position += step;
             yield return null;
         }
         game.Pass();

@@ -25,17 +25,24 @@ public class PlayerInteraction : MonoBehaviour
     private void FindTarget()
     {
         Ray ray = new Ray(player.Camera.transform.position, player.Camera.transform.forward);
-        if (!Physics.SphereCast(ray, 0.15f, out RaycastHit hit, cameraRange, Vision.InteractMask, QueryTriggerInteraction.Collide)) return;
+        if (!Physics.SphereCast(ray, 0.15f, out RaycastHit hit, cameraRange * Gear.CameraScale, Vision.InteractMask, QueryTriggerInteraction.Collide)) return;
 
         SecurityCamera securityCamera = hit.collider.GetComponentInParent<SecurityCamera>();
         if (securityCamera != null)
         {
             if (!securityCamera.IsDisabled)
-                Offer("Disable camera", () => securityCamera.Disable(cameraOffTime));
+                Offer("Disable camera", () => securityCamera.Disable(cameraOffTime * Gear.CameraScale));
             return;
         }
 
         if (hit.distance > player.InteractRange) return;
+
+        HomeThing thing = hit.collider.GetComponentInParent<HomeThing>();
+        if (thing != null)
+        {
+            Offer(thing.Prompt, thing.Use);
+            return;
+        }
 
         Getaway getaway = hit.collider.GetComponentInParent<Getaway>();
         if (getaway != null)
@@ -63,6 +70,8 @@ public class PlayerInteraction : MonoBehaviour
 
         if (inventory.HandItem != null && !inventory.IsHiding)
             Offer($"Plant {inventory.HandItem.ItemName} on shopper", () => Plant(customer));
+        else if (customer.GetComponent<NPCMind>().IsUneasy)
+            Offer("Smile and say sorry", customer.GetComponent<NPCMind>().Calm);
         else if (inventory.HandItem == null)
             Offer("Accuse of stealing", () => customer.Accuse());
     }

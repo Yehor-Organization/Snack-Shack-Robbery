@@ -67,10 +67,24 @@ public class PlayerController : MonoBehaviour
     public bool IsSuspicious => Time.time < suspiciousUntil;
     public Vector3 ChestPosition => body.bounds.center;
     public Vector3 MoveDirection => transform.right * movementX + transform.forward * movementY;
+    public bool IsSprinting => sprintHeld && !IsCrouching && IsMoving;
+    /// <summary>How far away the footsteps can be heard, in metres.</summary>
+    public float Noise => IsSprinting ? 11f * Gear.NoiseScale : 0f;
     public bool IsMoving => movementX != 0f || movementY != 0f;
     public Camera Camera => playerCamera;
     /// <summary>In the maize, in a bush, between the coats...</summary>
     public bool IsHidden { get; private set; }
+    /// <summary>Where the eyes are when standing up.</summary>
+    public Vector3 EyePosition => transform.TransformPoint(standingEye);
+    private Vector3 standingEye;
+
+    public void ResetEye()
+    {
+        currentPitch = 0f;
+        cam.transform.localPosition = standingEye;
+        cam.transform.localRotation = Quaternion.identity;
+    }
+
     public bool IsRiding => seat != null;
     private Transform seat;
     public float InteractRange => interactRange;
@@ -84,7 +98,8 @@ public class PlayerController : MonoBehaviour
         crouchAction = GetComponent<PlayerInput>().actions.FindAction("Player/Crouch");
         standingHeight = body.height;
         standingCenter = body.center;
-        standingCameraY = cam.transform.localPosition.y;
+        standingEye = cam.transform.localPosition;
+        standingCameraY = standingEye.y;
     }
 
     void OnDestroy()
@@ -132,6 +147,18 @@ public class PlayerController : MonoBehaviour
         TrackMovement();
         UpdateCrouch();
         UpdateSpeed();
+        Footsteps();
+    }
+
+    private float strideLeft;
+
+    private void Footsteps()
+    {
+        if (seat != null) return;
+        strideLeft -= Vector3.ProjectOnPlane(rb.linearVelocity, Vector3.up).magnitude * Time.deltaTime;
+        if (strideLeft > 0f) return;
+        strideLeft = IsSprinting ? 2.0f : 1.45f;
+        Sfx.Step(IsCrouching ? 0.05f : IsSprinting ? 0.42f * Gear.NoiseScale : 0.16f);
     }
 
     void FixedUpdate()
@@ -203,7 +230,7 @@ public class PlayerController : MonoBehaviour
     private void UpdateSpeed()
     {
         bool sprinting = sprintHeld && !IsCrouching;
-        maxSpeed = IsCrouching ? crouchSpeed : sprinting ? sprintSpeed : walkSpeed;
+        maxSpeed = IsCrouching ? crouchSpeed : sprinting ? sprintSpeed * Gear.SprintScale : walkSpeed;
         acceleration = sprinting ? sprintAcceleration : walkAcceleration;
     }
 

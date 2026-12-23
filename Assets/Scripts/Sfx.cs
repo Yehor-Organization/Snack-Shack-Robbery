@@ -13,6 +13,15 @@ public static class Sfx
     public static void Win() => Play("win", 0.3f, 0.14f, 523f, 659f, 784f, 1047f);
     public static void Lose() => Play("lose", 0.3f, 0.22f, 392f, 330f, 262f);
 
+    public static void Step(float volume) => Clip(Ambience.Step(volume < 0.1f), volume * Random.Range(0.8f, 1.15f), Random.Range(0.88f, 1.12f));
+    public static void Clip(AudioClip clip, float volume, float pitch = 1f)
+    {
+        if (steps == null) steps = new GameObject("Steps").AddComponent<AudioSource>();
+        steps.pitch = pitch;
+        steps.PlayOneShot(clip, volume);
+    }
+    private static AudioSource steps;
+
     private static void Play(string name, float volume, float noteLength, params float[] notes)
     {
         if (source == null)

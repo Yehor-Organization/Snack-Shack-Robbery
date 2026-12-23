@@ -18,7 +18,8 @@ public class CustomerAI : NPCComponent
     protected AisleStocker.Spot spot;
     private float timer;
     private int itemsLeft;
-    private bool reached;
+    private bool reached, interrupted;
+    private Vector3 goal;
 
     // How far into the reach animation the hand is at the shelf.
     private const float ReachTime = 0.5f;
@@ -35,7 +36,13 @@ public class CustomerAI : NPCComponent
 
     protected virtual void Update()
     {
-        if (!GameManager.IsPlaying) return;
+        // Somebody who is chatting, complaining or hiding from a chase forgets about shopping for a while.
+        if (!GameManager.IsPlaying || npc.Mind.Busy)
+        {
+            interrupted = npc.Mind.Busy;
+            return;
+        }
+        if (interrupted) Resume();
         timer -= Time.deltaTime;
 
         switch (state)
@@ -55,7 +62,12 @@ public class CustomerAI : NPCComponent
                 if (!reached && timer <= ReachTime)
                 {
                     reached = true;
-                    npc.Reach();
+                    if (spot.IsEmpty) npc.Mind.Remark(Chatter.Empty, 0.7f, spot.Item.ItemName);
+                    else
+                    {
+                        npc.Reach();
+                        npc.Mind.Remark(Chatter.Taking, 0.35f, spot.Item.ItemName);
+                    }
                 }
                 if (timer <= 0f) TakeItem();
                 break;
@@ -75,6 +87,7 @@ public class CustomerAI : NPCComponent
                 {
                     reached = true;
                     npc.Reach();
+                    npc.Mind.Remark(Chatter.Paying, 0.6f);
                 }
                 if (timer <= 0f) Leave();
                 break;
@@ -101,8 +114,8 @@ public class CustomerAI : NPCComponent
     {
         state = EState.Browsing;
         timer = 45f;
-        spot = AisleStocker.Instance == null ? null : AisleStocker.Instance.RandomSpot(false);
-        if (spot != null) npc.GoTo(spot.StandPoint, walkSpeed);
+        spot = AisleStocker.Instance == null ? null : AisleStocker.Instance.SpotForShopper();
+        if (spot != null) Walk(spot.StandPoint);
     }
 
     private void TakeItem()
@@ -118,7 +131,7 @@ public class CustomerAI : NPCComponent
         {
             state = EState.GoingToPay;
             timer = 60f;
-            npc.GoTo(Location.Current.Checkout.TransformPoint(new Vector3(Random.Range(-1.2f, 1.2f), 0f, Random.Range(-0.6f, 0f))), walkSpeed);
+            Walk(Location.Current.Checkout.TransformPoint(new Vector3(Random.Range(-1.2f, 1.2f), 0f, Random.Range(-0.6f, 0f))));
         }
         else
         {
@@ -130,7 +143,29 @@ public class CustomerAI : NPCComponent
     {
         state = EState.Leaving;
         timer = 60f;
-        npc.GoTo(Location.Current.Exit.position, walkSpeed);
+        Walk(Location.Current.Exit.position);
+        npc.Mind.Remark(Chatter.Leaving, 0.5f);
+    }
+
+    private void Walk(Vector3 to)
+    {
+        goal = to;
+        npc.GoTo(to, walkSpeed);
+    }
+
+    /// <summary>Picks the routine up where it was left.</summary>
+    private void Resume()
+    {
+        interrupted = false;
+        timer = Mathf.Max(timer, 2f);
+        if (state == EState.Taking && spot != null)
+        {
+            state = EState.Browsing;
+            timer = 45f;
+            goal = spot.StandPoint;
+        }
+        else if (state == EState.Paying) state = EState.GoingToPay;
+        if (state != EState.Away) npc.GoTo(goal, walkSpeed);
     }
 
     /// <summary>Hides the customer until they return as somebody new.</summary>
@@ -139,6 +174,8 @@ public class CustomerAI : NPCComponent
         state = EState.Away;
         timer = seconds;
         IsFramed = false;
+        npc.Mind.Forget();
+        npc.Mind.Absent = true;
         SetVisible(false);
         npc.Agent.Warp(Location.Current.Exit.position);
     }
@@ -146,6 +183,7 @@ public class CustomerAI : NPCComponent
     private void ComeBack()
     {
         npc.ChangeLook();
+        npc.Mind.Absent = false;
         SetVisible(true);
         StartShopping();
     }

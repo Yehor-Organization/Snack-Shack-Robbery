@@ -12,19 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34cc9d64819e1b447b125a09ea6659cf, type: 3}
   m_Name: Mission3
   m_EditorClassIdentifier: Assembly-CSharp::Mission
-  Title: Fair Game
-  Scene: Fair
-  Place: Town fair
-  Description: Win some prizes the easy way. Watch your pockets!
+  Title: Camp Snatch
+  Scene: Campsite
+  Place: Lake camp
+  Description: Swipe the marshmallows, then slip away over the lake.
   Objectives:
-  - Item: {fileID: 11400000, guid: 166e7fbcd378f3641a471c2eae0f1693, type: 2}
-    Amount: 1
-  - Item: {fileID: 11400000, guid: 1cb45a2c23345714a86d288fa3f7224b, type: 2}
-    Amount: 1
-  TimeLimit: 420
-  Reward: 50
-  Guards: 2
-  Workers: 1
-  Customers: 10
-  Shoplifters: 1
+  - Item: {fileID: 11400000, guid: 96c8f36e829e4164c8f5e079e925e66c, type: 2}
+    Amount: 2
+  TimeLimit: 0
+  Reward: 30
+  Guards: 1
+  Workers: 0
+  Customers: 4
+  Shoplifters: 0
   HasBag: 0

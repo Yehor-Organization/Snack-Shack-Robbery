@@ -12,21 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34cc9d64819e1b447b125a09ea6659cf, type: 3}
   m_Name: Mission4
   m_EditorClassIdentifier: Assembly-CSharp::Mission
-  Title: Night Shift
-  Scene: Warehouse
-  Place: Big Box Depot
-  Description: Dark, guarded and full of boxes. Find the bag first.
+  Title: No Grown-Ups
+  Scene: Treehouse
+  Place: The Treehouse Club
+  Description: Secret club, secret password, not so secret cookies.
   Objectives:
-  - Item: {fileID: 11400000, guid: dcfcc26449ecf684f8d6cc5821a50ef7, type: 2}
+  - Item: {fileID: 11400000, guid: 19376734a04b05f48bb205c9c4e15b88, type: 2}
     Amount: 2
-  - Item: {fileID: 11400000, guid: 0ecd5f58650e976469b3804785346618, type: 2}
-    Amount: 2
-  - Item: {fileID: 11400000, guid: 712e48f072fb33543916e0609e52509a, type: 2}
-    Amount: 1
-  TimeLimit: 480
-  Reward: 90
-  Guards: 3
-  Workers: 2
-  Customers: 0
+  TimeLimit: 0
+  Reward: 32
+  Guards: 1
+  Workers: 0
+  Customers: 4
   Shoplifters: 0
-  HasBag: 1
+  HasBag: 0

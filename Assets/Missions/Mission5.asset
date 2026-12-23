@@ -12,21 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34cc9d64819e1b447b125a09ea6659cf, type: 3}
   m_Name: Mission5
   m_EditorClassIdentifier: Assembly-CSharp::Mission
-  Title: The Big Heist
-  Scene: Supermarket
-  Place: Supermarket
-  Description: Fill the bag and get out before closing time.
+  Title: Fill and Run
+  Scene: PetrolStation
+  Place: Petrol station
+  Description: Crisps and a soda. Mind the camera.
   Objectives:
-  - Item: {fileID: 11400000, guid: 63be4278edcb44441ae1fcd1f1ccfa8a, type: 2}
-    Amount: 2
-  - Item: {fileID: 11400000, guid: f01799a55deb99d489fbfbee03ad4a89, type: 2}
-    Amount: 3
-  - Item: {fileID: 11400000, guid: c5ea189a71e6f82479809729f45dbc22, type: 2}
-    Amount: 3
-  TimeLimit: 480
-  Reward: 150
-  Guards: 4
-  Workers: 3
-  Customers: 10
-  Shoplifters: 2
-  HasBag: 1
+  - Item: {fileID: 11400000, guid: 47b412e157c81b14abd0c3de1406fec8, type: 2}
+    Amount: 1
+  - Item: {fileID: 11400000, guid: a46e928f6871da1489830cc1ee80fcb4, type: 2}
+    Amount: 1
+  TimeLimit: 0
+  Reward: 35
+  Guards: 1
+  Workers: 1
+  Customers: 4
+  Shoplifters: 0
+  HasBag: 0

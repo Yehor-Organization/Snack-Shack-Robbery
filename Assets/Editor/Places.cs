@@ -8,11 +8,11 @@ using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Builds the menu and the five mission scenes, each a different place. Everything under "Location" is made
+/// Builds the apartment and the fifty mission scenes, each a different place. Everything under "Location" is made
 /// here, so change the layout in this file and run the menu item again. The player, UI and game systems come from
 /// Assets/Prefabs/GameSystems.prefab, which is shared by every scene.
 /// </summary>
-public static class Places
+public static partial class Places
 {
     private const string Folder = "Assets/Scenes/Missions";
     private const string SystemsPath = "Assets/Prefabs/GameSystems.prefab";
@@ -22,17 +22,43 @@ public static class Places
     [MenuItem("Snack Shack/Rebuild All Places")]
     public static void Run()
     {
+        Prepare();
+        Apartment();
+        foreach (string place in All.Where(p => typeof(Places).GetMethod(p) != null)) Build(place);
+        SetUpSystems();
+        BuildList();
+    }
+
+    /// <summary>In the order they are unlocked.</summary>
+    public static readonly string[] All =
+    {
+        "Farm", "LemonadeLane", "Campsite", "Treehouse", "PetrolStation", "Bakery", "FishingPier", "School", "Laundromat", "Fair",
+        "GardenCentre", "Beach", "Library", "PizzaPlace", "Diner", "SwimmingPool", "BowlingAlley", "Cinema", "ToyShop", "ConstructionSite",
+        "Zoo", "SkiLodge", "Warehouse", "SushiStreet", "WesternTown", "Lighthouse", "FreightYard", "ArcadeHall", "Castle", "Office",
+        "Aquarium", "FilmStudio", "Supermarket", "Theatre", "Stadium", "TrainStation", "PoliceStation", "Museum", "HauntedHouse", "Bazaar",
+        "Airport", "PirateShip", "Mansion", "CruiseShip", "ArcticBase", "Factory", "JungleTemple", "VolcanoLair", "SpaceCentre", "MoonBase",
+    };
+
+    public static void Build(string place) => typeof(Places).GetMethod(place).Invoke(null, null);
+
+    /// <summary>Everything the places need, without building any.</summary>
+    public static void Prepare()
+    {
+        items.Clear();
         SetUpItems();
         SetUpPeople();
         SetUpMissions();
         SetUpSystems();
-        Menu();
-        Farm();
-        PetrolStation();
-        Fair();
-        Warehouse();
-        Supermarket();
-        BuildList();
+    }
+
+    private static void LoadItems()
+    {
+        if (items.Count > 0) return;
+        foreach (string guid in AssetDatabase.FindAssets("t:Item", new[] { "Assets/Items" }))
+        {
+            var item = AssetDatabase.LoadAssetAtPath<Item>(AssetDatabase.GUIDToAssetPath(guid));
+            items[item.name] = item;
+        }
     }
 
     // ================================================================ things to steal
@@ -55,7 +81,34 @@ public static class Places
         New("Donuts", "donuts", "Donuts", new Vector3(0.34f, 0.24f, 0.28f), 0.5f);
         New("Sneakers", "sneakers", "Sneakers", new Vector3(0.35f, 0.15f, 0.21f), 0.5f);
         New("Radio", "radio", "Radio", new Vector3(0.42f, 0.28f, 0.14f), 0.6f);
+        New("Marshmallows", "marshmallows", "Marshmallows", new Vector3(0.24f, 0.28f, 0.12f), 0.34f);
+        New("IceCream", "icecream", "Ice cream", new Vector3(0.13f, 0.37f, 0.13f), 0.26f);
+        New("Burger", "burger", "Burger", new Vector3(0.22f, 0.16f, 0.22f), 0.36f);
+        New("Popcorn", "popcorn", "Popcorn", new Vector3(0.18f, 0.28f, 0.19f), 0.32f);
+        New("Laptop", "laptop", "Laptop", new Vector3(0.34f, 0.24f, 0.29f), 0.6f);
+        New("GoldenDonut", "golden_donut", "Golden Donut", new Vector3(0.36f, 0.35f, 0.14f), 0.6f);
+        New("Cake", "cake", "Party cake", new Vector3(0.36f, 0.29f, 0.36f), 0.7f);
+        New("Candy", "candy", "Candy jar", new Vector3(0.17f, 0.21f, 0.17f), 0.3f);
+        New("Cheese", "cheese", "Cheese", new Vector3(0.20f, 0.13f, 0.16f), 0.34f);
         New("Console", "console", "Game console", new Vector3(0.36f, 0.30f, 0.12f), 0.5f);
+        New("Lemonade", "lemonade", "Lemonade", Size("lemonade"), 0.28f);
+        New("Cookies", "cookies", "Cookie jar", Size("cookies"), 0.36f);
+        New("Cupcake", "cupcake", "Cupcake", Size("cupcake"), 0.26f);
+        New("Fish", "fish", "Fresh fish", Size("fish"), 0.56f);
+        New("Pizza", "pizza", "Pizza", Size("pizza"), 0.5f);
+        New("Pretzel", "pretzel", "Pretzel", Size("pretzel"), 0.38f);
+        New("Lollipop", "lollipop", "Lollipop", Size("lollipop"), 0.24f);
+        New("ToyRobot", "toy_robot", "Toy robot", Size("toy_robot"), 0.4f);
+        New("Sushi", "sushi", "Sushi", Size("sushi"), 0.46f);
+        New("Noodles", "noodles", "Noodles", Size("noodles"), 0.28f);
+        New("Banana", "banana", "Bananas", Size("banana"), 0.4f);
+        New("HotDog", "hotdog", "Hot dog", Size("hotdog"), 0.36f);
+        New("Headphones", "headphones", "Headphones", Size("headphones"), 0.36f);
+        New("Trophy", "trophy", "Trophy", Size("trophy"), 0.44f);
+        New("Taco", "taco", "Taco", Size("taco"), 0.32f);
+        New("Pineapple", "pineapple", "Pineapple", Size("pineapple"), 0.3f);
+        New("MoonCheese", "moon_cheese", "Moon cheese", Size("moon_cheese"), 0.42f);
+        New("GoldenBanana", "golden_banana", "Golden Banana", Size("golden_banana"), 0.6f);
         foreach (string guid in AssetDatabase.FindAssets("t:Item", new[] { "Assets/Items" }))
         {
             var item = AssetDatabase.LoadAssetAtPath<Item>(AssetDatabase.GUIDToAssetPath(guid));
@@ -63,6 +116,15 @@ public static class Places
             Icon(item);
         }
         AssetDatabase.SaveAssets();
+    }
+
+    /// <summary>How big a model is, so its collider fits.</summary>
+    private static Vector3 Size(string model)
+    {
+        GameObject made = StoreDressing.Place(model, null, Vector3.zero, 0f);
+        Vector3 size = PlaceKit.Local(made).size;
+        Object.DestroyImmediate(made);
+        return size;
     }
 
     private static void Tune(string name, float spacing, float turn)
@@ -149,22 +211,78 @@ public static class Places
         EditorUtility.SetDirty(item);
     }
 
-    private static void SetUpPeople() => CharacterImport.MakePrefab("farmer", "Farmer", 1.02f, new Material[0]);
+    private static void SetUpPeople()
+    {
+        CharacterImport.MakePrefab("farmer", "Farmer", 1.02f, new Material[0]);
+        CharacterImport.Setup("Assets/Models/Characters/thief.fbx");
+    }
 
     // ================================================================ missions
     private static void SetUpMissions()
     {
-        Set(1, "Farm", "Old farm", "Easy Pickings", "Grab a cherry pie while Jo isn't looking.", 0, 20, 1, 0, 2, 0, false, "Pie", 1);
-        Set(2, "PetrolStation", "Petrol station", "Fill and Run", "Crisps and a soda. Mind the camera.", 0, 35, 1, 1, 4, 0, false, "Crisps", 1, "Soda", 1);
-        Set(3, "Fair", "Town fair", "Fair Game", "Win some prizes the easy way. Watch your pockets!", 420, 50, 2, 1, 10, 1, false, "Teddy", 1, "Donuts", 1);
-        Set(4, "Warehouse", "Big Box Depot", "Night Shift", "Dark, guarded and full of boxes. Find the bag first.", 480, 90, 3, 2, 0, 0, true, "Radio", 2, "Console", 2, "Sneakers", 1);
-        Set(5, "Supermarket", "Supermarket", "The Big Heist", "Fill the bag and get out before closing time.", 480, 150, 4, 3, 10, 2, true, "Cereal", 2, "Can", 3, "ChocolateBar", 3);
+        int number = 0;
+        Set(++number, "Farm", "Old farm", "Easy Pickings", "Grab a cherry pie while Jo isn't looking.", 0, 20, 1, 0, 2, 0, false, "Pie", 1);
+        Set(++number, "LemonadeLane", "Maple Lane", "Sour Business", "Two kids, one lemonade stand, zero mercy.", 0, 25, 1, 0, 4, 0, false, "Lemonade", 1, "Cookies", 1);
+        Set(++number, "Campsite", "Lake camp", "Camp Snatch", "Swipe the marshmallows, then slip away over the lake.", 0, 30, 1, 0, 4, 0, false, "Marshmallows", 2);
+        Set(++number, "Treehouse", "The Treehouse Club", "No Grown-Ups", "Secret club, secret password, not so secret cookies.", 0, 32, 1, 0, 4, 0, false, "Cookies", 2);
+        Set(++number, "PetrolStation", "Petrol station", "Fill and Run", "Crisps and a soda. Mind the camera.", 0, 35, 1, 1, 4, 0, false, "Crisps", 1, "Soda", 1);
+        Set(++number, "Bakery", "Old town bakery", "Sweet Dreams", "Donuts and a pie, fresh from the oven.", 480, 45, 1, 1, 6, 0, false, "Donuts", 1, "Pie", 1);
+        Set(++number, "FishingPier", "Old Salt Pier", "Something Fishy", "Take the catch of the day before the cats do.", 0, 48, 1, 1, 5, 0, false, "Fish", 2);
+        Set(++number, "School", "Crumbly School", "Lunch Money", "The canteen is open. So is the back door.", 420, 50, 2, 1, 8, 0, false, "Cupcake", 2, "Banana", 1);
+        Set(++number, "Laundromat", "Bubbles Laundromat", "Clean Getaway", "Somebody hides sweets in the dryers.", 420, 52, 1, 1, 6, 1, false, "Candy", 2, "Sneakers", 1);
+        Set(++number, "Fair", "Town fair", "Fair Game", "Win some prizes the easy way. Watch your pockets!", 420, 50, 2, 1, 10, 1, false, "Teddy", 1, "Donuts", 1);
+        Set(++number, "GardenCentre", "Green Thumb Garden Centre", "Low Hanging Fruit", "Glasshouses, ponds and very expensive pineapples.", 420, 56, 2, 1, 8, 0, false, "Pineapple", 2, "Honey", 1);
+        Set(++number, "Beach", "Sunny beach", "Cold Hard Cones", "Ice cream first, then the lifeguards' speedboat.", 420, 60, 2, 1, 9, 1, false, "IceCream", 2, "Soda", 1);
+        Set(++number, "Library", "City Library", "Quiet Please", "Shhh. They hear everything in here.", 420, 62, 2, 2, 6, 0, false, "Cookies", 2, "Headphones", 1);
+        Set(++number, "PizzaPlace", "Piazza Mozzarella", "Slice of Life", "Thirty minutes or it's free. It's always free.", 420, 66, 2, 2, 9, 1, false, "Pizza", 2, "Soda", 1);
+        Set(++number, "Diner", "Route 9 Diner", "Burger Burglar", "Two burgers to go. Very much to go.", 420, 70, 2, 2, 7, 0, false, "Burger", 2, "Soda", 1);
+        Set(++number, "SwimmingPool", "Splash Lagoon", "Deep End", "No running by the pool. No stealing either.", 420, 72, 2, 1, 9, 0, false, "IceCream", 2, "Pretzel", 1);
+        Set(++number, "BowlingAlley", "Lucky Strike Lanes", "Strike Three", "Ten pins, two guards, one trophy case.", 420, 76, 2, 2, 8, 1, false, "Trophy", 1, "HotDog", 2);
+        Set(++number, "Cinema", "Starlight cinema", "Now Showing: Theft", "It's dark in there. Bring popcorn. Lots of it.", 420, 80, 2, 2, 9, 1, false, "Popcorn", 3);
+        Set(++number, "ToyShop", "Tick Tock Toys", "Child's Play", "Three storeys of toys squeezed into one.", 420, 82, 2, 2, 8, 1, false, "ToyRobot", 2, "Teddy", 1);
+        Set(++number, "ConstructionSite", "Tower Nine Site", "Hard Hat Job", "The builders left their lunch. Big mistake.", 480, 84, 3, 3, 0, 0, true, "Taco", 2, "Radio", 1, "Donuts", 1);
+        Set(++number, "Zoo", "Pocket Zoo", "Monkey Business", "The monkeys are watching. They want a cut.", 480, 88, 3, 2, 10, 1, true, "Banana", 3, "Pretzel", 2);
+        Set(++number, "SkiLodge", "Mount Marshmallow", "Slippery Slope", "Steal the snacks, then take the fast way down.", 480, 90, 3, 1, 8, 0, true, "Marshmallows", 2, "Pretzel", 2);
+        Set(++number, "Warehouse", "Big Box Depot", "Night Shift", "Dark, guarded and full of boxes. Find the bag first.", 480, 90, 3, 2, 0, 0, true, "Radio", 2, "Console", 2, "Sneakers", 1);
+        Set(++number, "SushiStreet", "Lantern Street", "Raw Deal", "A night market in the rain. Follow the lanterns.", 480, 95, 3, 2, 10, 1, true, "Sushi", 2, "Noodles", 2);
+        Set(++number, "WesternTown", "Dusty Gulch", "Sundown Snatch", "This town ain't big enough for all these tacos.", 480, 98, 3, 2, 8, 1, true, "Taco", 3, "Lemonade", 1);
+        Set(++number, "Lighthouse", "Foghorn Point", "Lights Out", "The beam goes round. So should you.", 480, 100, 3, 1, 0, 0, true, "Fish", 2, "Cheese", 2, "Honey", 1);
+        Set(++number, "FreightYard", "Freight yard", "The Snack Express", "Empty the wagons, then leave with the train.", 480, 105, 3, 2, 0, 0, true, "Cereal", 2, "Candy", 2, "Sneakers", 2);
+        Set(++number, "ArcadeHall", "Pixel Palace", "Insert Coin", "Neon, noise and a prize counter that never pays.", 480, 108, 3, 2, 9, 2, true, "ToyRobot", 2, "Console", 2);
+        Set(++number, "Castle", "Castle Crumpet", "Storm the Larder", "A royal feast, a moat, and guards who take it seriously.", 480, 112, 4, 2, 8, 0, true, "Pie", 2, "Cheese", 2, "Pretzel", 1);
+        Set(++number, "Office", "Snack OS office", "Office Party", "Everybody has gone home. Their laptops haven't.", 420, 120, 3, 2, 3, 0, true, "Laptop", 4);
+        Set(++number, "Aquarium", "Deep Blue Aquarium", "Tank Heist", "Glass tunnels, slow sharks, fast guards.", 480, 124, 3, 2, 9, 1, true, "Sushi", 2, "Teddy", 2);
+        Set(++number, "FilmStudio", "Bigshot Studios", "Lights, Camera, Theft", "Every set is fake. The catering is real.", 480, 130, 4, 3, 6, 0, true, "Trophy", 1, "Donuts", 2, "Popcorn", 2);
+        Set(++number, "Supermarket", "Supermarket", "The Big Heist", "Fill the bag and get out before closing time.", 480, 150, 4, 3, 10, 2, true, "Cereal", 2, "Can", 3, "ChocolateBar", 3);
+        Set(++number, "Theatre", "Grand Velvet Theatre", "Curtain Call", "Sneak behind the scenes while the show goes on.", 480, 152, 4, 2, 10, 1, true, "Trophy", 1, "ChocolateBar", 3);
+        Set(++number, "Stadium", "Big League Stadium", "Home Run", "Fifty thousand seats and every stand sells hot dogs.", 480, 156, 4, 3, 10, 2, true, "HotDog", 3, "Trophy", 1, "Soda", 2);
+        Set(++number, "TrainStation", "Grand Central Snacks", "Mind the Gap", "Lost luggage. Lost by you, in a minute.", 480, 160, 4, 2, 10, 2, true, "Headphones", 2, "Pretzel", 2, "Laptop", 1);
+        Set(++number, "PoliceStation", "Precinct 12", "Copping a Donut", "Rob the cops. Drive home in their car.", 480, 170, 5, 2, 0, 0, true, "Donuts", 4, "Radio", 1);
+        Set(++number, "Museum", "Museum of Snacks", "The Golden Donut", "One donut. Solid gold. Four guards.", 480, 180, 4, 1, 8, 1, true, "GoldenDonut", 1, "Cheese", 2);
+        Set(++number, "HauntedHouse", "Grimsby House", "Trick, No Treat", "Nobody lives here. So who's guarding the candy?", 480, 184, 4, 0, 0, 0, true, "Candy", 3, "Pumpkin", 2);
+        Set(++number, "Bazaar", "Sandstone Bazaar", "Forty and One Thieves", "Rooftops, rugs and a very fast way out.", 480, 188, 4, 3, 10, 2, true, "Pineapple", 2, "Honey", 2, "Teddy", 1);
+        Set(++number, "Airport", "Snackport International", "Nothing to Declare", "Through security, past the gate, onto the runway.", 480, 192, 5, 3, 10, 1, true, "Headphones", 2, "Laptop", 2, "Pretzel", 1);
+        Set(++number, "PirateShip", "Skull Cove", "Yo Ho Ho-ld Up", "Steal from pirates. What could go wrong?", 480, 200, 5, 1, 0, 0, true, "Pineapple", 2, "Trophy", 1, "Fish", 2);
+        Set(++number, "Mansion", "Crumb Manor", "Uninvited Guest", "A garden party. You're not on the list, but the cake is.", 480, 210, 5, 2, 10, 1, true, "Cake", 2, "Cheese", 2, "IceCream", 1);
+        Set(++number, "CruiseShip", "MS Buffet", "All You Can Take", "The midnight buffet on a ship in the middle of the sea.", 480, 220, 5, 3, 10, 1, true, "Cake", 2, "Sushi", 2, "Cupcake", 1);
+        Set(++number, "ArcticBase", "Station Zero", "Cold Case", "Forty below. The noodles are the only warm thing here.", 480, 235, 5, 2, 0, 0, true, "Noodles", 3, "IceCream", 2);
+        Set(++number, "Factory", "Yum Candy Factory", "The Last Bite", "The biggest score of all. Leave in style.", 540, 300, 5, 4, 0, 0, true, "Candy", 5, "ChocolateBar", 3, "Marshmallows", 2);
+        Set(++number, "JungleTemple", "Temple of Bananas", "Curse of the Golden Banana", "One golden banana. One hundred angry statues.", 480, 260, 5, 0, 0, 0, true, "GoldenBanana", 1, "Banana", 3);
+        Set(++number, "VolcanoLair", "Doctor Crunch's Volcano", "Lava Cake", "A villain, a volcano and a doomsday dessert.", 540, 285, 6, 4, 0, 0, true, "Cake", 2, "Laptop", 2, "Console", 1);
+        Set(++number, "SpaceCentre", "Snack Space Centre", "Countdown", "T minus eight minutes. Bring astronaut food.", 540, 320, 6, 4, 0, 0, true, "Laptop", 2, "ToyRobot", 2, "Noodles", 2);
+        Set(++number, "MoonBase", "Moon Base Brie", "One Giant Bite", "It really is made of cheese. Take it home.", 600, 500, 6, 3, 0, 0, true, "MoonCheese", 3, "ToyRobot", 1, "Cookies", 2);
         AssetDatabase.SaveAssets();
     }
 
     private static void Set(int number, string scene, string place, string title, string text, float time, int reward, int guards, int workers, int customers, int shoplifters, bool bag, params object[] loot)
     {
-        var mission = AssetDatabase.LoadAssetAtPath<Mission>("Assets/Missions/Mission" + number + ".asset");
+        string path = "Assets/Missions/Mission" + number + ".asset";
+        var mission = AssetDatabase.LoadAssetAtPath<Mission>(path);
+        if (mission == null)
+        {
+            mission = ScriptableObject.CreateInstance<Mission>();
+            AssetDatabase.CreateAsset(mission, path);
+        }
         mission.Scene = scene; mission.Place = place; mission.Title = title; mission.Description = text; mission.TimeLimit = time; mission.Reward = reward;
         mission.Guards = guards; mission.Workers = workers; mission.Customers = customers; mission.Shoplifters = shoplifters; mission.HasBag = bag;
         mission.Objectives = Enumerable.Range(0, loot.Length / 2).Select(i => new Mission.Objective { Item = I((string)loot[i * 2]), Amount = (int)loot[i * 2 + 1] }).ToArray();
@@ -175,7 +293,20 @@ public static class Places
     /// <summary>Takes the player, UI and managers out of the old scene once. After that the prefab is yours to edit.</summary>
     private static void SetUpSystems()
     {
-        if (AssetDatabase.LoadAssetAtPath<GameObject>(SystemsPath) != null) return;
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(SystemsPath) != null)
+        {
+            GameObject prefab = PrefabUtility.LoadPrefabContents(SystemsPath);
+            var game = new SerializedObject(prefab.GetComponentInChildren<GameManager>());
+            SerializedProperty list = game.FindProperty("missions");
+            // Only jobs whose place has been built.
+            Mission[] ready = Enumerable.Range(0, All.Length).Where(i => File.Exists(Folder + "/" + All[i] + ".unity")).Select(i => AssetDatabase.LoadAssetAtPath<Mission>("Assets/Missions/Mission" + (i + 1) + ".asset")).ToArray();
+            list.arraySize = ready.Length;
+            for (int i = 0; i < ready.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = ready[i];
+            game.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SaveAsPrefabAsset(prefab, SystemsPath);
+            PrefabUtility.UnloadPrefabContents(prefab);
+            return;
+        }
         Scene old = EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity");
         var root = new GameObject("GameSystems");
         string[] wanted = { "UI", "Player", "Global Volume", "EventSystem", "AlertSystem", "NPCGenerator", "GameManager" };
@@ -188,13 +319,14 @@ public static class Places
 
     private static PlaceKit Begin(string scene, float playerX, float playerZ, float playerTurn)
     {
+        LoadItems();
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var systems = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(SystemsPath));
         systems.transform.Find("Player").SetPositionAndRotation(new Vector3(playerX, 0.05f, playerZ), Quaternion.Euler(0f, playerTurn, 0f));
         PrefabUtility.RecordPrefabInstancePropertyModifications(systems.transform.Find("Player"));
         var kit = new PlaceKit(scene)
         {
-            SolidMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Characters/Character.mat"),
+            SolidMaterial = StoreDressing.World("World", 0f, 0f),
             GlassMaterial = Glass()
         };
         return kit;
@@ -280,13 +412,6 @@ public static class Places
 
     private static Color C(float r, float g, float b) => new Color(r, g, b);
 
-    private static void Menu()
-    {
-        Begin("Menu", 0f, 0f, 0f);
-        Object.DestroyImmediate(GameObject.Find("Location"));
-        EditorSceneManager.SaveScene(SceneManager.GetActiveScene(), "Assets/Scenes/Menu.unity");
-    }
-
     private static void Hills(PlaceKit k, string color, float distance)
     {
         for (int i = 0; i < 9; i++)
@@ -371,6 +496,11 @@ public static class Places
         foreach (Vector3 t in new[] { new Vector3(-9f, 22f, 1.1f), new Vector3(-14f, 28f, 1.3f), new Vector3(9f, 29f, 1.2f), new Vector3(18f, 27f, 1f), new Vector3(27f, 26f, 1.25f), new Vector3(-26f, 26f, 1.1f), new Vector3(20f, -9f, 1.1f), new Vector3(27f, -10f, 1.3f), new Vector3(-22f, -12f, 1.2f), new Vector3(-30f, -13f, 1f), new Vector3(10f, -11f, 0.9f) }) k.Tree("tree", t.x, t.y, t.z);
         for (int i = 0; i < 24; i++) k.Tree(i % 3 == 0 ? "tree" : "pine", Mathf.Sin(i * 0.262f) * (48f + i % 4 * 6f), 5f + Mathf.Cos(i * 0.262f) * (52f + i % 5 * 5f), 1.1f + i % 3 * 0.2f);
 
+        k.Water(-31f, 24f, -20f, 34f); k.Disc(-25.5f, 29f, 6.6f, 6.2f, "leaf_dark", 0.02f, 0.06f);
+        k.Put("log_seat", -17.6f, 25.6f, 60f); k.Put("canoe", -19.2f, 31f, 15f); k.Put("campfire", 26f, 23f, 0f, 0f, false);
+        k.Put("bench", -3.6f, 24.2f, 0f); k.Put("hay_round", 27.5f, -4f, 20f); k.Put("crate", 9f, 5.2f, 15f); k.Put("barrel_red", 9.2f, 18.8f);
+        k.Wild(11, 60, -32f, -16f, 30f, 36f, "flowers", "grass_tall", "flowers"); k.Wild(12, 50, -60f, -60f, 60f, -26f, "grass_tall", "bush");
+        k.Lawn(-46f, -44f, 44f, 48f); k.Sky(new Rect(-40f, -30f, 80f, 80f), false, false, Weather.EKind.Breezy, Weather.EKind.Sunny, Weather.EKind.Rain, Weather.EKind.Fog, Weather.EKind.Snow);
         Getaway bike = k.Vehicle("bicycle", 5.5f, -18.4f, 90f, new Vector3(0f, 1.75f, -0.75f), "Ride off", "Pedal off on the bike by the road.");
         End(k, "Farm", bike, k.Point("Checkout", 0f, 5.8f, 0f), k.Point("Exit", 22f, -20f, 0f), null, k.Area(0f, 9f, 16f, 18f), k.Area(17f, 12f, 12f, 14f), k.Area(0f, -7f, 12f, 12f));
     }
@@ -429,6 +559,10 @@ public static class Places
         foreach (Vector3 t in new[] { new Vector3(15f, 9f, 1.2f), new Vector3(-17f, 9f, 1.1f), new Vector3(-16f, 16f, 1.3f), new Vector3(16f, 16f, 1f) }) k.Tree("tree", t.x, t.y, t.z);
         for (int i = 0; i < 22; i++) k.Tree(i % 2 == 0 ? "tree" : "pine", Mathf.Sin(i * 0.2f - 2.1f) * (38f + i % 4 * 6f), 2f + Mathf.Cos(i * 0.2f - 2.1f) * (36f + i % 5 * 5f), 1.1f + i % 3 * 0.2f);
 
+        k.Put("picnic", 14.6f, 3f, 20f); k.Put("beach_umbrella", 14.6f, 3f, 0f, 0f, false); k.Put("car_teal", -10f, -16.6f, 80f); k.Put("moving_boxes", 6.2f, 15.6f, 30f); k.Put("board_pizza", 7.14f, 7f, 90f, 2.6f, false, 0.6f);
+        k.Put("copier", 3.2f, 1.2f, 180f); k.Put("water_cooler", -9.5f, 6.4f, 90f); k.Put("stool", 5.6f, 3.6f);
+        k.Wild(21, 45, -40f, -45f, 40f, -28f, "grass_tall", "flowers", "bush"); k.Wild(22, 25, -36f, 20f, 36f, 34f, "flowers", "bush", "grass_tall");
+        k.Lawn(-44f, -48f, 44f, 42f); k.Sky(new Rect(-30f, -34f, 60f, 64f), false, false, Weather.EKind.Cloudy, Weather.EKind.Rain, Weather.EKind.Sunny, Weather.EKind.Breezy, Weather.EKind.Storm);
         Getaway moped = k.Vehicle("scooter", 12.5f, -5f, 180f, new Vector3(0f, 1.6f, -0.35f), "Ride off", "Jump on the pizza moped outside.", 20f);
         End(k, "PetrolStation", moped, k.Point("Checkout", 3.4f, 5.4f, 90f), k.Point("Exit", -14f, -18f, 0f), null, k.Area(-1.5f, 5f, 15f, 8f), k.Area(-6f, 13.5f, 6.5f, 5.5f), k.Area(-2f, -6f, 24f, 12f));
     }
@@ -490,6 +624,10 @@ public static class Places
         for (int i = 0; i < 16; i++) k.Tree(i % 3 == 0 ? "tree" : "pine", -31f - i * 7 % 5 * 3.4f, 4f + i * 1.7f, 1.1f + i % 3 * 0.25f);
         for (int i = 0; i < 22; i++) k.Tree(i % 3 == 0 ? "tree" : "pine", Mathf.Sin(i * 0.2f) * (38f + i % 4 * 6f), 2f + Mathf.Cos(i * 0.2f) * (42f + i % 5 * 5f), 1.1f + i % 3 * 0.2f);
 
+        k.Put("popcorn_machine", -7.4f, -1.4f, 60f); k.Put("popcorn_machine", 7.8f, 0.6f, -80f); k.Put("giant_donut", -2.6f, 19.6f, 180f, 0f, true, 0.8f); k.Put("arcade", 9.6f, 12.4f, 220f); k.Put("arcade", 10.6f, 11.6f, 220f); k.Put("jukebox", -9.4f, 11.6f, 140f);
+        k.Put("log_seat", -21f, 13.4f, 40f); k.Row("rope_post", 0.4f, 22f, 0f, 3, 1.94f, 0f);
+        k.Wild(31, 50, -32f, -24f, 27f, 30f, "flowers", "grass_tall"); k.Wild(32, 30, -60f, -50f, 60f, -26f, "bush", "grass_tall");
+        k.Lawn(-46f, -44f, 42f, 46f); k.Sky(new Rect(-40f, -30f, 74f, 70f), true, false, Weather.EKind.Sunny, Weather.EKind.Breezy, Weather.EKind.Rain, Weather.EKind.Fog);
         var gap = k.Point("Getaway", -28.5f, 16f, 0f);
         gap.localScale = new Vector3(5f, 1f, 8f);
         var run = gap.gameObject.AddComponent<Getaway>();
@@ -502,7 +640,7 @@ public static class Places
     public static void Warehouse()
     {
         PlaceKit k = Begin("Warehouse", -27f, -21f, 50f);
-        Sky("Warehouse", 38f, 140f, C(0.55f, 0.66f, 1f), 0.38f, C(0.17f, 0.20f, 0.33f), C(0.18f, 0.20f, 0.29f), C(0.12f, 0.12f, 0.16f), C(0.02f, 0.03f, 0.09f), C(0.05f, 0.08f, 0.18f), 1f, C(0.11f, 0.15f, 0.27f), 30f, 120f);
+        Sky("Warehouse", 38f, 140f, C(0.60f, 0.70f, 1f), 0.62f, C(0.27f, 0.31f, 0.46f), C(0.27f, 0.29f, 0.40f), C(0.18f, 0.18f, 0.23f), C(0.02f, 0.03f, 0.09f), C(0.05f, 0.08f, 0.18f), 1f, C(0.11f, 0.15f, 0.27f), 30f, 120f);
         k.Ground(-120f, -120f, 120f, 120f, "leaf_dark");
         k.Bounds(-34f, -30f, 34f, 38f);
         k.Road(-120f, 120f, -26f, 7f);
@@ -562,6 +700,9 @@ public static class Places
         k.Bush(-30f, -8f, 90f); k.Bush(-30.5f, 2f, 80f); k.Bush(-12f, 33f, 0f); k.Bush(3f, 34f, 20f); k.Bush(14f, 27f, 40f); k.Bush(30f, 24f, 90f); k.Bush(-24f, 24f, 60f);
         for (int i = 0; i < 26; i++) k.Tree("pine", Mathf.Sin(i * 0.242f) * (46f + i % 4 * 5f), 6f + Mathf.Cos(i * 0.242f) * (46f + i % 5 * 5f), 1.2f + i % 3 * 0.25f);
 
+        k.Put("conveyor", -3f, 13.6f, 0f); k.Put("conveyor", 1f, 13.6f, 0f); k.Put("conveyor", 5f, 13.6f, 0f); k.Put("moving_boxes", -3.6f, 13.6f, 0f, 0.94f, false, 0.6f); k.Put("moving_boxes", 4.6f, 13.6f, 90f, 0.94f, false, 0.6f);
+        k.Put("office_desk", 13.2f, 14.75f, 0f); k.Put("office_chair", 13.2f, 15.75f, 180f); k.Put("water_cooler", 9.4f, 19.6f, 90f); k.Put("copier", 17.4f, 19f, -90f); k.Put("pipes", 13f, -0.6f, 180f, 1f, false); k.Put("pipes", 9f, -0.6f, 180f, 1f, false);
+        k.Lawn(-52f, -48f, 52f, 54f, 0.2f, "leaf_dark", "leaf"); k.Sky(new Rect(-40f, -36f, 80f, 80f), true, false, Weather.EKind.Rain, Weather.EKind.Storm, Weather.EKind.Fog, Weather.EKind.Cloudy, Weather.EKind.Snow);
         Getaway van = k.Vehicle("van", 0f, -18.5f, 180f, new Vector3(0f, 3.1f, -6.2f), "Steal the van", "Steal the delivery van in the yard.", 24f);
         End(k, "Warehouse", van, k.Point("Checkout", 0f, -9f, 0f), k.Point("Exit", -2f, -24f, 0f), bag, k.Area(0f, 11f, 34f, 20f), k.Area(-5f, 26f, 24f, 7f), k.Area(0f, -10f, 44f, 14f));
     }
@@ -642,13 +783,17 @@ public static class Places
         foreach (Vector3 t in new[] { new Vector3(-26f, 8f, 1.2f), new Vector3(-27f, 20f, 1f), new Vector3(-25f, 32f, 1.3f), new Vector3(36f, 8f, 1.1f), new Vector3(35f, 24f, 1.2f), new Vector3(26f, 32f, 1f), new Vector3(8f, 40f, 1.3f), new Vector3(-20f, -28f, 0.9f), new Vector3(9f, -28f, 0.9f), new Vector3(24f, -28f, 0.9f) }) k.Tree("tree", t.x, t.y, t.z);
         for (int i = 0; i < 20; i++) k.Tree(i % 3 == 0 ? "tree" : "pine", Mathf.Sin(i * 0.17f - 1.6f) * (52f + i % 4 * 6f), 10f + Mathf.Cos(i * 0.17f - 1.6f) * (46f + i % 5 * 5f), 1.2f + i % 3 * 0.2f);
 
+        k.Put("popcorn_machine", 12.6f, 9f, 200f); k.Put("arcade", 16.3f, 3.6f, -90f); k.Put("arcade", 16.3f, 2.5f, -90f); k.Put("giant_donut", 1.2f, 9f, 180f, 0f, true, 0.62f); k.Put("umbrella_teal", 22f, 2.6f, 0f, 0f, false); k.Put("beach_umbrella", 27f, 2.2f, 0f, 0f, false);
+        k.Put("sofa", 27.8f, 15.6f, -90f); k.Put("wardrobe", 18f, 19.4f, 180f); k.Put("car_taxi", -28f, -6f, 90f); k.Row("topiary", -12f, -1.2f, 0f, 1, 0f, 0f); k.Put("topiary", 16f, -1.2f);
+        k.Wild(51, 60, -48f, -46f, 48f, -39f, "flowers", "grass_tall"); k.Wild(52, 30, -34f, 0f, -19f, 44f, "flowers", "grass_tall");
+        k.Lawn(-54f, -54f, 58f, 60f); k.Sky(new Rect(-42f, -42f, 90f, 96f), false, false, Weather.EKind.Sunny, Weather.EKind.Cloudy, Weather.EKind.Rain, Weather.EKind.Breezy, Weather.EKind.Snow);
         Getaway car = k.Vehicle("car_teal", 10f, -17.4f, 90f, new Vector3(0f, 2.5f, -5f), "Jump in the car", "Your friend is waiting in the teal car outside.", -4f);
         End(k, "Supermarket", car, k.Point("Checkout", -10f, 5.6f, 180f), k.Point("Exit", -4f, -28f, 0f), bag, k.Area(0f, 16f, 31f, 28f), k.Area(23f, 13f, 10f, 12f), k.Area(-10f, 36.5f, 12f, 7f));
     }
 
-    private static void BuildList()
+    public static void BuildList()
     {
-        EditorBuildSettings.scenes = new[] { "Assets/Scenes/Menu.unity" }.Concat(new[] { "Farm", "PetrolStation", "Fair", "Warehouse", "Supermarket" }.Select(s => Folder + "/" + s + ".unity")).Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
+        EditorBuildSettings.scenes = new[] { "Assets/Scenes/Menu.unity" }.Concat(All.Select(place => Folder + "/" + place + ".unity").Where(File.Exists)).Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
         EditorSceneManager.OpenScene("Assets/Scenes/Menu.unity");
     }
 }

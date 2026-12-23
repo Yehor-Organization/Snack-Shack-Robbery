@@ -187,6 +187,7 @@ public class Inventory : MonoBehaviour
     private IEnumerator Hide(InventorySlot target)
     {
         float time = Array.IndexOf(inventorySlots, target) < pocketCount ? pocketTime : bagTime;
+        time *= Gear.HideScale;
         Item item = handSlots[0].Item;
         int amount = handSlots[0].Amount;
 
@@ -257,6 +258,7 @@ public class Inventory : MonoBehaviour
 
     public void BuildWholeInventory()
     {
+        if (Application.isPlaying) InventorySize += Gear.ExtraPockets;
         inventorySlots = RebuildSlots(MainInv, InventorySize, null);
         pocketCount = InventorySize;
         handSlots = RebuildSlots(HandsInv, HandsInvCount, handIcon, false);

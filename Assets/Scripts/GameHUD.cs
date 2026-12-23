@@ -79,6 +79,7 @@ public class GameHUD : MonoBehaviour
         Instance = this;
         titleFont = Resources.Load<TMP_FontAsset>("HUD/SnackCut SDF");
         bodyFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Oswald Bold SDF");
+        AudioListener.volume = SoundOn ? 1f : 0f;
         Build();
     }
 
@@ -90,16 +91,26 @@ public class GameHUD : MonoBehaviour
     private void Update()
     {
         GameManager game = GameManager.Instance;
-        bool playing = game.State == GameManager.EState.Playing;
-        playUI.SetActive(playing);
-        if (!playing) return;
+        bool atHome = game.State == GameManager.EState.Home, playing = game.State == GameManager.EState.Playing;
+        playUI.SetActive(playing || atHome);
+        ShowOldUI(playing);
+        if (!playing && !atHome) return;
 
-        UpdateObjectives(game);
-        UpdateStatus();
+        objectivesPanel.gameObject.SetActive(playing);
+        if (playing)
+        {
+            UpdateObjectives(game);
+            UpdateStatus();
+        }
+        else
+        {
+            statusPill.SetActive(false);
+            vignette.color = Color.clear;
+        }
         UpdateHints(game);
 
         cash.text = game.Cash.ToString();
-        timerPill.SetActive(game.Mission.TimeLimit > 0f);
+        timerPill.SetActive(playing && game.Mission.TimeLimit > 0f);
         timer.text = $"{(int)game.TimeLeft / 60}:{(int)game.TimeLeft % 60:00}";
         timerBackground.color = game.TimeLeft < 30f ? Tomato : Paper;
 
@@ -115,6 +126,20 @@ public class GameHUD : MonoBehaviour
         float done = progressLength > 0f ? (Time.time - progressStart) / progressLength : 1f;
         progress.SetActive(done < 1f);
         progressRing.fillAmount = done;
+    }
+
+    private readonly List<Canvas> oldUI = new List<Canvas>();
+    private bool oldUIShown = true;
+
+    /// <summary>Pockets are only useful on a job.</summary>
+    private void ShowOldUI(bool show)
+    {
+        if (show == oldUIShown) return;
+        oldUIShown = show;
+        if (oldUI.Count == 0)
+            foreach (Canvas canvas in FindObjectsByType<Canvas>())
+                if (canvas.isRootCanvas && canvas.renderMode != RenderMode.WorldSpace && canvas.transform != root) oldUI.Add(canvas);
+        foreach (Canvas canvas in oldUI) if (canvas != null) canvas.enabled = show || PlayerController.IsTouch && GameManager.Instance.State == GameManager.EState.Home;
     }
 
     private void UpdateObjectives(GameManager game)
@@ -189,6 +214,8 @@ public class GameHUD : MonoBehaviour
     public void Toast(string message)
     {
         toast.text = message;
+        // As tall as the message needs.
+        toastBanner.GetComponent<RectTransform>().sizeDelta = new Vector2(620f, Mathf.Max(58f, toast.GetPreferredValues(message, 620f - 40f, 0f).y + 26f));
         toastUntil = Time.time + 4f;
         toastAnim.Replay();
     }
@@ -202,34 +229,171 @@ public class GameHUD : MonoBehaviour
     // ------------------------
     // MISSION SCREEN
     // ------------------------
+    private const int CardsPerPage = 5;
+    private int page = -1;
+
+    /// <summary>The job board, up close.</summary>
     public void ShowMissions()
     {
         GameManager game = GameManager.Instance;
-        OpenOverlay("menu");
+        game.OpenMenu();
+        int pages = (game.Missions.Length + CardsPerPage - 1) / CardsPerPage;
+        if (page < 0) page = (game.UnlockedMissions - 1) / CardsPerPage;
+        page = Mathf.Clamp(page, 0, pages - 1);
 
-        TextMeshProUGUI title = AddTitle(overlay.transform, "Snack Shack", 100, Paper);
-        Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(900f, 110f));
-        TextMeshProUGUI title2 = AddTitle(overlay.transform, "Robbery", 128, Tomato);
-        Place(title2.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -106f), new Vector2(900f, 130f));
+        OpenOverlay(null);
+        Image frame = AddImage(overlay.transform, "panel", new Color32(92, 58, 34, 255), true);
+        Place(frame.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1262f, 660f));
+        Image cork = AddImage(frame.transform, "panel", new Color32(196, 148, 92, 255), false);
+        Place(cork.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1230f, 628f));
+
+        TextMeshProUGUI title = AddTitle(overlay.transform, "Jobs", 104, Paper);
+        Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(500f, 112f));
+        title.transform.localRotation = Quaternion.Euler(0f, 0f, -1.5f);
+        Animate(title.gameObject, 0f);
+        string[] parts = { "Small time", "Sticky fingers", "Regular customer", "Getting bolder", "Out of town", "After dark", "Showtime", "Wanted", "Master thief", "Legend" };
+        TextMeshProUGUI part = AddTitle(overlay.transform, (page + 1) + "/" + pages + "  " + parts[Mathf.Min(page, parts.Length - 1)], 38, Tomato);
+        Place(part.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -146f), new Vector2(500f, 44f));
+
+        AddCashPill(overlay.transform, new Vector2(0f, 1f), new Vector2(48f, -56f)).text = game.Cash.ToString();
+
+        const float width = 222f, gap = 14f;
+        int first = page * CardsPerPage, count = Mathf.Min(CardsPerPage, game.Missions.Length - first);
+        for (int i = 0; i < count; i++)
+            AddMissionCard(first + i, new Vector2((i - (count - 1) * 0.5f) * (width + gap), 138f), new Vector2(width, 318f), 0.08f + i * 0.06f);
+
+        if (page > 0) AddButton(overlay.transform, "Earlier", Paper, new Vector2(-330f, 52f), new Vector2(200f, 60f), () => { page--; ShowMissions(); }, 0.2f);
+        if (page < pages - 1) AddButton(overlay.transform, "More jobs", Paper, new Vector2(330f, 52f), new Vector2(200f, 60f), () => { page++; ShowMissions(); }, 0.2f);
+        AddButton(overlay.transform, "Step back", Mustard, new Vector2(0f, 52f), new Vector2(240f, 60f), game.EnterHome, 0.2f);
+    }
+
+    // ------------------------
+    // APARTMENT SCREENS
+    // ------------------------
+    public bool IsTitle { get; private set; }
+
+    /// <summary>The very first screen, over the thief on the sofa.</summary>
+    public void ShowTitle()
+    {
+        OpenOverlay(null);
+        IsTitle = true;
+        overlay.GetComponent<Image>().color = Color.clear;
+
+        TextMeshProUGUI title = AddTitle(overlay.transform, "Snack Shack", 104, Paper);
+        Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(40f, -36f), new Vector2(620f, 112f));
+        TextMeshProUGUI title2 = AddTitle(overlay.transform, "Robbery", 140, Tomato);
+        Place(title2.rectTransform, new Vector2(0f, 1f), new Vector2(40f, -122f), new Vector2(620f, 176f));
         Outline(title2);
         title.transform.localRotation = Quaternion.Euler(0f, 0f, 1.5f);
         title2.transform.localRotation = Quaternion.Euler(0f, 0f, -1.5f);
         Animate(title.gameObject, 0f);
         Animate(title2.gameObject, 0.12f);
 
-        AddCashPill(overlay.transform, new Vector2(0f, 1f), new Vector2(24f, -24f)).text = game.Cash.ToString();
+        AddButton(overlay.transform, "Get up", Mustard, new Vector2(56f, 176f), new Vector2(300f, 74f), Home.Instance.GetUp, 0.3f, Vector2.zero);
+        AddButton(overlay.transform, "Settings", Paper, new Vector2(56f, 104f), new Vector2(300f, 60f), () => ShowSettings(ShowTitle), 0.36f, Vector2.zero);
+        if (Application.platform != RuntimePlatform.WebGLPlayer) AddButton(overlay.transform, "Quit", Paper, new Vector2(56f, 36f), new Vector2(300f, 60f), GameManager.Instance.Quit, 0.42f, Vector2.zero);
+    }
 
-        const float width = 226f;
-        const float gap = 16f;
-        float x = -(game.Missions.Length - 1) * (width + gap) * 0.5f;
-        for (int i = 0; i < game.Missions.Length; i++)
+    /// <summary>The laptop sells gear, the wardrobe is for putting it on.</summary>
+    public void ShowGear(bool shop)
+    {
+        GameManager game = GameManager.Instance;
+        game.OpenMenu();
+        OpenOverlay(null);
+        Transform panel = AddDialog(new Vector2(1010f, 610f), Vector2.zero);
+        TextMeshProUGUI title = AddTitle(panel, shop ? "Sneaky Deals" : "Wardrobe", 60, Tomato);
+        Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(600f, 66f));
+        TextMeshProUGUI detail = AddBody(panel, shop ? "Free delivery. No questions asked." : $"You can wear {Gear.Worn} things at a time. Wearing {Gear.WornCount}.", 19, Ink);
+        Place(detail.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -98f), new Vector2(700f, 26f));
+        AddCashPill(panel, new Vector2(1f, 1f), new Vector2(-34f, -40f)).text = game.Cash.ToString();
+
+        for (int i = 0; i < Gear.All.Length; i++)
         {
-            AddMissionCard(i, new Vector2(x, 74f), new Vector2(width, 318f), 0.2f + i * 0.08f);
-            x += width + gap;
-        }
+            Gear.Piece piece = Gear.All[i];
+            bool owns = Gear.Owns(piece.Id), wears = Gear.Wears(piece.Id);
+            Image card = AddImage(panel, "panel", wears ? Leaf : owns ? Color.white : Kraft, false);
+            Place(card.rectTransform, new Vector2(0.5f, 1f), new Vector2((i % 3 - 1) * 314f, -138f - i / 3 * 190f), new Vector2(300f, 178f));
+            Animate(card.gameObject, 0.04f * i);
+            Image icon = AddImage(card.transform, "circle", Ink, false);
+            Place(icon.rectTransform, new Vector2(0f, 1f), new Vector2(14f, -14f), new Vector2(54f, 54f));
+            AddIcon(icon.transform, Icon(piece.Icon), 34f).color = Paper;
+            TextMeshProUGUI label = AddTitle(card.transform, piece.Name, 27, Ink);
+            label.alignment = TextAlignmentOptions.Left;
+            Place(label.rectTransform, new Vector2(0f, 1f), new Vector2(78f, -14f), new Vector2(212f, 34f));
+            TextMeshProUGUI text = AddBody(card.transform, piece.Text, 16, Ink);
+            text.alignment = TextAlignmentOptions.TopLeft;
+            Place(text.rectTransform, new Vector2(0f, 1f), new Vector2(78f, -48f), new Vector2(212f, 54f));
 
-        AddButton(overlay.transform, "Settings", Paper, new Vector2(-24f, -22f), new Vector2(170f, 56f), () => ShowSettings(ShowMissions), 0.2f, new Vector2(1f, 1f));
-        AddScreenHint(PlayerController.IsTouch ? "TAP" : "CLICK", "Pick a mission", new Vector2(0f, 12f));
+            string action = wears ? "Take off" : owns ? "Wear" : shop ? $"Buy ${piece.Price}" : "Sold on the laptop";
+            if (!owns && !shop)
+            {
+                TextMeshProUGUI hint = AddBody(card.transform, action, 17, Ink);
+                Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(270f, 40f));
+                continue;
+            }
+            bool can = owns || game.Cash >= piece.Price;
+            AddButton(card.transform, action, can ? Mustard : Kraft, new Vector2(0f, 12f), new Vector2(230f, 52f), () =>
+            {
+                if (owns)
+                {
+                    if (!Gear.Toggle(piece.Id)) { detail.text = "Take something off first."; detail.color = Tomato; return; }
+                }
+                else if (game.TrySpend(piece.Price)) Gear.Buy(piece.Id);
+                else { detail.text = "You can't afford that yet. Time for another job!"; detail.color = Tomato; return; }
+                ShowGear(shop);
+            }, 0.04f * i);
+        }
+        AddButton(panel, "Done", Mustard, new Vector2(0f, 16f), new Vector2(240f, 58f), game.EnterHome, 0.2f);
+    }
+
+    /// <summary>The arcade machine.</summary>
+    public void ShowArcade()
+    {
+        GameManager game = GameManager.Instance;
+        game.OpenMenu();
+        OpenOverlay(null);
+        Image cabinet = AddImage(overlay.transform, "panel", Tomato, true);
+        Place(cabinet.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 680f));
+        TextMeshProUGUI title = AddTitle(cabinet.transform, "Snack Attack", 60, Mustard);
+        Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -14f), new Vector2(600f, 64f));
+        Image screen = AddImage(cabinet.transform, null, new Color32(18, 26, 34, 255), true);
+        Place(screen.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 4f), new Vector2(ArcadeGame.Width, ArcadeGame.Height));
+        screen.gameObject.AddComponent<RectMask2D>();
+        TextMeshProUGUI score = AddTitle(cabinet.transform, "", 30, Paper);
+        score.alignment = TextAlignmentOptions.Left;
+        Place(score.rectTransform, new Vector2(0f, 0f), new Vector2(36f, 22f), new Vector2(420f, 44f));
+
+        var snacks = new List<Sprite>();
+        foreach (Mission mission in game.Missions)
+            foreach (Mission.Objective objective in mission.Objectives)
+                if (!snacks.Contains(objective.Item.Icon)) snacks.Add(objective.Item.Icon);
+        TextMeshProUGUI message = AddTitle(screen.transform, "", 40, Paper);
+        message.textWrappingMode = TextWrappingModes.Normal;
+        Stretch(message.rectTransform);
+        screen.gameObject.AddComponent<ArcadeGame>().Begin(snacks, Icon("shield"), Icon("bag"), sprite => AddIcon(screen.transform, sprite, 52f), score, message);
+        AddButton(cabinet.transform, "Leave", Mustard, new Vector2(-30f, 16f), new Vector2(180f, 56f), game.EnterHome, 0.1f, new Vector2(1f, 0f));
+    }
+
+    private Image curtain;
+    private float curtainTarget, curtainSpeed = 1f;
+
+    /// <summary>Fades to black (1) or back (0).</summary>
+    public void Fade(float to, float seconds)
+    {
+        if (curtain == null)
+        {
+            curtain = AddImage(root, null, Color.clear, false);
+            Stretch(curtain.rectTransform);
+        }
+        curtain.transform.SetAsLastSibling();
+        curtainTarget = to;
+        curtainSpeed = 1f / seconds;
+    }
+
+    private void LateUpdate()
+    {
+        if (curtain == null) return;
+        curtain.color = new Color(0f, 0f, 0f, Mathf.MoveTowards(curtain.color.a, curtainTarget, Time.unscaledDeltaTime * curtainSpeed));
     }
 
     private void AddMissionCard(int index, Vector2 position, Vector2 size, float delay)
@@ -288,10 +452,10 @@ public class GameHUD : MonoBehaviour
         }
 
         // How many guards
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 5; i++)
         {
             Image shield = AddImage(t, "shield", i < mission.Guards && unlocked ? Sea : new Color(Ink.r, Ink.g, Ink.b, 0.2f), false);
-            Place(shield.rectTransform, new Vector2(0.5f, 1f), new Vector2((i - 1.5f) * 30f, -214f), new Vector2(25f, 25f));
+            Place(shield.rectTransform, new Vector2(0.5f, 1f), new Vector2((i - 2f) * 30f, -214f), new Vector2(25f, 25f));
         }
 
         if (unlocked)
@@ -317,7 +481,18 @@ public class GameHUD : MonoBehaviour
     // ------------------------
     // CONTROL HINTS
     // ------------------------
-    private const string HintsKey = "ControlHints";
+    private const string HintsKey = "ControlHints", SoundKey = "Sound";
+
+    private static bool SoundOn
+    {
+        get => PlayerPrefs.GetInt(SoundKey, 1) == 1;
+        set
+        {
+            PlayerPrefs.SetInt(SoundKey, value ? 1 : 0);
+            PlayerPrefs.Save();
+            AudioListener.volume = value ? 1f : 0f;
+        }
+    }
 
     private static bool ShowHints
     {
@@ -327,23 +502,6 @@ public class GameHUD : MonoBehaviour
             PlayerPrefs.SetInt(HintsKey, value ? 1 : 0);
             PlayerPrefs.Save();
         }
-    }
-
-    /// <summary>One key and what it does, for menu screens.</summary>
-    private void AddScreenHint(string key, string label, Vector2 position)
-    {
-        if (!ShowHints) return;
-
-        Image strip = AddImage(overlay.transform, "panel", Paper, false);
-        Place(strip.rectTransform, new Vector2(0.5f, 0f), position, new Vector2(260f, 46f));
-        var layout = strip.gameObject.AddComponent<HorizontalLayoutGroup>();
-        layout.childAlignment = TextAnchor.MiddleCenter;
-        layout.spacing = 10f;
-        layout.childForceExpandWidth = false;
-        layout.childForceExpandHeight = false;
-
-        AddKeycap(strip.transform, key);
-        AddBody(strip.transform, label, 17, Ink).textWrappingMode = TextWrappingModes.NoWrap;
     }
 
     /// <summary>Lists the controls and lights up the ones that do something right now.</summary>
@@ -364,6 +522,12 @@ public class GameHUD : MonoBehaviour
                 if (!holding && movedFor < 4f) AddHint("TAP", "Take a product");
                 if (holding) AddHint("SWAP", "Hide it");
                 else if (stored) AddHint("SWAP", "Take it out");
+            }
+            else if (game.State == GameManager.EState.Home)
+            {
+                AddHint("WASD", "Walk", true);
+                AddHint("F", "Use", interaction != null && interaction.Prompt.Length > 0);
+                AddHint("P", "Pause", true);
             }
             else
             {
@@ -435,9 +599,12 @@ public class GameHUD : MonoBehaviour
         TextMeshProUGUI title = AddTitle(panel, "Paused", 66, Tomato);
         Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -54f), new Vector2(380f, 70f));
         Button resume = AddButton(panel, "Resume", Mustard, new Vector2(0f, 252f), new Vector2(320f, 68f), game.TogglePause, 0.08f);
-        AddButton(panel, "Restart", Paper, new Vector2(0f, 176f), new Vector2(320f, 68f), game.Retry, 0.14f);
+        bool atHome = Home.Instance != null;
+        if (atHome) AddButton(panel, "Jobs", Paper, new Vector2(0f, 176f), new Vector2(320f, 68f), ShowMissions, 0.14f);
+        else AddButton(panel, "Restart", Paper, new Vector2(0f, 176f), new Vector2(320f, 68f), game.Retry, 0.14f);
         AddButton(panel, "Settings", Paper, new Vector2(0f, 100f), new Vector2(320f, 68f), () => ShowSettings(ShowPause), 0.17f);
-        AddButton(panel, "Missions", Paper, new Vector2(0f, 24f), new Vector2(320f, 68f), game.ReturnToMissions, 0.2f);
+        if (!atHome) AddButton(panel, "Go home", Paper, new Vector2(0f, 24f), new Vector2(320f, 68f), game.ReturnToMissions, 0.2f);
+        else if (Application.platform != RuntimePlatform.WebGLPlayer) AddButton(panel, "Quit game", Paper, new Vector2(0f, 24f), new Vector2(320f, 68f), game.Quit, 0.2f);
         if (ShowHints && !PlayerController.IsTouch)
         {
             RectTransform cap = (RectTransform)AddKeycap(resume.transform, "P").transform;
@@ -447,8 +614,8 @@ public class GameHUD : MonoBehaviour
 
     private void ShowSettings(UnityAction back)
     {
-        OpenOverlay(GameManager.Instance.State == GameManager.EState.Menu ? "menu" : null);
-        Transform panel = AddDialog(new Vector2(560f, 330f), Vector2.zero);
+        OpenOverlay(null);
+        Transform panel = AddDialog(new Vector2(560f, 420f), Vector2.zero);
 
         TextMeshProUGUI title = AddTitle(panel, "Settings", 60, Tomato);
         Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -50f), new Vector2(480f, 66f));
@@ -472,6 +639,22 @@ public class GameHUD : MonoBehaviour
             Refresh();
         }, 0.08f, new Vector2(1f, 1f));
         Refresh();
+
+        TextMeshProUGUI soundLabel = AddTitle(panel, "Sound", 30, Ink);
+        soundLabel.alignment = TextAlignmentOptions.Left;
+        Place(soundLabel.rectTransform, new Vector2(0f, 1f), new Vector2(48f, -232f), new Vector2(300f, 36f));
+        Button sound = null;
+        void RefreshSound()
+        {
+            sound.image.color = SoundOn ? Leaf : Kraft;
+            sound.GetComponentInChildren<TextMeshProUGUI>().text = SoundOn ? "On" : "Off";
+        }
+        sound = AddButton(panel, "On", Leaf, new Vector2(-44f, -218f), new Vector2(130f, 64f), () =>
+        {
+            SoundOn = !SoundOn;
+            RefreshSound();
+        }, 0.11f, new Vector2(1f, 1f));
+        RefreshSound();
 
         AddButton(panel, "Back", Mustard, new Vector2(0f, 26f), new Vector2(300f, 66f), back, 0.14f);
     }
@@ -502,7 +685,7 @@ public class GameHUD : MonoBehaviour
 
         string main = hasNext ? "Next mission" : won ? "Play again" : "Try again";
         AddButton(panel, main, Mustard, new Vector2(-160f, 24f), new Vector2(300f, 70f), hasNext ? game.NextMission : (UnityAction)game.Retry, 0.35f);
-        AddButton(panel, "Missions", Paper, new Vector2(160f, 24f), new Vector2(300f, 70f), game.ReturnToMissions, 0.42f);
+        AddButton(panel, "Go home", Paper, new Vector2(160f, 24f), new Vector2(300f, 70f), game.ReturnToMissions, 0.42f);
     }
 
     private void AddLoot(GameManager game)
@@ -527,6 +710,7 @@ public class GameHUD : MonoBehaviour
     {
         if (overlay != null) Destroy(overlay);
         overlay = null;
+        IsTitle = false;
     }
 
     private void OpenOverlay(string picture)
@@ -621,7 +805,7 @@ public class GameHUD : MonoBehaviour
         toastAnim = Animate(toastBanner, 0f);
         toast = AddBody(banner.transform, "", 20, Ink);
         Stretch(toast.rectTransform);
-        toast.margin = new Vector4(18f, 4f, 18f, 4f);
+        toast.margin = new Vector4(20f, 6f, 20f, 6f);
 
         BuildPrompt(play);
         BuildProgress(play);
