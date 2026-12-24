@@ -59,7 +59,8 @@ In AdMob, the rewarded ad unit's server-side verification URL is `https://api.<d
 The game shows no ads until both the variable and the ad unit are set. Before the first release with ads, tick "contains ads" and fill in the advertising ID and data safety forms in Play Console, and make a consent message in AdMob (Privacy & messaging) for players in Europe.
 
 In Play Console, the cash packs are one-time products with the ids `cash_small`, `cash_medium`, `cash_large` and
-`cash_huge`.
+`cash_huge`. Prices are set there. Then switch cash packs on in the admin web's Settings; until then the game shows no "Get cash" button.
+Accounts under License testing in Play Console can buy without paying. The Windows game sells nothing yet.
 
 Windows, iPhone and Mac need more; every name is in `.github/workflows/PublishApp.yml`.
 

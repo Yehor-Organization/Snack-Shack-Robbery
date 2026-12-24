@@ -119,6 +119,9 @@ public partial class GameHUD
         }
         list.anchoredPosition = new Vector2(0f, (1f - scrolled) * Mathf.Max(0f, list.sizeDelta.y - 424f));
 
+        CashShop.Prepare();
+        if (CashShop.Ready)
+            AddButton(panel, "Get cash", Leaf, new Vector2(Ads.Ready ? -606f : -262f, 24f), new Vector2(226f, 62f), () => ShowCash(slot, null), 0.1f, new Vector2(1f, 0f));
         if (Ads.Ready)
             AddButton(panel, "Watch an ad  +$" + Ads.Gives(Ads.Cash), Leaf, new Vector2(-262f, 24f), new Vector2(330f, 62f), () => Ads.Show(Ads.Cash, earned =>
             {
@@ -126,5 +129,51 @@ public partial class GameHUD
                 OpenLocker(slot, earned ? $"${Ads.Gives(Ads.Cash)} for you. Easier than stealing!" : null, 1f);
             }), 0.1f, new Vector2(1f, 0f));
         AddButton(panel, "Done", Mustard, new Vector2(-28f, 24f), new Vector2(220f, 62f), game.EnterHome, 0.1f, new Vector2(1f, 0f));
+    }
+
+    /// <summary>Cash for real money. back is the locker tab to return to.</summary>
+    private void ShowCash(Slot back, string message)
+    {
+        OpenOverlay(null);
+        Transform panel = AddDialog(new Vector2(1000f, 520f), Vector2.zero);
+        TextMeshProUGUI title = AddTitle(panel, "Easy money", 60, Tomato);
+        Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -38f), new Vector2(700f, 68f));
+        AddCashPill(panel, new Vector2(1f, 1f), new Vector2(-28f, -36f)).text = GameManager.Instance.Cash.ToString();
+        TextMeshProUGUI text = AddBody(panel, message ?? "Pretend cash for real money. Ask whoever pays before you buy.", 20, message == null ? Ink : Tomato);
+        Place(text.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -112f), new Vector2(920f, 32f));
+
+        const float width = 222f, gap = 12f;
+        float left = -(CashShop.Offers.Count - 1) * 0.5f * (width + gap);
+        for (int i = 0; i < CashShop.Offers.Count; i++)
+        {
+            CashShop.Offer offer = CashShop.Offers[i];
+            Image card = AddImage(panel, "panel", Kraft, false);
+            Place(card.rectTransform, new Vector2(0.5f, 1f), new Vector2(left + i * (width + gap), -156f), new Vector2(width, 262f));
+            // A bigger pile for a bigger pack.
+            for (int coin = 0; coin <= i * 2; coin++)
+            {
+                Image one = AddImage(card.transform, "coin", Color.white, false);
+                int row = coin < 4 ? 0 : 1, inRow = row == 0 ? Mathf.Min(4, i * 2 + 1) : i * 2 - 3;
+                Place(one.rectTransform, new Vector2(0.5f, 1f), new Vector2(((row == 0 ? coin : coin - 4) - (inRow - 1) * 0.5f) * 36f, -48f + row * 32f), new Vector2(54f, 54f));
+            }
+            TextMeshProUGUI amount = AddTitle(card.transform, "$" + offer.Pack.Cash, 42, Ink);
+            Place(amount.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -108f), new Vector2(width - 16f, 48f));
+            TextMeshProUGUI label = AddBody(card.transform, offer.Pack.Name, 19, Ink);
+            Place(label.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -156f), new Vector2(width - 16f, 28f));
+            AddButton(card.transform, offer.Price, Mustard, new Vector2(0f, 14f), new Vector2(188f, 56f), () =>
+            {
+                if (CashShop.Busy) return;
+                text.text = "Waiting for the store...";
+                text.color = Ink;
+                CashShop.Buy(offer.Pack, (say, paid) =>
+                {
+                    if (paid) Sfx.Play("cash", 0.45f);
+                    // They may have walked off meanwhile.
+                    if (text != null) ShowCash(back, say);
+                    else if (say != null) Toast(say);
+                });
+            }, 0f);
+        }
+        AddButton(panel, "Back", Paper, new Vector2(0f, 24f), new Vector2(220f, 62f), () => OpenLocker(back, null, 1f), 0.1f);
     }
 }

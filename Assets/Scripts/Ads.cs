@@ -20,7 +20,6 @@ public static class Ads
     private sealed class Ticket { public string Token = ""; }
 
     private static Offer offer;
-    private static float asked = float.NegativeInfinity;
 
     /// <summary>What one ad gives.</summary>
     public static int Gives(string kind) => kind == Cash ? offer?.Cash ?? Progress.Config.AdCash : offer?.Sugar ?? Progress.Config.AdSugar;
@@ -29,7 +28,6 @@ public static class Ads
     private static void Reset()
     {
         offer = null;
-        asked = float.NegativeInfinity;
     }
 
 #if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
@@ -39,6 +37,7 @@ public static class Ads
     private const string Platform = "android";
 #endif
     private static RewardedAd ad;
+    private static float asked = float.NegativeInfinity;
     private static bool started, starting, loading;
 
     public static bool Ready
