@@ -15,11 +15,11 @@ on:
       deploy_api:
         description: "API"
         type: boolean
-        default: false
+        default: true
       deploy_admin_web:
         description: "Admin web"
         type: boolean
-        default: false
+        default: true
       section_game:
         description: "═══════════  Game  ═══════════"
         type: choice
