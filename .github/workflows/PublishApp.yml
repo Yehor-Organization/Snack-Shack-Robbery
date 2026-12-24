@@ -113,6 +113,9 @@ jobs:
             git push
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          # The release's tag goes on now: once main has newer workflow files, GitHub won't let this robot tag an older commit.
+          TAG="v${{ steps.bump.outputs.version }}"
+          git ls-remote --exit-code origin "refs/tags/$TAG" > /dev/null || git push origin "HEAD:refs/tags/$TAG" || echo "::warning::$TAG wasn't made"
 
   # ==================================================
   # ANDROID (GOOGLE PLAY)
@@ -522,7 +525,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.version.outputs.new_version }}
-          target_commitish: ${{ needs.version.outputs.sha }}
           name: Release v${{ needs.version.outputs.new_version }}
           generate_release_notes: true
           files: dist/*
