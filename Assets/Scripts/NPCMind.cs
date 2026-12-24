@@ -91,10 +91,16 @@ public class NPCMind : NPCComponent
         thinkTimer -= Time.deltaTime;
         if (thinkTimer > 0f || Busy || wanted) return;
         thinkTimer = 1f;
+        if (!sawLook && interested && Worry < Uneasy && Away() < 4f && Vision.CanSeePlayer(transform, 5f, 140f))
+        {
+            sawLook = true;
+            string[] about = Chatter.About(SnackShack.Online.Progress.State.Worn);
+            if (about != null && Random.value < 0.6f) { Say(about); return; }
+        }
         SmallTalk();
     }
 
-    private bool IsRunningToGuard;
+    private bool IsRunningToGuard, sawLook;
 
     private void Notice(PlayerController player)
     {

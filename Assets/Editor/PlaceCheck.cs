@@ -68,6 +68,8 @@ public static class PlaceCheck
         text.Append(ride == null ? " NO GETAWAY" : " getaway " + (ride.OnFoot ? "on foot" : Touch(ride)));
         BagPickup bag = Object.FindAnyObjectByType<BagPickup>();
         text.Append(bag == null ? ", no bag" : ", bag " + Touch(bag));
+        Cosmetic prize = Object.FindAnyObjectByType<Cosmetic>();
+        if (prize != null) text.Append(", " + prize.Id + " " + Touch(prize));
 
         Shelf[] shelves = Object.FindObjectsByType<Shelf>();
         bool Stand(Shelf s) => (s.Front && Reached(Flat(s.transform.position + s.transform.forward * s.Reach), 0.7f)) || (s.Back && Reached(Flat(s.transform.position - s.transform.forward * s.Reach), 0.7f));

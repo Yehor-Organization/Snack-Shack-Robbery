@@ -383,54 +383,6 @@ public partial class GameHUD : MonoBehaviour
         if (Application.platform != RuntimePlatform.WebGLPlayer) AddButton(overlay.transform, "Quit", Paper, new Vector2(56f, 36f), new Vector2(300f, 60f), GameManager.Instance.Quit, 0.42f, Vector2.zero);
     }
 
-    /// <summary>The laptop sells gear, the wardrobe is for putting it on.</summary>
-    public void ShowGear(bool shop)
-    {
-        GameManager game = GameManager.Instance;
-        game.OpenMenu();
-        OpenOverlay(null);
-        Transform panel = AddDialog(new Vector2(1010f, 610f), Vector2.zero);
-        TextMeshProUGUI title = AddTitle(panel, shop ? "Sneaky Deals" : "Wardrobe", 60, Tomato);
-        Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(600f, 66f));
-        TextMeshProUGUI detail = AddBody(panel, shop ? "Free delivery. No questions asked." : $"You can wear {Gear.Worn} things at a time. Wearing {Gear.WornCount}.", 19, Ink);
-        Place(detail.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -98f), new Vector2(700f, 26f));
-        AddCashPill(panel, new Vector2(1f, 1f), new Vector2(-34f, -40f)).text = game.Cash.ToString();
-
-        for (int i = 0; i < Gear.All.Length; i++)
-        {
-            SnackShack.Shared.Piece piece = Gear.All[i];
-            bool owns = Gear.Owns(piece.Id), wears = Gear.Wears(piece.Id);
-            Image card = AddImage(panel, "panel", wears ? Leaf : owns ? Color.white : Kraft, false);
-            Place(card.rectTransform, new Vector2(0.5f, 1f), new Vector2((i % 3 - 1) * 314f, -138f - i / 3 * 190f), new Vector2(300f, 178f));
-            Animate(card.gameObject, 0.04f * i);
-            Image icon = AddImage(card.transform, "circle", Ink, false);
-            Place(icon.rectTransform, new Vector2(0f, 1f), new Vector2(14f, -14f), new Vector2(54f, 54f));
-            AddIcon(icon.transform, Icon(piece.Icon), 34f).color = Paper;
-            TextMeshProUGUI label = AddTitle(card.transform, piece.Name, 27, Ink);
-            label.alignment = TextAlignmentOptions.Left;
-            Place(label.rectTransform, new Vector2(0f, 1f), new Vector2(78f, -14f), new Vector2(212f, 34f));
-            TextMeshProUGUI text = AddBody(card.transform, piece.Text, 16, Ink);
-            text.alignment = TextAlignmentOptions.TopLeft;
-            Place(text.rectTransform, new Vector2(0f, 1f), new Vector2(78f, -48f), new Vector2(212f, 54f));
-
-            string action = wears ? "Take off" : owns ? "Wear" : shop ? $"Buy ${Gear.Price(piece)}" : "Sold on the laptop";
-            if (!owns && !shop)
-            {
-                TextMeshProUGUI hint = AddBody(card.transform, action, 17, Ink);
-                Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(270f, 40f));
-                continue;
-            }
-            bool can = owns || game.Cash >= Gear.Price(piece);
-            AddButton(card.transform, action, can ? Mustard : Kraft, new Vector2(0f, 12f), new Vector2(230f, 52f), () =>
-            {
-                string no = !can ? "You can't afford that yet. Time for another job!" : owns ? Gear.Toggle(piece.Id) : Gear.Buy(piece.Id);
-                if (no != null) { detail.text = no; detail.color = Tomato; return; }
-                ShowGear(shop);
-            }, 0.04f * i);
-        }
-        AddButton(panel, "Done", Mustard, new Vector2(0f, 16f), new Vector2(240f, 58f), game.EnterHome, 0.2f);
-    }
-
     /// <summary>The arcade machine.</summary>
     public void ShowArcade()
     {
@@ -834,7 +786,17 @@ public partial class GameHUD : MonoBehaviour
     {
         Mission.Objective[] loot = game.Mission.Objectives;
         const float step = 170f;
-        float x = -loot.Length * step * 0.5f;
+        float x = -(loot.Length + game.Prizes.Count) * step * 0.5f;
+
+        for (int i = 0; i < game.Prizes.Count; i++)
+        {
+            Image back = AddImage(overlay.transform, "panel", Tomato, false);
+            Place(back.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(x + (loot.Length + 1 + i) * step, 54f), new Vector2(142f, 142f));
+            AddIcon(back.transform, LockerArt.Current.Find(game.Prizes[i]).Icon, 118f);
+            TextMeshProUGUI yours = AddTitle(back.transform, "To wear!", 34, Paper);
+            Place(yours.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -22f), new Vector2(150f, 46f));
+            Animate(back.gameObject, 0.5f + i * 0.12f);
+        }
 
         for (int i = 0; i <= loot.Length; i++)
         {

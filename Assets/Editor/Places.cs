@@ -161,22 +161,26 @@ public static partial class Places
         EditorUtility.SetDirty(item);
     }
 
-    /// <summary>Photographs the model on black and on white, which gives a clean cut-out.</summary>
     private static void Icon(Item item)
+    {
+        var made = Object.Instantiate(item.Prefab);
+        made.transform.rotation = Quaternion.Euler(0f, item.ShelfTurn, 0f);
+        foreach (LODGroup g in made.GetComponentsInChildren<LODGroup>()) g.ForceLOD(0);
+        item.Icon = CutOut(made, made.GetComponentInChildren<MeshRenderer>().bounds, Quaternion.Euler(0f, 24f, 0f) * new Vector3(0f, 0.38f, 1f).normalized, "Assets/Graphics/UI/Items/" + item.name + ".png", 0.92f);
+        EditorUtility.SetDirty(item);
+    }
+
+    /// <summary>Photographs the thing on black and on white, which gives a clean cut-out. Uses it up.</summary>
+    public static Sprite CutOut(GameObject thing, Bounds b, Vector3 from, string path, float room)
     {
         const int size = 256;
         var shots = new Color[2][];
         for (int i = 0; i < 2; i++)
         {
             var studio = new PreviewRenderUtility();
-            var made = Object.Instantiate(item.Prefab);
-            studio.AddSingleGO(made);
-            made.transform.rotation = Quaternion.Euler(0f, item.ShelfTurn, 0f);
-            foreach (LODGroup g in made.GetComponentsInChildren<LODGroup>()) g.ForceLOD(0);
-            Bounds b = made.GetComponentInChildren<MeshRenderer>().bounds;
-            Vector3 from = Quaternion.Euler(0f, 24f, 0f) * new Vector3(0f, 0.38f, 1f).normalized;
+            studio.AddSingleGO(i == 0 ? Object.Instantiate(thing) : thing);
             studio.camera.orthographic = true;
-            studio.camera.orthographicSize = b.extents.magnitude * 0.92f;
+            studio.camera.orthographicSize = b.extents.magnitude * room;
             studio.camera.nearClipPlane = 0.01f;
             studio.camera.farClipPlane = 10f;
             studio.camera.transform.position = b.center + from * 3f;
@@ -185,7 +189,7 @@ public static partial class Places
             studio.camera.backgroundColor = i == 0 ? Color.black : Color.white;
             studio.ambientColor = new Color(0.55f, 0.55f, 0.55f);
             studio.lights[0].intensity = 1.5f;
-            studio.lights[0].transform.rotation = Quaternion.Euler(38f, 215f, 0f);
+            studio.lights[0].transform.rotation = Quaternion.LookRotation(-from) * Quaternion.Euler(16f, 12f, 0f);
             studio.BeginStaticPreview(new Rect(0, 0, size, size));
             studio.camera.Render();
             shots[i] = studio.EndStaticPreview().GetPixels();
@@ -198,9 +202,7 @@ public static partial class Places
             float alpha = Mathf.Clamp01(1f - ((light.r - dark.r) + (light.g - dark.g) + (light.b - dark.b)) / 3f);
             return alpha < 0.02f ? Color.clear : new Color(dark.r / alpha, dark.g / alpha, dark.b / alpha, alpha);
         }).ToArray());
-        const string folder = "Assets/Graphics/UI/Items";
-        Directory.CreateDirectory(folder);
-        string path = folder + "/" + item.name + ".png";
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
         File.WriteAllBytes(path, icon.EncodeToPNG());
         AssetDatabase.ImportAsset(path);
         var importer = (TextureImporter)AssetImporter.GetAtPath(path);
@@ -208,8 +210,7 @@ public static partial class Places
         importer.spriteImportMode = SpriteImportMode.Single;
         importer.mipmapEnabled = true;
         importer.SaveAndReimport();
-        item.Icon = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-        EditorUtility.SetDirty(item);
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
     private static void SetUpPeople()
@@ -346,6 +347,7 @@ public static partial class Places
             place.GuardPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/GameObjects/Farmer.prefab").GetComponent<NPC>();
             place.GuardName = "farmer";
         }
+        kit.Prize(scene, bag);
         Directory.CreateDirectory(Folder);
         AssetDatabase.Refresh();
         kit.Finish(Folder);

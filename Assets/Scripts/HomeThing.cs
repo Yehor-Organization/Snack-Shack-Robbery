@@ -53,8 +53,8 @@ public class HomeThing : MonoBehaviour
         switch (Kind)
         {
             case EKind.Board: hud.ShowMissions(); break;
-            case EKind.Wardrobe: hud.ShowGear(false); break;
-            case EKind.Laptop: hud.ShowGear(true); break;
+            case EKind.Wardrobe: hud.ShowLocker(SnackShack.Shared.Slot.Hat); break;
+            case EKind.Laptop: hud.ShowLocker(SnackShack.Shared.Slot.Gear); break;
             case EKind.Arcade: hud.ShowArcade(); break;
             case EKind.Fridge:
                 if (Gear.Fed) { hud.Toast("You couldn't eat another bite."); break; }

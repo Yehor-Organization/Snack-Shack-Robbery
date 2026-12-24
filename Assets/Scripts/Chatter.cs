@@ -39,6 +39,38 @@ public static class Chatter
         Snow = { "It's snowing!", "My nose is freezing.", "Perfect snowball weather." },
         Fog = { "Can't see a thing out there.", "This fog gives me the creeps." };
 
+    private static readonly System.Collections.Generic.Dictionary<string, string[]> looks = new System.Collections.Generic.Dictionary<string, string[]>
+    {
+        { "hat_beanie", new[] { "Red beanie... where have I seen that?", "Nice beanie. Very... burglar." } },
+        { "hat_top", new[] { "Good evening, your lordship.", "Fancy hat!" } },
+        { "hat_party", new[] { "Happy birthday!", "Whose party is it?" } },
+        { "hat_chef", new[] { "Compliments to the chef!", "Do you do takeaway?" } },
+        { "hat_hard", new[] { "Is something falling down?!", "Working hard or hardly working?" } },
+        { "hat_cowboy", new[] { "Howdy, partner!", "Where's your horse?" } },
+        { "hat_crown", new[] { "Your Majesty!", "Is that real gold?" } },
+        { "hat_police", new[] { "Evening, officer.", "I didn't do anything!" } },
+        { "hat_pirate", new[] { "Arrr!", "Lost your ship?" } },
+        { "hat_straw", new[] { "Good harvest this year?", "Lovely hat. Very summery." } },
+        { "face_mask", new[] { "Is it carnival already?", "I can't quite see your face..." } },
+        { "face_shades", new[] { "It's not even sunny.", "Too cool for us, huh?" } },
+        { "face_monocle", new[] { "Quite. Indeed.", "Did you lose the other half?" } },
+        { "face_goggles", new[] { "The pool's that way.", "Expecting a flood?" } },
+        { "face_star", new[] { "Are you famous?!", "Can I get a selfie?" } },
+        { "outfit_gold", new[] { "My eyes!", "Is that pyjama made of gold?" } },
+        { "outfit_space", new[] { "One small step...", "Houston, we have a customer." } },
+        { "outfit_candy", new[] { "You look delicious.", "Is it Christmas?" } },
+        { "outfit_lime", new[] { "I can see you from space.", "Very... green." } },
+        { "bag_money", new[] { "Is there money in that?", "That bag has a dollar sign on it." } },
+        { "bag_teddy", new[] { "Aww, what's the bear's name?", "Your bear is staring at me." } }
+    };
+
+    /// <summary>What people say about one of the things worn, or null.</summary>
+    public static string[] About(System.Collections.Generic.List<string> worn)
+    {
+        var known = worn.FindAll(looks.ContainsKey);
+        return known.Count == 0 ? null : looks[known[Random.Range(0, known.Count)]];
+    }
+
     /// <summary>Two people take turns, starting with the first.</summary>
     public static readonly string[][] Talks =
     {

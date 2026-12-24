@@ -51,6 +51,8 @@ public static class StoreDressing
 
     public static Material WorldFor(string model)
     {
+        // What people wear looks like the rest of them.
+        if (model == "hair_quiff" || model == "suit_space" || SnackShack.Shared.Catalog.Find(model) != null) return AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Characters/Character.mat");
         switch (model)
         {
             case "tree": case "pine": case "cherry_tree": case "cypress": case "tree_giant": case "dead_tree": return World("Trees", 0.020f, 0.030f);

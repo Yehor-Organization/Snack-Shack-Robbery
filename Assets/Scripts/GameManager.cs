@@ -127,6 +127,9 @@ public class GameManager : MonoBehaviour
         return feats;
     }
 
+    /// <summary>Things to wear taken on this job. They're only the thief's after a clean getaway.</summary>
+    public List<string> Prizes { get; } = new List<string>();
+
     /// <summary>Set once the guards have been after the player on this job.</summary>
     public bool WasSpotted { get; set; }
 
@@ -170,7 +173,7 @@ public class GameManager : MonoBehaviour
         if (State != EState.Playing) return;
 
         // Refused when the mission's scene was played by itself in the editor.
-        string no = Progress.Do(OpKinds.Pass, amount: MissionIndex);
+        string no = Progress.Do(OpKinds.Pass, amount: MissionIndex, loot: new List<string>(Prizes));
         if (no != null) Debug.Log("Not paid: " + no);
         SetState(EState.Won);
         Sfx.Win();

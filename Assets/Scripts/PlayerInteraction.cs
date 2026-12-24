@@ -58,6 +58,13 @@ public class PlayerInteraction : MonoBehaviour
             return;
         }
 
+        Cosmetic prize = hit.collider.GetComponentInParent<Cosmetic>();
+        if (prize != null)
+        {
+            if (!prize.Taken) Offer(prize.Prompt, prize.Take);
+            return;
+        }
+
         WorkerAI worker = hit.collider.GetComponentInParent<WorkerAI>();
         if (worker != null)
         {
