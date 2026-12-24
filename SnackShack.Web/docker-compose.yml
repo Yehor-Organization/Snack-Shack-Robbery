@@ -1,0 +1,27 @@
+# The game's website. Settings come from .env next to this file (see .env.example); on the server the Publish Website
+# workflow writes it.
+#
+#   docker compose up -d --build
+#
+# Its own project name, so it never touches the API's containers (they share the server and --remove-orphans).
+name: snackshackrobbery-web
+
+services:
+  web:
+    build:
+      context: .
+      # The shared site parts (AppSkeleton/Web/site): AppSkeleton is cloned next to this repository on the server
+      # (/opt/AppSkeleton; the Publish Website workflow keeps it up to date).
+      additional_contexts:
+        appskeleton: ../../AppSkeleton
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
+        NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-}
+        NEXT_PUBLIC_PLAY_STORE_URL: ${NEXT_PUBLIC_PLAY_STORE_URL:-}
+        NEXT_PUBLIC_APP_STORE_URL: ${NEXT_PUBLIC_APP_STORE_URL:-}
+        NEXT_PUBLIC_MAC_STORE_URL: ${NEXT_PUBLIC_MAC_STORE_URL:-}
+        NEXT_PUBLIC_MS_STORE_URL: ${NEXT_PUBLIC_MS_STORE_URL:-}
+    restart: unless-stopped
+    # Plain HTTP on every interface; the reverse proxy terminates TLS in front of it.
+    ports:
+      - "${WEB_PORT:-8098}:80"

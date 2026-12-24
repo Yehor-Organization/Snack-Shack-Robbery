@@ -1,7 +1,7 @@
 name: Publish
 
 # One run publishes whatever is ticked. Each part's work is in its own workflow (Tests.yml, PublishApi.yml,
-# PublishAdminWeb.yml, PublishApp.yml), which also run by themselves. The admin web's Deployments screen runs these too.
+# PublishAdminWeb.yml, PublishWeb.yml, PublishApp.yml), which also run by themselves. The admin web's Deployments screen runs these too.
 permissions:
   contents: write
 
@@ -20,6 +20,10 @@ on:
         description: "Admin web"
         type: boolean
         default: true
+      deploy_web:
+        description: "Website"
+        type: boolean
+        default: false
       section_game:
         description: "═══════════  Game  ═══════════"
         type: choice
@@ -72,6 +76,11 @@ jobs:
   deploy-admin-web:
     if: ${{ inputs.deploy_admin_web }}
     uses: ./.github/workflows/PublishAdminWeb.yml
+    secrets: inherit
+
+  deploy-web:
+    if: ${{ inputs.deploy_web }}
+    uses: ./.github/workflows/PublishWeb.yml
     secrets: inherit
 
   publish-app:

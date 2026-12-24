@@ -1,0 +1,87 @@
+/* The game's colours (GameHUD.cs) on the same warm dark ground as the admin web. Everything else (layout, buttons, cards,
+   text pages) is the shared site kit's: src/kit/site.css, imported in layout.tsx before this file. */
+:root {
+  --bg: #14100d;
+  --surface: #1e1814;
+  --surface-2: #28201b;
+  --surface-3: #342a23;
+  --stroke: #3d3129;
+
+  --text: #fbf4e6;
+  --text-2: #c4b5a2;
+  --text-3: #9a8b7d;
+
+  --accent: #f2b32b;
+  --accent-soft: #3a2c10;
+  --accent-gradient: linear-gradient(#e23b2e, #e23b2e);
+  --success: #7ab85c;
+
+  /* The game's own: ink on paper, like its signs and notes. */
+  --ink: #2a1c14;
+  --paper: #fff3d6;
+  --mustard: #f2b32b;
+  --tomato: #e23b2e;
+  --leaf: #7ab85c;
+  --sea: #2c7a8c;
+  --cork: #b98250;
+}
+
+h1,
+h2,
+.poster {
+  font-family: var(--font-snack), "Open Sans", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* Buttons like the game's: flat, with an ink edge. */
+.btn {
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+}
+
+.btn-primary {
+  background: var(--mustard);
+  color: var(--ink);
+}
+
+.btn-secondary {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* The name is long: keep the header on one line on phones. */
+header .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  header .btn {
+    padding: 0 12px;
+  }
+
+  header a:first-child {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  header .container {
+    gap: 10px;
+  }
+}
+
+.prose h2 {
+  font-size: 26px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--mustard);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

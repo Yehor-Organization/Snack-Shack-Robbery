@@ -1,0 +1,28 @@
+{
+  "name": "snackshackrobbery-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "kit": "node scripts/kit.mjs site",
+    "postinstall": "node scripts/kit.mjs site",
+    "predev": "node scripts/kit.mjs site",
+    "dev": "next dev",
+    "prebuild": "node scripts/kit.mjs site",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.3",
+    "typescript": "^6.0.3"
+  }
+}
