@@ -1079,7 +1079,13 @@ public partial class GameHUD : MonoBehaviour
 
         TextMeshProUGUI text = AddTitle(image.transform, label, 34, Ink);
         Stretch(text.rectTransform);
-        text.rectTransform.offsetMin = new Vector2(0f, 6f);
+        text.rectTransform.offsetMin = new Vector2(16f, 6f);
+        text.rectTransform.offsetMax = new Vector2(-16f, 0f);
+        // A long label gets smaller instead of being cut off.
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 16f;
+        text.fontSizeMax = 34f;
         return button;
     }
 

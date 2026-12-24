@@ -32,7 +32,7 @@ public partial class GameHUD
         bool create = form == EForm.Create, verify = form == EForm.Verify, forgot = form == EForm.Forgot, reset = form == EForm.Reset;
 
         bool others = form == EForm.SignIn && BrowserLogin.Providers.Count > 0;
-        Transform panel = AddDialog(new Vector2(560f, others ? 636f : 560f), Vector2.zero);
+        Transform panel = AddDialog(new Vector2(560f, others ? 636f : create ? 628f : 560f), Vector2.zero);
         TextMeshProUGUI title = AddTitle(panel, create ? "Join the gang" : verify ? "Check your email" : forgot || reset ? "New password" : "Who goes there?", 58, Tomato);
         Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -46f), new Vector2(500f, 66f));
         string says = create ? "Your loot is saved online, so you never lose it."
@@ -44,10 +44,12 @@ public partial class GameHUD
         Place(text.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -114f), new Vector2(500f, 56f));
 
         float y = -182f;
-        TMP_InputField address = null, code = null, password = null;
+        TMP_InputField address = null, code = null, password = null, again = null;
         if (!verify && !reset) { address = AddField(panel, "Email", y, TMP_InputField.ContentType.EmailAddress); address.text = email; y -= 68f; }
         if (verify || reset) { code = AddField(panel, "Code", y, TMP_InputField.ContentType.IntegerNumber); y -= 68f; }
         if (!verify && !forgot) { password = AddField(panel, reset || create ? "New password" : "Password", y, TMP_InputField.ContentType.Password); y -= 68f; }
+        // Typed twice, because a typo would lock them out.
+        if (create) { again = AddField(panel, "Same password again", y, TMP_InputField.ContentType.Password); y -= 68f; }
 
         TextMeshProUGUI message = AddBody(panel, note ?? "", 18, Tomato);
         Place(message.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, y + 2f), new Vector2(500f, 48f));
@@ -60,6 +62,7 @@ public partial class GameHUD
             if (address != null && !at.Contains("@")) { message.text = "Type your email address."; return; }
             if (code != null && digits.Length == 0) { message.text = "Type the code from the email."; return; }
             if (password != null && secret.Length == 0) { message.text = "Type a password."; return; }
+            if (again != null && again.text != secret) { message.text = "The passwords don't match."; return; }
             busy = true;
             message.text = "One moment...";
             string error = form switch
@@ -74,7 +77,8 @@ public partial class GameHUD
             if (panel == null) return;
             if (error != null) { message.text = error; return; }
             if (forgot) ShowForm(EForm.Reset, at, null);
-            else if (create) ShowForm(EForm.Verify, at, await Account.SendCode());
+            // The server may not want a code: an email rule in the web admin says so.
+            else if (create && !Account.Session.EmailVerified) ShowForm(EForm.Verify, at, await Account.SendCode());
             else Enter();
         }
 
@@ -89,8 +93,8 @@ public partial class GameHUD
                     BrowserLogin.Go(provider, false);
                 });
             else AskProviders();
-            AddButton(panel, "New here?", Paper, new Vector2(-138f, 28f), new Vector2(184f, 56f), () => ShowForm(EForm.Create, address.text, null), 0.14f);
-            AddButton(panel, "Lost password", Paper, new Vector2(97f, 28f), new Vector2(266f, 56f), () => ShowForm(EForm.Forgot, address.text, null), 0.17f);
+            AddButton(panel, "New here?", Paper, new Vector2(-146f, 28f), new Vector2(188f, 56f), () => ShowForm(EForm.Create, address.text, null), 0.14f);
+            AddButton(panel, "Forgot password?", Paper, new Vector2(102f, 28f), new Vector2(276f, 56f), () => ShowForm(EForm.Forgot, address.text, null), 0.17f);
         }
         else if (verify)
         {
@@ -106,6 +110,7 @@ public partial class GameHUD
         var fields = panel.gameObject.AddComponent<FieldKeys>();
         fields.Fields = panel.GetComponentsInChildren<TMP_InputField>();
         fields.Submit = Go;
+        panel.gameObject.AddComponent<KeyboardLift>().Fields = fields.Fields;
     }
 
     /// <summary>One button for each sign-in that's on.</summary>
@@ -266,6 +271,8 @@ public partial class GameHUD
         field.placeholder = hint;
         field.contentType = type;
         field.characterLimit = 200;
+        // The form itself stays in sight above the keyboard, so the phone's own text box isn't needed.
+        field.shouldHideMobileInput = true;
         field.customCaretColor = true;
         field.caretColor = Ink;
         field.caretWidth = 2;
