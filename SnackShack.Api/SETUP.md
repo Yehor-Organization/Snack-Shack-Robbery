@@ -56,6 +56,8 @@ Two addresses point at the server, and its reverse proxy (HTTPS) passes them on:
 
 In AdMob, the rewarded ad unit's server-side verification URL is `https://api.<domain>/api/ads/reward`.
 
+The game shows no ads until both the variable and the ad unit are set. Before the first release with ads, tick "contains ads" and fill in the advertising ID and data safety forms in Play Console, and make a consent message in AdMob (Privacy & messaging) for players in Europe.
+
 In Play Console, the cash packs are one-time products with the ids `cash_small`, `cash_medium`, `cash_large` and
 `cash_huge`.
 

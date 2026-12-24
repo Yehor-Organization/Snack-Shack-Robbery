@@ -333,9 +333,8 @@ public partial class GameHUD : MonoBehaviour
 
         bool ad = Ads.Ready;
         if (ad)
-            AddButton(panel, "Watch an ad  +1", Leaf, new Vector2(0f, 98f), new Vector2(360f, 66f), () => Ads.Show(earned =>
+            AddButton(panel, "Watch an ad  +" + Ads.Gives(Ads.Sugar), Leaf, new Vector2(0f, 98f), new Vector2(360f, 66f), () => Ads.Show(Ads.Sugar, earned =>
             {
-                if (earned) SnackShack.Online.Progress.GiveHere(0, SnackShack.Online.Progress.Config.AdSugar);
                 if (earned) game.StartMission(mission); else ShowNoSugar(mission);
             }), 0.1f);
         AddButton(panel, "Try again", Mustard, new Vector2(-140f, 22f), new Vector2(260f, 62f), () => game.StartMission(mission), 0.14f);
@@ -352,7 +351,7 @@ public partial class GameHUD : MonoBehaviour
         float until = Time.unscaledTime + 5f;
         TextMeshProUGUI text = AddBody(overlay.transform, "", 26, Paper);
         Place(text.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -30f), new Vector2(800f, 40f));
-        Live(text, () => Time.unscaledTime < until ? "Your sugar is ready in " + Mathf.CeilToInt(until - Time.unscaledTime) : "Done! Take your sugar.");
+        Live(text, () => Time.unscaledTime < until ? "Your reward is ready in " + Mathf.CeilToInt(until - Time.unscaledTime) : "Done! Take your reward.");
         AddButton(overlay.transform, "Close", Mustard, new Vector2(0f, 60f), new Vector2(240f, 62f), () => done(Time.unscaledTime >= until), 0.1f);
     }
 
@@ -727,6 +726,8 @@ public partial class GameHUD : MonoBehaviour
             RefreshMusic();
         }, 0.15f, new Vector2(1f, 1f));
         RefreshMusic();
+
+        if (Ads.HasPrivacyOptions) AddButton(panel, "Ad privacy", Paper, new Vector2(0f, -44f), new Vector2(230f, 56f), Ads.ShowPrivacyOptions, 0.18f);
 
         bool account = SnackShack.Online.Server.On && SnackShack.Online.Account.SignedIn;
         if (account) AddButton(panel, "Account", Paper, new Vector2(-125f, 26f), new Vector2(230f, 66f), () => ShowAccount(back), 0.17f);

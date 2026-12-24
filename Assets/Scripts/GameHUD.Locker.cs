@@ -119,6 +119,12 @@ public partial class GameHUD
         }
         list.anchoredPosition = new Vector2(0f, (1f - scrolled) * Mathf.Max(0f, list.sizeDelta.y - 424f));
 
+        if (Ads.Ready)
+            AddButton(panel, "Watch an ad  +$" + Ads.Gives(Ads.Cash), Leaf, new Vector2(-262f, 24f), new Vector2(330f, 62f), () => Ads.Show(Ads.Cash, earned =>
+            {
+                if (earned) Sfx.Play("cash", 0.45f);
+                OpenLocker(slot, earned ? $"${Ads.Gives(Ads.Cash)} for you. Easier than stealing!" : null, 1f);
+            }), 0.1f, new Vector2(1f, 0f));
         AddButton(panel, "Done", Mustard, new Vector2(-28f, 24f), new Vector2(220f, 62f), game.EnterHome, 0.1f, new Vector2(1f, 0f));
     }
 }

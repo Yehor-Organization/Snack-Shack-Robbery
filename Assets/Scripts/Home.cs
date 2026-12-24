@@ -47,6 +47,7 @@ public class Home : MonoBehaviour
         introSeen = !signIn;
         Thief.SetActive(IsIntro);
         // The sofa is in the way of a bag.
+        Ads.Prepare();
         ThiefLook.Dress(Thief, SnackShack.Online.Progress.State.Worn, false);
         if (signIn) GameHUD.Instance.ShowSignIn();
         else if (IsIntro) GameHUD.Instance.ShowTitle();
