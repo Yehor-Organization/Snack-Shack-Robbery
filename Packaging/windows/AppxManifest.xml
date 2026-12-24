@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Microsoft Store package around the Windows game. The words in capitals are filled in by Packaging/windows/pack.ps1. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap rescap">
+  <Identity Name="PACKAGE_NAME" Publisher="PUBLISHER_ID" Version="0.0.0.0" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>DISPLAY_NAME</DisplayName>
+    <PublisherDisplayName>PUBLISHER_NAME</PublisherDisplayName>
+    <Logo>StoreAssets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+  <Applications>
+    <Application Id="Game" Executable="Snack-Shack-Robbery.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="DISPLAY_NAME" Description="Sneak in, fill your bag and get away." BackgroundColor="transparent"
+                          Square150x150Logo="StoreAssets\Square150x150Logo.png" Square44x44Logo="StoreAssets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="StoreAssets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- Signing in with Google, Apple or Microsoft comes back from the browser through this. -->
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="snackshack-auth" />
+        </uap:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

@@ -1,0 +1,121 @@
+name: Publish API
+
+on:
+  workflow_dispatch:
+  # Publish.yml calls this as a reusable workflow (its deploy-api job).
+  workflow_call:
+
+# contents: write to tag what was deployed (the admin web's Deployments screen reads the tags).
+permissions:
+  contents: write
+
+jobs:
+  deploy-api:
+    runs-on: ubuntu-latest
+
+    # Only deploy from the main branch
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      # Keys that are whole files go into the one-line .env base64-encoded. Without one, that store's purchases just can't be
+      # checked.
+      - name: Prepare the stores' keys
+        id: prepare_keys
+        env:
+          GOOGLE_PLAY: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+          APP_STORE: ${{ secrets.APPSTORE_IAP_PRIVATE_KEY }}
+        run: |
+          pass() {
+            [ -n "$2" ] || { echo "$1 isn't set: its purchases can't be checked."; return; }
+            b64=$(printf '%s' "$2" | base64 -w0)
+            echo "::add-mask::$b64"
+            echo "$3=$b64" >> "$GITHUB_OUTPUT"
+          }
+          pass SERVICE_ACCOUNT_JSON "$GOOGLE_PLAY" google_play_b64
+          pass APPSTORE_IAP_PRIVATE_KEY "$APP_STORE" app_store_b64
+
+      # The deploy itself is AppSkeleton's, the same for every app (AppSkeleton/.github/actions/deploy-server): the
+      # newest commit on main, AppSkeleton next to the checkout on the server, the .env below, docker compose, a wait for
+      # it to answer, and the release tag. AppSkeleton is private: checked out with REPO_TOKEN.
+      - name: Check out AppSkeleton's deploy actions
+        uses: actions/checkout@v6
+        with:
+          repository: YehorSkudilov/AppSkeleton
+          token: ${{ secrets.REPO_TOKEN }}
+          path: AppSkeleton
+          sparse-checkout: .github/actions
+
+      - name: Deploy the API
+        uses: ./AppSkeleton/.github/actions/deploy-server
+        with:
+          part: API
+          target: api
+          server-dir: /opt/Snack-Shack-Robbery
+          project: SnackShack.Api
+          lock: snackshackrobbery
+          service: api
+          port-key: API_PORT
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          repo-token: ${{ secrets.REPO_TOKEN }}
+          # The API's settings: its .env (see SnackShack.Api/.env.example).
+          env-file: |
+            # Logging
+            Logging__LogLevel__Default=Information
+            Logging__LogLevel__Microsoft.AspNetCore=Warning
+
+            # Postgres: accounts, players' games and everything else (docker-compose.yml's db service, which only the API reaches)
+            POSTGRES_USER=${{ vars.POSTGRES_USER || 'snackshackrobbery' }}
+            POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
+            POSTGRES_DB=${{ vars.POSTGRES_DB || 'snackshackrobbery' }}
+
+            # Web admin: accounts made SuperAdmin (comma-separated; create the account in the web admin, then verify the email)
+            Admin__BootstrapEmails=${{ vars.ADMIN_BOOTSTRAP_EMAILS }}
+
+            # Email for the verification and password reset codes. Without it nobody can verify an email, so nobody can
+            # reset a password or get into the web admin.
+            Smtp__Host=${{ vars.SMTP_HOST }}
+            Smtp__Port=${{ vars.SMTP_PORT || '587' }}
+            Smtp__Username=${{ vars.SMTP_USERNAME }}
+            Smtp__Password=${{ secrets.SMTP_PASSWORD }}
+            Smtp__FromAddress=${{ vars.SMTP_FROM_ADDRESS }}
+            Smtp__FromName=Snack Shack Robbery
+
+            # Signs the sign-in tokens (at least 32 characters). Unset: a key kept in the data volume.
+            Jwt__SigningKey=${{ secrets.JWT_SIGNING_KEY }}
+
+            # Sign-in with Google, Apple and Microsoft, in the game and on the web admin, each off while its variable is empty.
+            Google__ClientId=${{ vars.GOOGLE_WEB_CLIENT_ID }}
+            Apple__ClientIds=${{ vars.APPLE_SIGNIN_SERVICES_ID }}
+            Apple__ServicesId=${{ vars.APPLE_SIGNIN_SERVICES_ID }}
+            Microsoft__ClientId=${{ vars.MICROSOFT_SIGNIN_CLIENT_ID }}
+
+            # Cash packs (turned on on the web admin's Settings). Each store's purchases are checked once its settings are
+            # here; unset, nothing else changes. Google Play uses the same key as the uploads.
+            GooglePlay__ServiceAccountJsonBase64=${{ steps.prepare_keys.outputs.google_play_b64 }}
+            GooglePlay__PackageName=com.yehorskudilov.snackshackrobbery
+            AppStore__BundleId=com.yehorskudilov.snackshackrobbery
+            AppStore__IssuerId=${{ secrets.APPSTORE_IAP_ISSUER_ID }}
+            AppStore__KeyId=${{ secrets.APPSTORE_IAP_KEY_ID }}
+            AppStore__PrivateKey=${{ steps.prepare_keys.outputs.app_store_b64 }}
+            MicrosoftStore__TenantId=${{ secrets.AZURE_AD_TENANT_ID }}
+            MicrosoftStore__ClientId=${{ secrets.AZURE_AD_CLIENT_ID }}
+            MicrosoftStore__ClientSecret=${{ secrets.AZURE_AD_CLIENT_SECRET }}
+
+            # The sites allowed to call the API from a browser: the web admin
+            Cors__AllowedOrigins=${{ vars.ADMIN_WEB_URL }}
+
+            # Web admin's Deployments tab: runs this repository's workflows. AUTO_PRIVATE true would make the repository public
+            # while they run.
+            # A token of a repository admin (see SnackShack.Api/.env.example). Unset turns the tab off.
+            Deployments__GitHubToken=${{ secrets.SERVER_GITHUB_TOKEN }}
+            Deployments__Repository=${{ github.repository }}
+            Deployments__AutoPrivate=${{ vars.DEPLOYMENTS_AUTO_PRIVATE || 'false' }}
+
+            # Rate limits: requests a minute per player, and sign-in, sign-up and emailed-code attempts
+            RateLimiting__PerMinute=60
+            RateLimiting__AuthPerMinute=10
+
+            # Host-side port the reverse proxy forwards to (consumed by docker-compose.yml)
+            API_PORT=${{ vars.API_PORT || '8094' }}

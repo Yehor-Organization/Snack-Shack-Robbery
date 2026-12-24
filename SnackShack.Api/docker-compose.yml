@@ -1,0 +1,56 @@
+# The SnackShack API and its database. Settings come from .env next to this file (copy .env.example); on the server the
+# Publish API workflow writes it. Accounts, players' games and
+# everything else are in Postgres (the db service, which only the API reaches).
+#
+#   docker compose up -d --build
+name: snackshackrobbery
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: SnackShack.Api/Dockerfile
+      # The admin's shared server parts (AppSkeleton.Server): AppSkeleton is cloned next to this repository on the server
+      # (/opt/AppSkeleton; the Publish API workflow keeps it up to date).
+      additional_contexts:
+        appskeleton: ../../AppSkeleton
+    restart: unless-stopped
+    # Plain HTTP on every interface; the reverse proxy terminates TLS in front of it.
+    ports:
+      - "${API_PORT:-8094}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__Default=Host=db;Port=5432;Database=${POSTGRES_DB:-snackshackrobbery};Username=${POSTGRES_USER:-snackshackrobbery};Password=${POSTGRES_PASSWORD}
+      # The proxy reaches the container through Docker's bridge network, so trust X-Forwarded-* from there;
+      # otherwise every client shares the proxy's IP for rate limiting.
+      - ReverseProxy__KnownNetworks=172.16.0.0/12
+      - Data__Path=/data
+    volumes:
+      - api_data:/data
+
+  # The accounts, their sessions and the web admin's roles. No published port: only the API reaches it, over the compose
+  # network (Host=db). For an API run outside Docker,
+  # docker compose -f docker-compose.yml -f docker-compose.local.yml up -d db opens it on 127.0.0.1:5432.
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-snackshackrobbery}
+      POSTGRES_USER: ${POSTGRES_USER:-snackshackrobbery}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is not set}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-snackshackrobbery} -d ${POSTGRES_DB:-snackshackrobbery}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  api_data:
+  postgres_data:

@@ -1,0 +1,70 @@
+name: Unity build
+description: >
+  Builds the game for one platform from the commit the version job made. Writes the server's address and the public ids
+  the game needs (Assets/Resources/Online.json) first.
+
+inputs:
+  platform:
+    description: "Unity's build target"
+    required: true
+  version:
+    required: true
+  version-code:
+    required: true
+  config:
+    description: "What the game needs to know, as JSON: public values only, they can be read out of the game"
+    required: true
+  unity-license:
+    required: true
+  unity-email:
+    required: true
+  unity-password:
+    required: true
+  keystore-base64:
+    default: ""
+  keystore-pass:
+    default: ""
+  keyalias-name:
+    default: ""
+  keyalias-pass:
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Free disk space
+      uses: jlumbroso/free-disk-space@v1.3.1
+
+    - name: Write the game's settings
+      shell: bash
+      env:
+        CONFIG: ${{ inputs.config }}
+      run: |
+        echo "$CONFIG" | jq -e . > Assets/Resources/Online.json
+        [ -n "$(jq -r .api Assets/Resources/Online.json)" ] || echo "::warning::API_BASE_URL isn't set: this build has no accounts, ads or cash packs."
+
+    - name: Build with Unity
+      uses: game-ci/unity-builder@v4
+      with:
+        targetPlatform: ${{ inputs.platform }}
+        # Unity 6000.7 editor images are only published as generation 4 (the action defaults to 3)
+        containerRegistryImageVersion: 4
+        buildName: Snack-Shack-Robbery
+        buildsPath: build
+        # Assets/Resources/Online.json was just written.
+        allowDirtyBuild: true
+        androidExportType: androidAppBundle
+        androidVersionCode: ${{ inputs.version-code }}
+        versioning: Custom
+        version: ${{ inputs.version }}
+        androidSymbolType: none
+        androidKeystoreName: user.keystore
+        androidKeystoreBase64: ${{ inputs.keystore-base64 }}
+        androidKeystorePass: ${{ inputs.keystore-pass }}
+        androidKeyaliasName: ${{ inputs.keyalias-name }}
+        androidKeyaliasPass: ${{ inputs.keyalias-pass }}
+        customParameters: -buildNumber ${{ inputs.version-code }}
+      env:
+        UNITY_LICENSE: ${{ inputs.unity-license }}
+        UNITY_EMAIL: ${{ inputs.unity-email }}
+        UNITY_PASSWORD: ${{ inputs.unity-password }}

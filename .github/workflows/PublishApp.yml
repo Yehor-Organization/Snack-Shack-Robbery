@@ -1,0 +1,528 @@
+name: Publish Game
+
+# One run raises the version, builds the ticked platforms from that commit and uploads each to its store. The Unity
+# builds run on Linux; Windows and Apple packaging needs a runner of its own, so those are two jobs (unity-*, build-*).
+# Publish.yml calls this, and the admin web's Deployments screen runs it.
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_bump:
+        description: "Version bump"
+        required: true
+        default: x.x.1
+        type: choice
+        options: [none, x.x.1, x.1.0, 1.0.0]
+      release_channel:
+        description: "Google Play release channel"
+        required: true
+        default: internal
+        type: choice
+        options: [internal, alpha, beta, production]
+      publish_android:
+        description: "Android (Google Play)"
+        type: boolean
+        default: true
+      publish_windows:
+        description: "Windows (Microsoft Store)"
+        type: boolean
+        default: false
+      publish_ios:
+        description: "iOS (TestFlight)"
+        type: boolean
+        default: false
+      publish_macos:
+        description: "macOS (Mac App Store / TestFlight)"
+        type: boolean
+        default: false
+      publish_downloads:
+        description: "Windows, Linux and web downloads (GitHub release)"
+        type: boolean
+        default: false
+  # The same inputs for Publish.yml; reusable workflows have no choice type.
+  workflow_call:
+    inputs:
+      version_bump: { type: string, default: x.x.1 }
+      release_channel: { type: string, default: internal }
+      publish_android: { type: boolean, default: true }
+      publish_windows: { type: boolean, default: false }
+      publish_ios: { type: boolean, default: false }
+      publish_macos: { type: boolean, default: false }
+      publish_downloads: { type: boolean, default: false }
+
+env:
+  BUNDLE_ID: com.yehorskudilov.snackshackrobbery
+  # Public values the game is built with (repository variables). No secrets: anyone can read them out of the game.
+  GAME_CONFIG: >-
+    {"api": ${{ toJSON(vars.API_BASE_URL || '') }},
+    "admobAndroid": ${{ toJSON(vars.ADMOB_ANDROID_APP_ID || '') }},
+    "admobIos": ${{ toJSON(vars.ADMOB_IOS_APP_ID || '') }}}
+
+jobs:
+  # ==================================================
+  # VERSION BUMP
+  # ==================================================
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      new_version: ${{ steps.bump.outputs.version }}
+      version_code: ${{ steps.bump.outputs.version_code }}
+      # What every platform builds from, and what its release tag goes on.
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - name: Check a platform is ticked
+        if: ${{ !inputs.publish_android && !inputs.publish_windows && !inputs.publish_ios && !inputs.publish_macos && !inputs.publish_downloads }}
+        run: |
+          echo "::error::Tick at least one platform"
+          exit 1
+
+      - uses: actions/checkout@v6
+
+      - name: Bump Unity's version and Android's version code
+        id: bump
+        env:
+          MODE: ${{ inputs.version_bump }}
+        run: |
+          FILE="ProjectSettings/ProjectSettings.asset"
+          CURRENT=$(grep -m1 "bundleVersion:" "$FILE" | awk '{print $2}' | tr -d '\r')
+          CODE=$(grep -m1 "AndroidBundleVersionCode:" "$FILE" | awk '{print $2}' | tr -d '\r')
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
+          case "$MODE" in
+            x.x.1) PATCH=$((PATCH + 1)) ;;
+            x.1.0) MINOR=$((MINOR + 1)); PATCH=0 ;;
+            1.0.0) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+            none) ;;
+            *) echo "::error::Unknown version bump $MODE"; exit 1 ;;
+          esac
+          [ "$MODE" = none ] || CODE=$((CODE + 1))
+          NEW="$MAJOR.$MINOR.$PATCH"
+          sed -i -E "s/^(\s*bundleVersion:) [^\r]*/\1 $NEW/; s/^(\s*AndroidBundleVersionCode:) [^\r]*/\1 $CODE/" "$FILE"
+          echo "Version $NEW (code $CODE)"
+          echo "version=$NEW" >> "$GITHUB_OUTPUT"
+          echo "version_code=$CODE" >> "$GITHUB_OUTPUT"
+
+      - name: Commit the version
+        id: commit
+        run: |
+          if ! git diff --quiet; then
+            git config user.name github-actions
+            git config user.email github-actions@github.com
+            git commit -qam "chore: bump version to ${{ steps.bump.outputs.version }} (${{ steps.bump.outputs.version_code }})"
+            git push
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # ==================================================
+  # ANDROID (GOOGLE PLAY)
+  # ==================================================
+  build-android:
+    needs: version
+    if: ${{ inputs.publish_android }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+
+      - uses: ./.github/actions/unity-build
+        with:
+          platform: Android
+          version: ${{ needs.version.outputs.new_version }}
+          version-code: ${{ needs.version.outputs.version_code }}
+          config: ${{ env.GAME_CONFIG }}
+          unity-license: ${{ secrets.UNITY_LICENSE }}
+          unity-email: ${{ secrets.UNITY_EMAIL }}
+          unity-password: ${{ secrets.UNITY_PASSWORD }}
+          keystore-base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          keystore-pass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          keyalias-name: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          keyalias-pass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-aab
+          path: build/Android/Snack-Shack-Robbery.aab
+          if-no-files-found: error
+
+      # With an open policy issue Play won't send a release for review by itself. It's then uploaded again to be sent by
+      # hand; the first try saved nothing, so the same version code can go up again.
+      - name: Upload to Google Play
+        id: play
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.BUNDLE_ID }}
+          releaseFiles: build/Android/Snack-Shack-Robbery.aab
+          tracks: ${{ inputs.release_channel }}
+          status: completed
+
+      - name: Upload to Google Play, to send for review by hand
+        if: steps.play.outcome == 'failure'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.BUNDLE_ID }}
+          releaseFiles: build/Android/Snack-Shack-Robbery.aab
+          tracks: ${{ inputs.release_channel }}
+          status: completed
+          changesNotSentForReview: true
+
+      - name: Say that it waits to be sent
+        if: steps.play.outcome == 'failure'
+        run: echo "::warning::Uploaded to Google Play, but not sent for review. Send it in the Play Console (Publishing overview)."
+
+      - uses: ./.github/actions/release-tag
+        with:
+          target: android
+          sha: ${{ needs.version.outputs.sha }}
+          version: ${{ needs.version.outputs.new_version }}+${{ needs.version.outputs.version_code }}
+
+  # ==================================================
+  # WINDOWS (MICROSOFT STORE)
+  # ==================================================
+  unity-windows:
+    needs: version
+    if: ${{ inputs.publish_windows || inputs.publish_downloads }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: ./.github/actions/unity-build
+        with:
+          platform: StandaloneWindows64
+          version: ${{ needs.version.outputs.new_version }}
+          version-code: ${{ needs.version.outputs.version_code }}
+          config: ${{ env.GAME_CONFIG }}
+          unity-license: ${{ secrets.UNITY_LICENSE }}
+          unity-email: ${{ secrets.UNITY_EMAIL }}
+          unity-password: ${{ secrets.UNITY_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-game
+          path: build/StandaloneWindows64
+          if-no-files-found: error
+
+  build-windows:
+    needs: [version, unity-windows]
+    if: ${{ inputs.publish_windows }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-game
+          path: game
+
+      # The Store only takes a package with the identity reserved in Partner Center (the app's Product identity page).
+      - name: Pack for the Microsoft Store
+        shell: pwsh
+        env:
+          NAME: ${{ vars.MSSTORE_PACKAGE_NAME }}
+          PUBLISHER: ${{ vars.MSSTORE_PUBLISHER }}
+          PUBLISHER_NAME: ${{ vars.MSSTORE_PUBLISHER_DISPLAY_NAME }}
+          DISPLAY_NAME: ${{ vars.MSSTORE_DISPLAY_NAME || 'Snack Shack Robbery' }}
+        run: |
+          foreach ($name in "NAME", "PUBLISHER", "PUBLISHER_NAME") {
+            if (-not [Environment]::GetEnvironmentVariable($name)) { throw "Set the variables MSSTORE_PACKAGE_NAME, MSSTORE_PUBLISHER and MSSTORE_PUBLISHER_DISPLAY_NAME" }
+          }
+          $game = (Get-ChildItem game -Recurse -Filter Snack-Shack-Robbery.exe | Select-Object -First 1).DirectoryName
+          ./Packaging/windows/pack.ps1 -Game $game -Version "${{ needs.version.outputs.new_version }}" -Name $env:NAME -Publisher $env:PUBLISHER -PublisherName $env:PUBLISHER_NAME -DisplayName $env:DISPLAY_NAME -Out "$pwd/Snack-Shack-Robbery.msix"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-msix
+          path: Snack-Shack-Robbery.msix
+
+      # A Microsoft Entra app added in Partner Center (User management > Microsoft Entra applications, Manager role).
+      # The app's very first submission has to be made by hand in Partner Center.
+      - uses: microsoft/setup-msstore-cli@v1
+      - name: Upload to the Microsoft Store
+        shell: pwsh
+        env:
+          TENANT: ${{ secrets.AZURE_AD_TENANT_ID }}
+          SELLER: ${{ secrets.MSSTORE_SELLER_ID }}
+          CLIENT: ${{ secrets.AZURE_AD_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.AZURE_AD_CLIENT_SECRET }}
+          PRODUCT: ${{ vars.MSSTORE_PRODUCT_ID }}
+        run: |
+          msstore reconfigure --tenantId $env:TENANT --sellerId $env:SELLER --clientId $env:CLIENT --clientSecret $env:CLIENT_SECRET
+          if ($LASTEXITCODE -ne 0) { throw "msstore reconfigure failed" }
+          msstore publish Snack-Shack-Robbery.msix -id $env:PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw "msstore publish failed" }
+
+      - uses: ./.github/actions/release-tag
+        with:
+          target: windows
+          sha: ${{ needs.version.outputs.sha }}
+          version: ${{ needs.version.outputs.new_version }}+${{ needs.version.outputs.version_code }}
+
+  # ==================================================
+  # IOS (TESTFLIGHT)
+  # ==================================================
+  unity-ios:
+    needs: version
+    if: ${{ inputs.publish_ios }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: ./.github/actions/unity-build
+        with:
+          platform: iOS
+          version: ${{ needs.version.outputs.new_version }}
+          version-code: ${{ needs.version.outputs.version_code }}
+          config: ${{ env.GAME_CONFIG }}
+          unity-license: ${{ secrets.UNITY_LICENSE }}
+          unity-email: ${{ secrets.UNITY_EMAIL }}
+          unity-password: ${{ secrets.UNITY_PASSWORD }}
+      # As a tar: artifacts lose which files may be run.
+      - run: tar -cf xcode.tar -C build/iOS .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-xcode
+          path: xcode.tar
+
+  build-ios:
+    needs: [version, unity-ios]
+    if: ${{ inputs.publish_ios }}
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-xcode
+      - name: Unpack the Xcode project
+        id: project
+        run: |
+          mkdir xcode && sudo tar -xf xcode.tar -C xcode && sudo chown -R "$USER" xcode && rm xcode.tar
+          DIR=$(dirname "$(find xcode -maxdepth 3 -name Unity-iPhone.xcodeproj | head -1)")
+          find "$DIR" \( -name '*.sh' -o -name 'usymtool*' \) -exec chmod +x {} +
+          # Only HTTPS, which needs no export papers; without this every build waits for that question.
+          plutil -replace ITSAppUsesNonExemptEncryption -bool NO "$DIR/Info.plist"
+          if [ -f "$DIR/Podfile" ]; then (cd "$DIR" && pod install) && echo "open=-workspace $DIR/Unity-iPhone.xcworkspace" >> "$GITHUB_OUTPUT"
+          else echo "open=-project $DIR/Unity-iPhone.xcodeproj" >> "$GITHUB_OUTPUT"; fi
+
+      - id: signing
+        uses: ./.github/actions/apple-signing
+        with:
+          bundle-id: ${{ env.BUNDLE_ID }}
+          profile-type: IOS_APP_STORE
+          p12-base64: ${{ secrets.IOS_P12_BASE64 }}
+          p12-password: ${{ secrets.IOS_P12_PASSWORD }}
+          key-id: ${{ secrets.APPSTORE_KEY_ID }}
+          issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
+          private-key: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+
+      # Only the app itself may have a provisioning profile, not the frameworks in it: PROFILE_<target> is empty for them.
+      - name: Build and sign
+        env:
+          PROFILE: ${{ steps.signing.outputs.profile }}
+          TEAM: ${{ steps.signing.outputs.team }}
+          IDENTITY: ${{ steps.signing.outputs.identity }}
+        run: |
+          xcodebuild ${{ steps.project.outputs.open }} -scheme Unity-iPhone -configuration Release -destination generic/platform=iOS \
+            -archivePath "$RUNNER_TEMP/game.xcarchive" archive -quiet \
+            CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_IDENTITY="$IDENTITY" \
+            'PROVISIONING_PROFILE_SPECIFIER=$(PROFILE_$(TARGET_NAME:c99extidentifier))' PROFILE_Unity_iPhone="$PROFILE"
+          cat > "$RUNNER_TEMP/export.plist" <<X
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>provisioningProfiles</key><dict><key>$BUNDLE_ID</key><string>$PROFILE</string></dict>
+          </dict></plist>
+          X
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/game.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath ipa
+          mv ipa/*.ipa Snack-Shack-Robbery.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: Snack-Shack-Robbery.ipa
+
+      # It shows in TestFlight once Apple has looked it over. Sending it to App Review stays a step by hand.
+      - name: Upload to TestFlight
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+        run: xcrun altool --upload-app --type ios --file Snack-Shack-Robbery.ipa --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID"
+
+      - uses: ./.github/actions/release-tag
+        with:
+          target: ios
+          sha: ${{ needs.version.outputs.sha }}
+          version: ${{ needs.version.outputs.new_version }}+${{ needs.version.outputs.version_code }}
+
+      - name: Remove the keys
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+          rm -rf "$HOME/private_keys"
+
+  # ==================================================
+  # MACOS (MAC APP STORE)
+  # ==================================================
+  unity-macos:
+    needs: version
+    if: ${{ inputs.publish_macos }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: ./.github/actions/unity-build
+        with:
+          platform: StandaloneOSX
+          version: ${{ needs.version.outputs.new_version }}
+          version-code: ${{ needs.version.outputs.version_code }}
+          config: ${{ env.GAME_CONFIG }}
+          unity-license: ${{ secrets.UNITY_LICENSE }}
+          unity-email: ${{ secrets.UNITY_EMAIL }}
+          unity-password: ${{ secrets.UNITY_PASSWORD }}
+      - run: tar -cf mac.tar -C build/StandaloneOSX .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-game
+          path: mac.tar
+
+  build-macos:
+    needs: [version, unity-macos]
+    if: ${{ inputs.publish_macos }}
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-game
+
+      - id: signing
+        uses: ./.github/actions/apple-signing
+        with:
+          bundle-id: ${{ env.BUNDLE_ID }}
+          profile-type: MAC_APP_STORE
+          p12-base64: ${{ secrets.IOS_P12_BASE64 }}
+          p12-password: ${{ secrets.IOS_P12_PASSWORD }}
+          installer-p12-base64: ${{ secrets.MACOS_INSTALLER_P12_BASE64 }}
+          installer-p12-password: ${{ secrets.MACOS_INSTALLER_P12_PASSWORD }}
+          key-id: ${{ secrets.APPSTORE_KEY_ID }}
+          issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
+          private-key: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+
+      - name: Sign and pack
+        env:
+          IDENTITY: ${{ steps.signing.outputs.identity }}
+          INSTALLER: ${{ steps.signing.outputs.installer-identity }}
+          TEAM: ${{ steps.signing.outputs.team }}
+          PROFILE: ${{ steps.signing.outputs.profile-path }}
+        run: |
+          mkdir mac && sudo tar -xf mac.tar -C mac && sudo chown -R "$USER" mac
+          APP=$(find mac -maxdepth 3 -name '*.app' | head -1)
+          [ -n "$APP" ] || { echo "::error::Unity made no .app"; exit 1; }
+          chmod +x "$APP"/Contents/MacOS/*
+          xattr -cr "$APP"
+          plutil -replace ITSAppUsesNonExemptEncryption -bool NO "$APP/Contents/Info.plist"
+          cp "$PROFILE" "$APP/Contents/embedded.provisionprofile"
+          sed "s/TEAM/$TEAM/g; s/BUNDLE/$BUNDLE_ID/g" Packaging/apple/mac.entitlements > "$RUNNER_TEMP/mac.entitlements"
+          # From the inside out: every library first, the app last.
+          find "$APP/Contents" \( -name '*.dylib' -o -name '*.bundle' -o -name '*.framework' \) -print0 | xargs -0 -n1 codesign --force --timestamp --options runtime --sign "$IDENTITY"
+          codesign --force --timestamp --options runtime --entitlements "$RUNNER_TEMP/mac.entitlements" --sign "$IDENTITY" "$APP"
+          codesign --verify --deep --strict "$APP"
+          lipo -archs "$APP"/Contents/MacOS/* | tee /dev/stderr | grep -q x86_64 || { echo "::error::The Mac App Store wants an Intel build too"; exit 1; }
+          productbuild --component "$APP" /Applications --sign "$INSTALLER" Snack-Shack-Robbery.pkg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-pkg
+          path: Snack-Shack-Robbery.pkg
+
+      - name: Upload to App Store Connect
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+        run: xcrun altool --upload-app --type macos --file Snack-Shack-Robbery.pkg --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID"
+
+      - uses: ./.github/actions/release-tag
+        with:
+          target: macos
+          sha: ${{ needs.version.outputs.sha }}
+          version: ${{ needs.version.outputs.new_version }}+${{ needs.version.outputs.version_code }}
+
+      - name: Remove the keys
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+          rm -rf "$HOME/private_keys"
+
+  # ==================================================
+  # LINUX AND WEB DOWNLOADS
+  # ==================================================
+  unity-downloads:
+    needs: version
+    if: ${{ inputs.publish_downloads }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: StandaloneLinux64, name: linux }
+          - { platform: WebGL, name: web }
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: ./.github/actions/unity-build
+        with:
+          platform: ${{ matrix.platform }}
+          version: ${{ needs.version.outputs.new_version }}
+          version-code: ${{ needs.version.outputs.version_code }}
+          config: ${{ env.GAME_CONFIG }}
+          unity-license: ${{ secrets.UNITY_LICENSE }}
+          unity-email: ${{ secrets.UNITY_EMAIL }}
+          unity-password: ${{ secrets.UNITY_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}-game
+          path: build/${{ matrix.platform }}
+          if-no-files-found: error
+
+  # ==================================================
+  # GITHUB RELEASE
+  # ==================================================
+  release:
+    needs: [version, build-android, unity-windows, build-windows, build-ios, build-macos, unity-downloads]
+    # Once everything ticked has worked; what isn't ticked is skipped, not failed.
+    if: ${{ !cancelled() && needs.version.result == 'success' && !contains(needs.*.result, 'failure') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: got
+      - name: Zip the downloads
+        run: |
+          mkdir dist
+          cp got/android-aab/*.aab dist/ 2>/dev/null || true
+          if [ "${{ inputs.publish_downloads }}" = true ]; then
+            for name in windows linux web; do (cd "got/$name-game" && zip -qr "$GITHUB_WORKSPACE/dist/Snack-Shack-Robbery-$name.zip" . -x '*DoNotShip*' '*ButDontShip*'); done
+          fi
+          # GitHub takes no file over 2 GB.
+          find dist -size +1990M -print -delete
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.version.outputs.new_version }}
+          target_commitish: ${{ needs.version.outputs.sha }}
+          name: Release v${{ needs.version.outputs.new_version }}
+          generate_release_notes: true
+          files: dist/*

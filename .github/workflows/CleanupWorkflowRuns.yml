@@ -1,0 +1,26 @@
+name: Clean Runs
+
+# Deletes every artifact and workflow run of this repository: AppSkeleton's cleanup, the same for every app
+# (AppSkeleton/.github/actions/cleanup-runs). AppSkeleton is private: checked out with REPO_TOKEN.
+on:
+  workflow_dispatch:
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+
+    permissions:
+      actions: write
+      contents: read
+
+    steps:
+      - name: Check out AppSkeleton's actions
+        uses: actions/checkout@v7
+        with:
+          repository: YehorSkudilov/AppSkeleton
+          token: ${{ secrets.REPO_TOKEN }}
+          path: AppSkeleton
+          sparse-checkout: .github/actions
+
+      - name: Delete all artifacts and workflow runs
+        uses: ./AppSkeleton/.github/actions/cleanup-runs

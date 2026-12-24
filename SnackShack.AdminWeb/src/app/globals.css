@@ -1,0 +1,79 @@
+/* The game's tomato red and mustard on a warm dark ground. */
+:root {
+  --bg: #14100d;
+  --surface: #1e1814;
+  --surface-2: #28201b;
+  --surface-3: #342a23;
+  --stroke: #3d3129;
+
+  --text: #fbf4e6;
+  --text-2: #bdad9a;
+  --text-3: #85776a;
+
+  --accent: #f0604a;
+  --accent-soft: #43201a;
+  --accent-2: #f2b632;
+  /* The sign-in page's brand panel: the red, deepened so the white text on it reads. */
+  --signin-gradient: linear-gradient(135deg, #d8402b, #9c2415);
+  --success: #2ed47a;
+  --success-soft: #133526;
+  --warning: #ffb020;
+  --warning-soft: #3a2c10;
+  --danger: #ff4d5e;
+  --danger-soft: #3a1419;
+
+  --radius-card: 20px;
+  --radius-button: 14px;
+  --gutter: 20px;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+
+/* The game's name is longer than the sidebar was made for. */
+nav [class*="brand"],
+aside [class*="brand"] {
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}

@@ -1,0 +1,24 @@
+name: Release tag
+description: >
+  Tags the commit a platform shipped as <target>/v<version>+<code>. The admin web's Deployments screen counts what each
+  platform still has to publish from these.
+
+inputs:
+  target:
+    required: true
+  sha:
+    required: true
+  version:
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: refs/tags/${{ inputs.target }}/v${{ inputs.version }}
+        SHA: ${{ inputs.sha }}
+      run: |
+        # The upload has worked by now: a tag that's there already (a re-run) or fails mustn't turn the run red.
+        gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="$TAG" -f sha="$SHA" --silent || echo "::warning::$TAG wasn't made"

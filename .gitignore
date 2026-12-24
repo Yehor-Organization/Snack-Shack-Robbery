@@ -97,3 +97,12 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# The server and the admin web, next to the Unity project
+!/SnackShack.*/*.csproj
+/SnackShack.*/bin/
+/SnackShack.*/obj/
+/SnackShack.*/.env
+/SnackShack.AdminWeb/node_modules/
+/SnackShack.AdminWeb/.next/
+/SnackShack.AdminWeb/out/

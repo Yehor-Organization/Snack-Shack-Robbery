@@ -1,0 +1,114 @@
+name: Apple signing
+description: >
+  Puts the distribution certificates into a throwaway keychain, and gets the App Store provisioning profile from Apple
+  (Packaging/apple/fetch_profile.py makes one if there's none), as My Recipe Book does.
+
+inputs:
+  bundle-id:
+    required: true
+  profile-type:
+    description: "IOS_APP_STORE or MAC_APP_STORE"
+    required: true
+  p12-base64:
+    required: true
+  p12-password:
+    required: true
+  installer-p12-base64:
+    description: "Mac only: the Mac Installer Distribution certificate"
+    default: ""
+  installer-p12-password:
+    default: ""
+  key-id:
+    required: true
+  issuer-id:
+    required: true
+  private-key:
+    required: true
+
+outputs:
+  identity:
+    value: ${{ steps.signing.outputs.identity }}
+  installer-identity:
+    value: ${{ steps.signing.outputs.installer_identity }}
+  team:
+    value: ${{ steps.signing.outputs.team }}
+  profile:
+    value: ${{ steps.signing.outputs.profile }}
+  profile-path:
+    value: ${{ steps.signing.outputs.profile_path }}
+  keychain:
+    value: ${{ steps.signing.outputs.keychain }}
+
+runs:
+  using: composite
+  steps:
+    - id: signing
+      shell: bash
+      env:
+        P12: ${{ inputs.p12-base64 }}
+        P12_PASSWORD: ${{ inputs.p12-password }}
+        INSTALLER_P12: ${{ inputs.installer-p12-base64 }}
+        INSTALLER_P12_PASSWORD: ${{ inputs.installer-p12-password }}
+        APPSTORE_KEY_ID: ${{ inputs.key-id }}
+        APPSTORE_ISSUER_ID: ${{ inputs.issuer-id }}
+        APPSTORE_PRIVATE_KEY: ${{ inputs.private-key }}
+        BUNDLE_ID: ${{ inputs.bundle-id }}
+        TYPE: ${{ inputs.profile-type }}
+      run: |
+        missing=""
+        [ -n "$P12" ] && [ -n "$P12_PASSWORD" ] || missing="$missing IOS_P12_BASE64/IOS_P12_PASSWORD"
+        [ -n "$APPSTORE_KEY_ID" ] && [ -n "$APPSTORE_ISSUER_ID" ] && [ -n "$APPSTORE_PRIVATE_KEY" ] || missing="$missing APPSTORE_KEY_ID/APPSTORE_ISSUER_ID/APPSTORE_PRIVATE_KEY"
+        if [ "$TYPE" = MAC_APP_STORE ]; then [ -n "$INSTALLER_P12" ] && [ -n "$INSTALLER_P12_PASSWORD" ] || missing="$missing MACOS_INSTALLER_P12_BASE64/MACOS_INSTALLER_P12_PASSWORD"; fi
+        if [ -n "$missing" ]; then echo "::error::These secrets aren't set:$missing"; exit 1; fi
+
+        KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+        KEYCHAIN_PASSWORD="$(uuidgen)"
+        echo "keychain=$KEYCHAIN" >> "$GITHUB_OUTPUT"
+        security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+        security set-keychain-settings -lut 21600 "$KEYCHAIN"
+        security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+
+        # Apple's intermediate certificate, so the distribution certificates count as valid.
+        curl -fsSL -o "$RUNNER_TEMP/AppleWWDRCAG3.cer" https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer
+        security import "$RUNNER_TEMP/AppleWWDRCAG3.cer" -k "$KEYCHAIN" -T /usr/bin/codesign -T /usr/bin/productbuild
+
+        import() {
+          echo "$1" | base64 --decode > "$RUNNER_TEMP/import.p12"
+          security import "$RUNNER_TEMP/import.p12" -P "$2" -f pkcs12 -A -k "$KEYCHAIN"
+          rm "$RUNNER_TEMP/import.p12"
+        }
+        import "$P12" "$P12_PASSWORD"
+        [ -z "$INSTALLER_P12" ] || import "$INSTALLER_P12" "$INSTALLER_P12_PASSWORD"
+
+        # Lets codesign and productbuild use the keys without a password prompt, and puts the keychain in the search list.
+        security set-key-partition-list -S apple-tool:,apple:,codesign:,productbuild: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+        security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+
+        IDENTITY=$(security find-identity -v -p codesigning "$KEYCHAIN" | grep -oE '"(Apple|iPhone) Distribution[^"]*"' | head -1 | tr -d '"')
+        [ -n "$IDENTITY" ] || { echo "::error::No Apple Distribution certificate in IOS_P12_BASE64"; exit 1; }
+        if [ -n "$INSTALLER_P12" ]; then
+          INSTALLER=$(security find-identity -v "$KEYCHAIN" | grep -oE '"(3rd Party Mac Developer Installer|Mac Installer Distribution)[^"]*"' | head -1 | tr -d '"')
+          [ -n "$INSTALLER" ] || { echo "::error::No Mac Installer Distribution certificate in MACOS_INSTALLER_P12_BASE64"; exit 1; }
+          echo "installer_identity=$INSTALLER" >> "$GITHUB_OUTPUT"
+        fi
+
+        SERIAL=$(security find-certificate -c "$IDENTITY" -p "$KEYCHAIN" | openssl x509 -noout -serial | cut -d= -f2)
+        [ "$TYPE" = MAC_APP_STORE ] && EXT=provisionprofile || EXT=mobileprovision
+        PROFILE="$RUNNER_TEMP/profile.$EXT"
+        python3 Packaging/apple/fetch_profile.py --bundle-id "$BUNDLE_ID" --type "$TYPE" --cert-serial "$SERIAL" --out "$PROFILE"
+        security cms -D -i "$PROFILE" > "$RUNNER_TEMP/profile.plist"
+        UUID=$(plutil -extract UUID raw "$RUNNER_TEMP/profile.plist")
+        for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+          mkdir -p "$dir"
+          cp "$PROFILE" "$dir/$UUID.$EXT"
+        done
+        {
+          echo "identity=$IDENTITY"
+          echo "team=$(plutil -extract TeamIdentifier.0 raw "$RUNNER_TEMP/profile.plist")"
+          echo "profile=$(plutil -extract Name raw "$RUNNER_TEMP/profile.plist")"
+          echo "profile_path=$PROFILE"
+        } >> "$GITHUB_OUTPUT"
+
+        # altool looks for the key as ~/private_keys/AuthKey_<key id>.p8.
+        mkdir -p "$HOME/private_keys"
+        echo "$APPSTORE_PRIVATE_KEY" > "$HOME/private_keys/AuthKey_$APPSTORE_KEY_ID.p8"

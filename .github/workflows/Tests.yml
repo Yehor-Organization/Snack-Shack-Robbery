@@ -1,0 +1,45 @@
+name: Tests
+
+# SnackShack.Tests: the game's rules, and the server on a real PostgreSQL. Publish runs it before it deploys the API.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U test" --health-interval 5s --health-timeout 5s --health-retries 12
+
+    steps:
+      # The API uses AppSkeleton (..\..\AppSkeleton), so the two are checked out side by side. AppSkeleton is private:
+      # REPO_TOKEN reads it.
+      - uses: actions/checkout@v7
+        with:
+          path: Snack-Shack-Robbery
+
+      - uses: actions/checkout@v7
+        with:
+          repository: YehorSkudilov/AppSkeleton
+          token: ${{ secrets.REPO_TOKEN }}
+          path: AppSkeleton
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Test
+        working-directory: Snack-Shack-Robbery/SnackShack.Tests
+        env:
+          TEST_DATABASE: Host=localhost;Port=5432;Username=test;Password=test
+        run: dotnet run

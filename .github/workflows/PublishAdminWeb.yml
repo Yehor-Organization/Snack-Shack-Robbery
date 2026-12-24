@@ -1,0 +1,48 @@
+name: Publish Admin Web
+
+on:
+  workflow_dispatch:
+  # Publish.yml calls this as a reusable workflow (its deploy-admin-web job).
+  workflow_call:
+
+# contents: write to tag what was deployed (the admin web's Deployments screen reads the tags).
+permissions:
+  contents: write
+
+jobs:
+  deploy-admin-web:
+    runs-on: ubuntu-latest
+
+    # Only deploy from the main branch
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      # The deploy itself is AppSkeleton's, the same for every app (AppSkeleton/.github/actions/deploy-server): the
+      # newest commit on main, AppSkeleton next to the checkout on the server, the .env below, docker compose, a wait for
+      # it to answer, and the release tag. AppSkeleton is private: checked out with REPO_TOKEN.
+      - name: Check out AppSkeleton's deploy actions
+        uses: actions/checkout@v6
+        with:
+          repository: YehorSkudilov/AppSkeleton
+          token: ${{ secrets.REPO_TOKEN }}
+          path: AppSkeleton
+          sparse-checkout: .github/actions
+
+      - name: Deploy the admin web
+        uses: ./AppSkeleton/.github/actions/deploy-server
+        with:
+          part: admin web
+          target: admin
+          server-dir: /opt/Snack-Shack-Robbery
+          project: SnackShack.AdminWeb
+          lock: snackshackrobbery
+          service: admin-web
+          port-key: ADMIN_WEB_PORT
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          repo-token: ${{ secrets.REPO_TOKEN }}
+          # The admin web's settings: its .env (see SnackShack.AdminWeb/.env.example).
+          env-file: |
+            ADMIN_WEB_PORT=${{ vars.ADMIN_WEB_PORT || '8096' }}
+            NEXT_PUBLIC_API_URL=${{ vars.API_BASE_URL }}

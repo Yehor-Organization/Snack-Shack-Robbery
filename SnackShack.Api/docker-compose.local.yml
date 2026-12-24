@@ -1,0 +1,8 @@
+# Only for running the API outside Docker on your own machine (dotnet run): opens the database on 127.0.0.1:5432.
+# The server never uses this file; there the database has no published port and only the API container reaches it.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d db
+services:
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"
