@@ -302,6 +302,14 @@ def meow(up=1.0):
     return fade(x * np.sin(np.pi * t / s) ** .55, .02, .08)
 def cluck(): return join(.75, *[(at, fade(np.sin(2 * np.pi * np.cumsum(f * (1 + .7 * np.exp(-T(d) * 30))) / R) * np.exp(-T(d) * 14) + .3 * band(noise(d)[:len(T(d))], 900, 3500) * np.exp(-T(d) * 30)), g) for at, f, d, g in ((0, 520, .10, .6), (.17, 500, .10, .7), (.33, 640, .34, 1))])
 def neigh(): s = 1.15; t = T(s); f = (1050 - 520 * t / s) * (1 + .11 * np.sin(2 * np.pi * 13 * t)); ph = 2 * np.pi * np.cumsum(f) / R; return fade((np.sin(ph) + .6 * np.sin(2 * ph) + .3 * np.sin(3 * ph) + .25 * band(noise(s)[:len(t)], 800, 4000)) * np.sin(np.pi * t / s) ** .5, .03, .2)
+def beast(s, pitch, formants, shake=0, rough=.1, speed=5):
+    """An animal's voice: a buzzing throat (pitch over time) through a mouth that rings at the formants."""
+    t = T(s); f = np.interp(t, *pitch) * (1 + shake * np.sin(2 * np.pi * speed * t)); ph = 2 * np.pi * np.cumsum(f) / R
+    buzz = sum(np.sin(ph * k) / k for k in range(1, 24)) + rough * noise(s)[:len(t)]
+    return fade(sum(g * band(buzz, lo, hi) for lo, hi, g in formants) * np.minimum(1, t / .07) * np.minimum(1, (s - t) / .25), .02, .1)
+def moo(): return beast(1.7, ([0, .35, 1.1, 1.7], [98, 142, 132, 92]), ((70, 330, 1), (480, 760, .7), (1700, 2300, .12)), .012, .10, 6)
+def oink(): return join(.75, *[(at, beast(d, ([0, d * .4, d], [a, a * 1.35, a * .8]), ((150, 700, .7), (900, 1700, 1), (2300, 3400, .5)), .25, .9, 34), g) for at, d, a, g in ((0, .20, 120, .8), (.30, .32, 135, 1))])
+def baa(): return beast(1.0, ([0, .15, 1], [285, 330, 270]), ((350, 900, .8), (1100, 1900, 1), (2600, 3400, .4)), .07, .12, 9)
 def whistle_blow(): s = .75; t = T(s); f = 2650 + 90 * np.sign(np.sin(2 * np.pi * 38 * t)); return fade(np.sin(2 * np.pi * np.cumsum(f) / R) * (1 - .35 * (np.sin(2 * np.pi * 38 * t) > 0)) * np.interp(t, [0, .04, .12, .16, .6, s], [0, 1, .6, 1, 1, 0]) + .1 * band(noise(s)[:len(t)], 2000, 6000), .01, .06)
 def rustle(s=.3, lo=1400, hi=8000): t = T(s); return fade(band(noise(s)[:len(t)], lo, hi) * np.abs(np.sin(2 * np.pi * (3.1 / s) * t)) ** .6 * np.sin(np.pi * t / s), .01, .05)
 def brass(notes, s): t = T(s); return fade(sum(saws(hz(n), t, 900 + 2600 * np.exp(-t * 2).mean()) for n in notes) / len(notes) * np.minimum(1, t / .02) * np.exp(-t * 1.0), .005, .08)
@@ -321,6 +329,7 @@ FX = {
     "win": lambda: norm(room(join(2.5, *[(at, brass(n, s), 1) for at, n, s in ((0, (62, 66, 69), .16), (.17, (62, 66, 69), .16), (.34, (62, 66, 69), .16), (.52, (67, 71, 74), .34), (.88, (64, 69, 73), .3), (1.2, (62, 69, 74, 78), 1.2))], *[(at, kick(), .8) for at in (0, .52, 1.2)], (1.2, bell(2349, 1.1), .3), *[(1.05 + k * .03, snare(), .15) for k in range(5)]), .9, .3), .84),
     "lose": lambda: norm(room(join(2.6, *[(k * .45, trombone(([0, .4], [f, f * .985]), .4), .8) for k, f in enumerate((294, 277, 262))], (1.35, trombone(([0, .3, 1.1], [247, 245, 208]), 1.1), .95)), .9, .25), .78),
     "meow1": lambda: norm(meow(), .6), "meow2": lambda: norm(meow(1.28), .5), "cluck": lambda: norm(cluck(), .55), "gull": lambda: norm(room(gulls(), .8, .3), .5), "neigh": lambda: norm(room(neigh(), .5, .2), .55),
+    "moo": lambda: norm(room(moo(), .5, .2), .55), "oink": lambda: norm(oink(), .5), "baa": lambda: norm(room(baa(), .4, .15), .5),
     "horn": lambda: norm(join(.62, (0, horn_far()[:int(.16 * R)], 1), (.22, horn_far(), 1)), .6), "blow": lambda: norm(room(whistle_blow(), .6, .25), .6),
     "engine": lambda: norm(engine(4.2, ([0, .35, .5, 1.4, 1.55, 2.6, 2.75, 4.2], [28, 60, 48, 120, 82, 150, 105, 170])) * np.interp(T(4.2), [0, .1, 3.6, 4.2], [0, 1, 1, 0]), .75),
     "drive": lambda: norm(engine(2.0, ([0, 2], [55, 55])), .6),

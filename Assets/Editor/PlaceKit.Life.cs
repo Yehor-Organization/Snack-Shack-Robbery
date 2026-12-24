@@ -19,6 +19,10 @@ public partial class PlaceKit
         { "kitty_grey", new Habit { Kind = Critter.EKind.Legs, Legs = 0.42f, Stride = 0.13f, Head = 0.50f, Nod = 0.12f, Tail = 0.12f, Speed = 0.55f, Roam = 3.2f, Shy = true } },
         { "kitty_ginger", new Habit { Kind = Critter.EKind.Legs, Legs = 0.42f, Stride = 0.13f, Head = 0.50f, Nod = 0.12f, Tail = 0.12f, Speed = 0.55f, Roam = 3.2f, Shy = true } },
         { "kitty_black", new Habit { Kind = Critter.EKind.Legs, Legs = 0.42f, Stride = 0.13f, Head = 0.50f, Nod = 0.12f, Tail = 0.12f, Speed = 0.60f, Roam = 3.2f, Shy = true } },
+        { "cow", new Habit { Kind = Critter.EKind.Legs, Legs = 0.46f, Stride = 0.06f, Head = 0.55f, Nod = 0.10f, Tail = 0.06f, Speed = 0.4f, Roam = 2.2f, Solid = true } },
+        { "pig", new Habit { Kind = Critter.EKind.Legs, Legs = 0.34f, Stride = 0.07f, Head = 0.55f, Nod = 0.08f, Speed = 0.5f, Roam = 1.7f, Solid = true } },
+        { "sheep", new Habit { Kind = Critter.EKind.Legs, Legs = 0.42f, Stride = 0.07f, Head = 0.60f, Nod = 0.12f, Speed = 0.45f, Roam = 2.2f, Solid = true } },
+        { "sheep_black", new Habit { Kind = Critter.EKind.Legs, Legs = 0.42f, Stride = 0.07f, Head = 0.60f, Nod = 0.12f, Speed = 0.45f, Roam = 2.2f, Solid = true } },
         { "chicken", new Habit { Kind = Critter.EKind.Legs, Legs = 0.30f, Stride = 0.14f, Head = 0.35f, Nod = 0.22f, Speed = 0.50f, Roam = 3f, Shy = true, TwoLegs = true } },
         { "pier_gull", new Habit { Kind = Critter.EKind.Legs, Legs = 0.36f, Stride = 0.14f, Head = 0.35f, Nod = 0.14f, Speed = 0.45f, Roam = 1.6f, Shy = true, TwoLegs = true } },
         { "horse", new Habit { Kind = Critter.EKind.Legs, Legs = 0.48f, Stride = 0.05f, Head = 0.40f, Nod = 0.13f, Tail = 0.09f, Speed = 0.6f, Solid = true } },
@@ -63,7 +67,7 @@ public partial class PlaceKit
         critter.Shy = habit.Shy;
         critter.TwoLegs = habit.TwoLegs;
         critter.Waddles = habit.Waddles;
-        critter.Voice = model.StartsWith("kitty") ? "meow1" : model == "chicken" ? "cluck" : model == "pier_gull" ? "gull" : model.StartsWith("horse") ? "neigh" : "";
+        critter.Voice = model.StartsWith("kitty") ? "meow1" : model == "chicken" ? "cluck" : model == "pier_gull" ? "gull" : model.StartsWith("horse") ? "neigh" : model == "cow" ? "moo" : model == "pig" ? "oink" : model.StartsWith("sheep") ? "baa" : "";
     }
 
     // ------------------------------------------------------------ effects
@@ -91,6 +95,14 @@ public partial class PlaceKit
         Keep<UnityEngine.Rendering.Universal.ChromaticAberration>(c => c.intensity.value = 0.3f);
         Keep<UnityEngine.Rendering.Universal.LensDistortion>(l => l.intensity.value = -0.1f);
         AssetDatabase.SaveAssets();
+    }
+
+    /// <summary>A model that keeps turning, like a carousel or a windmill's wheel.</summary>
+    public void Spin(string model, float x, float y, float z, float speed, Vector3 axis)
+    {
+        var turning = Put(model, x, z, 0f, y, false).AddComponent<Turning>();
+        turning.Speed = speed;
+        turning.Axis = axis;
     }
 
     /// <summary>A long soft beam of light that slowly turns, like a lighthouse's.</summary>

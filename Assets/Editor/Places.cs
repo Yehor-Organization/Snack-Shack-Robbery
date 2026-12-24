@@ -476,10 +476,27 @@ public static partial class Places
         k.Lamp(17f, 3.9f, 12f, 14f, 13f, C(1f, 0.85f, 0.6f), false);
         k.Table("table_plain", 14.5f, 6f, 0f, true, I("Honey"), I("Eggs"));
         k.Table("table_farm", 19.5f, 17.5f, 180f, true, I("Eggs"), I("Honey"), I("Pumpkin"));
-        foreach (Vector3 h in new[] { new Vector3(21.5f, 0f, 6.2f), new Vector3(21.5f, 0.55f, 6.2f), new Vector3(20.2f, 0f, 6.4f), new Vector3(12f, 0f, 18.6f), new Vector3(13.3f, 0f, 18.7f), new Vector3(12.6f, 0.55f, 18.6f), new Vector3(17f, 0f, 12.8f) })
+        foreach (Vector3 h in new[] { new Vector3(21.5f, 0f, 6.2f), new Vector3(21.5f, 0.55f, 6.2f), new Vector3(20.2f, 0f, 6.4f), new Vector3(12f, 0f, 18.6f), new Vector3(13.3f, 0f, 18.7f), new Vector3(12.6f, 0.55f, 18.6f), new Vector3(17f, 0f, 12.8f), new Vector3(18.1f, 0f, 12.6f), new Vector3(17.5f, 0.55f, 12.7f) })
             k.Put("hay", h.x, h.z, h.x * 47f % 14f, h.y);
         k.Put("crate", 22.9f, 18.6f); k.Put("crate", 22.9f, 17.7f, 8f); k.Put("crate", 22.9f, 18.2f, 20f, 0.8f); k.Put("barrel_red", 11f, 5.2f);
         k.Hide(23f, 8.6f, 1.6f, 1.8f, false);
+
+        // A stall for the horse in the corner of the barn
+        foreach (float x in new[] { 14.7f, 17.2f }) for (int i = 0; i < 3; i++) k.Box(new Vector3(x, 0.35f + i * 0.42f, 18.2f), new Vector3(0.07f, 0.30f, 3.2f), "wood", null, true);
+        foreach (float x in new[] { 14.7f, 17.2f }) k.Box(new Vector3(x, 0.85f, 16.6f), new Vector3(0.16f, 1.7f, 0.16f), "wood_dark", null, true);
+        k.Put("horse", 15.95f, 18.2f, 0f);
+
+        // Animals: a meadow with cows and sheep, a muddy pen with pigs, and a house for the chickens
+        k.Fence(12.5f, -4f, 12.5f, -8.2f); k.Fence(12.5f, -10.6f, 12.5f, -15f); k.Fence(12.5f, -4f, 18.4f, -4f); k.Fence(18.4f, -4f, 30.8f, -4f); k.Fence(12.5f, -15f, 30.8f, -15f);
+        k.Put("cow", 17.2f, -6.8f, 200f); k.Put("cow", 23.6f, -12.4f, 70f); k.Put("cow", 28.2f, -6.6f, 300f);
+        k.Put("sheep", 24f, -6.6f, 30f); k.Put("sheep", 17.4f, -12.8f, 140f); k.Put("sheep_black", 21.6f, -8.8f, 250f);
+        k.Put("trough", 22.6f, -4.7f, 0f);
+        k.Ground(18.6f, -3.8f, 25f, 2.6f, "brown", 0.018f); k.Disc(21.2f, -0.6f, 1.7f, 1.3f, "soil", 0.022f, 0.08f);
+        k.Fence(18.4f, -4f, 18.4f, 2.8f); k.Fence(18.4f, 2.8f, 25.2f, 2.8f); k.Fence(25.2f, 2.8f, 25.2f, -4f);
+        k.Put("pig", 20.4f, 0.8f, 110f); k.Put("pig", 23.4f, -1.4f, 250f); k.Put("pig", 21.4f, -2.4f, 20f); k.Put("trough", 21.8f, 2.1f, 0f);
+        k.Put("coop", -4.4f, 20.6f, 0f); k.Put("well", 1.9f, 19.7f, 25f);
+        k.Put("windmill_tower", -7.7f, -4.4f, 0f, 0f, false); k.Collider(new Vector3(-7.7f, 1.5f, -4.4f), new Vector3(2.3f, 3f, 2.3f), Quaternion.identity);
+        k.Spin("windmill_wheel", -7.7f, 7.42f, -5.0f, 38f, Vector3.forward);
 
         // Jo's stall in the yard
         k.Put("tent_red", 0f, 7f, 0f, 0f, false);
@@ -519,16 +536,16 @@ public static partial class Places
         k.Put("hay_round", -5.8f, 13.5f, 30f); k.Put("hay_round", 7.8f, 3.0f, 100f); k.Put("hay_round", 5.4f, 20.6f, 60f); k.Put("hay_round", -7f, 17f, 0f);
         for (int i = 0; i < 7; i++) k.Put("chicken", 1f + Mathf.Sin(i * 2.4f) * 6f, 13.5f + Mathf.Cos(i * 2.4f) * 3.4f, i * 77f, 0f, false);
         k.Bush(-6.6f, 1.2f, 20f); k.Bush(5.8f, -1.5f, 80f); k.Bush(-4.4f, -8f, 10f); k.Bush(4.6f, -9f, 60f); k.Bush(8.2f, 22f, 0f); k.Bush(27f, 17f, 90f);
-        foreach (Vector2 g in new[] { new Vector2(-7f, -11f), new Vector2(8f, -5f), new Vector2(12f, -1f), new Vector2(15f, -12f), new Vector2(26f, 1f), new Vector2(-12f, -12f) }) { k.Put("grass_tall", g.x, g.y, 0f, 0f, false, 1.4f); k.Hide(g.x, g.y, 2.4f, 1.8f, false); }
+        foreach (Vector2 g in new[] { new Vector2(-7f, -11f), new Vector2(8f, -5f), new Vector2(12f, -1f), new Vector2(15f, -12f), new Vector2(28f, -1f), new Vector2(-12f, -12f) }) { k.Put("grass_tall", g.x, g.y, 0f, 0f, false, 1.4f); k.Hide(g.x, g.y, 2.4f, 1.8f, false); }
         k.Fence(-33f, -16.6f, -3f, -16.6f); k.Fence(2f, -16.6f, 8f, -16.6f); k.Fence(11f, -16.6f, 32f, -16.6f);
         k.Fence(-33f, -16.6f, -33f, 37f); k.Fence(31f, -16.6f, 31f, 37f);
 
-        foreach (Vector3 t in new[] { new Vector3(-9f, 22f, 1.1f), new Vector3(-14f, 28f, 1.3f), new Vector3(9f, 29f, 1.2f), new Vector3(18f, 27f, 1f), new Vector3(27f, 26f, 1.25f), new Vector3(-26f, 26f, 1.1f), new Vector3(20f, -9f, 1.1f), new Vector3(27f, -10f, 1.3f), new Vector3(-22f, -12f, 1.2f), new Vector3(-30f, -13f, 1f), new Vector3(10f, -11f, 0.9f) }) k.Tree("tree", t.x, t.y, t.z);
+        foreach (Vector3 t in new[] { new Vector3(-9f, 22f, 1.1f), new Vector3(-14f, 28f, 1.3f), new Vector3(9f, 29f, 1.2f), new Vector3(18f, 27f, 1f), new Vector3(27f, 26f, 1.25f), new Vector3(-26f, 26f, 1.1f), new Vector3(20f, -9f, 1.1f), new Vector3(27f, -11f, 1.3f), new Vector3(-22f, -12f, 1.2f), new Vector3(-30f, -13f, 1f), new Vector3(10f, -11f, 0.9f) }) k.Tree("tree", t.x, t.y, t.z);
         for (int i = 0; i < 24; i++) k.Tree(i % 3 == 0 ? "tree" : "pine", Mathf.Sin(i * 0.262f) * (48f + i % 4 * 6f), 5f + Mathf.Cos(i * 0.262f) * (52f + i % 5 * 5f), 1.1f + i % 3 * 0.2f);
 
         k.Water(-31f, 24f, -20f, 34f); k.Disc(-25.5f, 29f, 6.6f, 6.2f, "leaf_dark", 0.02f, 0.06f);
         k.Put("log_seat", -17.6f, 25.6f, 60f); k.Put("canoe", -19.2f, 31f, 15f); k.Put("campfire", 26f, 23f, 0f, 0f, false);
-        k.Put("bench", -3.6f, 24.2f, 0f); k.Put("hay_round", 27.5f, -4f, 20f); k.Put("crate", 9f, 5.2f, 15f); k.Put("barrel_red", 9.2f, 18.8f);
+        k.Put("bench", -3.6f, 24.2f, 0f); k.Put("hay_round", 28.6f, 2.6f, 20f); k.Put("crate", 9f, 5.2f, 15f); k.Put("barrel_red", 9.2f, 18.8f);
         k.Wild(11, 60, -32f, -16f, 30f, 36f, "flowers", "grass_tall", "flowers"); k.Wild(12, 50, -60f, -60f, 60f, -26f, "grass_tall", "bush");
         k.Lawn(-46f, -44f, 44f, 48f); k.Sky(new Rect(-40f, -30f, 80f, 80f), false, false, Weather.EKind.Breezy, Weather.EKind.Sunny, Weather.EKind.Rain, Weather.EKind.Fog, Weather.EKind.Snow);
         Getaway bike = k.Vehicle("bicycle", 5.5f, -18.4f, 90f, new Vector3(0f, 1.75f, -0.75f), "Ride off", "Pedal off on the bike by the road.");
@@ -640,6 +657,13 @@ public static partial class Places
         for (int i = 0; i < 6; i++) { float a = i * 60f + 20f; Vector3 p = new Vector3(0f, 0f, 2f) + Quaternion.Euler(0f, a, 0f) * Vector3.forward * 7.2f; k.Put(i % 2 == 0 ? "lights_string" : "bunting", p.x, p.z, a + 90f, 0f, false); }
         k.Lamp(-5f, 4f, -2f, 7f, 12f, C(1f, 0.8f, 0.5f), false); k.Lamp(6f, 4f, -3f, 7f, 12f, C(1f, 0.8f, 0.5f), false);
 
+        // Rides either side of the way in
+        k.Spin("carousel", 19.2f, 0f, -9.6f, 16f, Vector3.up); foreach (float a in new[] { 0f, 30f, 60f }) k.Collider(new Vector3(19.2f, 1.2f, -9.6f), new Vector3(6.4f, 2.4f, 6.4f), Quaternion.Euler(0f, a, 0f));
+        k.Lamp(19.2f, 3f, -9.6f, 8f, 11f, C(1f, 0.78f, 0.45f), false);
+        k.Put("helter_skelter", -18.6f, -9.4f, 0f, 0f, false); foreach (float a in new[] { 0f, 45f }) k.Collider(new Vector3(-18.6f, 1.5f, -9.4f), new Vector3(3.2f, 3f, 3.2f), Quaternion.Euler(0f, a, 0f));
+        k.Lamp(-18.6f, 3f, -12.4f, 8f, 11f, C(1f, 0.70f, 0.42f), false);
+        k.Row("rope_post", 13.6f, -13.4f, 0f, 2, 1.94f, 0f); k.Put("hoop_stand", 5.4f, -14.6f, 200f); k.NoGrass(15.4f, -13.4f, 23f, -5.8f); k.NoGrass(-21f, -12f, -16.2f, -7f); k.Put("cooler", -9.4f, -12.2f, 160f);
+
         k.Put("ferris", 3f, 27f, 90f); k.Lamp(3f, 5f, 23f, 12f, 16f, C(1f, 0.6f, 0.4f), false);
         for (int i = 0; i < 4; i++) k.Put("portaloo", 22f, 5f + i * 1.5f, -90f);
         k.Bush(20.8f, 11.8f, 90f); k.Put("bin", 18f, 3f); k.Put("bin", -3.2f, -11f);
@@ -694,6 +718,13 @@ public static partial class Places
         for (float x = -13.5f; x < 18f; x += 4.5f) k.Box(new Vector3(x, 6.5f, 11f), new Vector3(0.2f, 0.35f, 21.8f), "navy");
         k.Put("roller_door", 3.2f, -6.14f, 180f, 0f, false, 0.9f);
         k.Put("sign_depot", 0f, -6.14f, 180f, 5.6f, false);
+
+        // Painted lanes, aisle numbers and more to creep behind
+        foreach (float x in new[] { -16.9f, -7.6f, 1.9f }) k.Ground(x - 0.06f, 1.2f, x + 0.06f, 12.4f, "mustard", 0.034f);
+        k.Ground(-16.9f, 12.4f, 8.4f, 12.52f, "mustard", 0.034f); k.Ground(-5.4f, -5.4f, -5.28f, 0f, "mustard", 0.034f); k.Ground(5.28f, -5.4f, 5.4f, 0f, "mustard", 0.034f);
+        for (int i = 0; i < 9; i++) k.Ground(-4f + i * 0.95f, -5.7f, -3.5f + i * 0.95f, -5.2f, i % 2 == 0 ? "mustard" : "ink", 0.036f);
+        for (int i = 0; i < 5; i++) k.Put("aisle_sign_" + (i + 1), new[] { -12.3f, -7.6f, -3.1f, 1.4f, 6.2f }[i], 2.6f, 180f, 3.6f, false);
+        k.Put("stock_crates", 17.2f, 2f, -90f); k.Put("stock_cartons", -17.2f, 13.6f, 90f); k.Put("con_cone", 2.6f, 6f, 0f, 0f, false); k.Put("con_cone", -1.2f, 2.6f, 0f, 0f, false); k.Put("lockers", -15.4f, 0.6f, 180f); k.Put("trolley", 11.2f, 12.6f, 70f); k.Put("moving_boxes", 16.4f, 8.6f, 30f);
 
         // Office with windows onto the floor
         k.Wall(9f, 22f, 9f, 14f, 3.2f, "teal", "wall", false, PlaceKit.Window(0.8f, 4f, 1f, 2.4f), PlaceKit.Door(5.4f, 6.8f, 2.4f));

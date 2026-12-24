@@ -4,5 +4,6 @@ using UnityEngine;
 public class Turning : MonoBehaviour
 {
     public float Speed = 14f;
-    private void Update() => transform.Rotate(0f, Speed * Time.deltaTime, 0f, Space.World);
+    public Vector3 Axis = Vector3.up;
+    private void Update() => transform.Rotate(Axis, Speed * Time.deltaTime, Space.World);
 }

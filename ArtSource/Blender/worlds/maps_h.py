@@ -257,11 +257,11 @@ def vine_row(b, light=False, grape="maroon"):
 def cask_big(b, light=False, words="1893"):
     """A great wine cask on its side, the head towards -Y. 1.9 m wide, 2 m deep, 2.05 m tall."""
     z, n = 1.10, 20 if light else 36
-    b.turned([(.70, -.93), (.74, -.95), (.77, -.92), (.90, -.35), (.92, 0), (.90, .35), (.77, .92), (.74, .95), (.70, .93)], lambda r, k: "wood_dark" if k % 3 == 0 else "wood", n, (0, 0, z), AY)
+    b.turned([(.70, -.80), (.70, -.93), (.74, -.95), (.77, -.92), (.90, -.35), (.92, 0), (.90, .35), (.77, .92), (.74, .95), (.70, .93)], lambda r, k: "wood_dark" if k % 3 == 0 else "wood", n, (0, 0, z), AY)
     b.turned([(.69, -.92), (.69, -.940), (.02, -.941)], "card", n, (0, 0, z), AY)
     for y, r in ((-.84, .795), (-.58, .858), (-.24, .912), (.24, .912), (.58, .858), (.84, .795)): b.turned([(r - .03, -.045), (r + .012, -.045), (r + .012, .045), (r - .03, .045)], "charcoal", n, (0, y, z), AY)
-    for x in (-.42, .42): b.plain((x, -.943, z), (.02, .012, 1.08), "wood_dark")
-    b.plain((0, -.946, z - .02), (1.24, .012, .15), "wood_dark"); b.text(words, .34, "cream", front(-.946, 0, z + .28), 1)
+    for x in (-.42, .42): b.plain((x, -.941, z), (.02, .024, 1.08), "wood_dark")
+    b.plain((0, -.952, z - .02), (1.24, .022, .15), "wood_dark"); b.text(words, .34, "cream", front(-.957, 0, z + .28), 1)
     if light:
         for y in (-.55, .55): b.plain((0, y, .20), (1.7, .22, .40), "wood_dark")
         return
@@ -274,7 +274,7 @@ def cask_big(b, light=False, words="1893"):
 def grape_press(b):
     """A wooden basket press with a big screw, 2.4 m wide and 2.7 m tall."""
     for i in range(4): a = math.pi * (i + .5) / 2; b.block((.72 * math.cos(a), .72 * math.sin(a), .20), (.20, .20, .40), "wood_dark", .025, _rz(math.degrees(a)))
-    b.turned([(1.02, .34), (1.08, .37), (1.08, .58), (1.02, .60), (.98, .60), (.96, .48), (.02, .48)], "wood", 34); b.turned([(1.082, .42), (1.095, .425), (1.095, .485), (1.082, .49)], "charcoal", 34); b.turned([(.95, .488), (.95, .53), (.02, .535)], "maroon", 30)
+    b.turned([(1.02, .34), (1.08, .37), (1.08, .58), (1.02, .60), (.98, .60), (.96, .48), (.02, .48)], "wood", 34); b.turned([(1.082, .42), (1.095, .425), (1.095, .485), (1.082, .49)], "charcoal", 34); b.turned([(.95, .41), (.95, .53), (.02, .535)], "maroon", 30)
     b.tube([(0, -1.02, .50), (0, -1.36, .44)], .07, "wood", W, 10, level=0); b.turned([(.20, 0), (.25, .26), (.27, .27), (.27, .30), (.23, .30), (.20, .06), (.02, .06)], "steel", 22, (0, -1.42, 0)); b.turned([(.225, .22), (.02, .225)], "maroon", 20, (0, -1.42, 0)); b.tube([(0, -1.36, .42), (0, -1.40, .24)], [.035, .02], "maroon", W, 8, level=0)
     for i in range(24):
         a = 2 * math.pi * i / 24; _slat(b, (.74 * math.cos(a), .74 * math.sin(a), 1.02), (.045, .13, .92), "tan" if i % 2 else "wood", _rz(math.degrees(a)))
