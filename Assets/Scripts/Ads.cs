@@ -41,7 +41,7 @@ public static class Ads
         showing.Show(reward => earned = true);
     }
 #else
-    public static bool Ready => Application.isEditor;
+    public static bool Ready => Application.isEditor && !SnackShack.Online.Server.On;
 
     public static void Show(Action<bool> done) => GameHUD.Instance.ShowPretendAd(done);
 #endif

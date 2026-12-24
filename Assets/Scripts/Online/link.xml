@@ -1,0 +1,7 @@
+<linker>
+  <!-- JSON fills these in by name, so nothing in the code seems to use their setters. -->
+  <assembly fullname="Assembly-CSharp">
+    <namespace fullname="SnackShack.Shared" preserve="all" />
+    <namespace fullname="SnackShack.Online" preserve="all" />
+  </assembly>
+</linker>

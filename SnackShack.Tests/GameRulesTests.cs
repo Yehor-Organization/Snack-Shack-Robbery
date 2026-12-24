@@ -140,4 +140,14 @@ public class GameRulesTests
                 Assert.Null(GameRules.Apply(target, new GameOp { Kind = op.Kind, Amount = op.Amount, Target = op.Target }, config, op.At));
         Assert.Equal(System.Text.Json.JsonSerializer.Serialize(state), System.Text.Json.JsonSerializer.Serialize(server));
     }
+
+    [Fact]
+    public void A_bribe_costs_cash_but_never_more_than_there_is()
+    {
+        Assert.Null(Do(OpKinds.Spend, T0, 20));
+        Assert.Equal(30, state.Cash);
+        Assert.NotNull(Do(OpKinds.Spend, T0, 31));
+        Assert.NotNull(Do(OpKinds.Spend, T0, -5));
+        Assert.Equal(30, state.Cash);
+    }
 }

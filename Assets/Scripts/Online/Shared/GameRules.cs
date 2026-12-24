@@ -57,6 +57,12 @@ namespace SnackShack.Shared
                     if (op.Amount < 0 || op.Amount > MostArcade) return "That score isn't possible.";
                     state.ArcadeBest = Math.Max(state.ArcadeBest, op.Amount);
                     return null;
+                case OpKinds.Spend:
+                    // A bribe on the job.
+                    if (op.Amount <= 0) return "Nothing to pay.";
+                    if (state.Cash < op.Amount) return "Not enough cash.";
+                    state.Cash -= op.Amount;
+                    return null;
                 case OpKinds.Import: return Import(state, op);
                 default: return "Unknown: " + op.Kind;
             }

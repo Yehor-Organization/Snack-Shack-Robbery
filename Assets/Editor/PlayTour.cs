@@ -10,12 +10,11 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Plays through missions by itself, in Play mode: starts each one, watches the people, measures the speed, rides the
-/// getaway and checks that it counts as a win. Writes Temp/Tour/report.txt and pictures. Your saved progress is put back.
+/// getaway and checks that it counts as a win. Writes Temp/Tour/report.txt and pictures. Your saved progress is left alone.
 /// </summary>
 public static class PlayTour
 {
     private const string Folder = "Temp/Tour";
-    private static readonly string[] Keys = { "UnlockedMissions", "Cash" };
     private static readonly StringBuilder report = new StringBuilder();
     private static readonly List<string> errors = new List<string>();
     private static IEnumerator steps;
@@ -30,7 +29,7 @@ public static class PlayTour
         Directory.CreateDirectory(Folder);
         report.Clear();
         Application.runInBackground = true;
-        Energy.Free = true;
+        SnackShack.Online.Progress.Testing = true;
         steps = Tour(places);
         waitUntil = 0f;
         Application.logMessageReceived -= Note;
@@ -57,7 +56,6 @@ public static class PlayTour
 
     private static IEnumerator Tour(string[] places)
     {
-        var saved = Keys.ToDictionary(k => k, k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetInt(k) : (int?)null);
         foreach (string place in places)
         {
             errors.Clear();
@@ -110,9 +108,6 @@ public static class PlayTour
             report.AppendLine($"{place}: load {loading:F1}s, fps {fps:F0}, people {moved}/{people.Length} moved, {life}, stock {stock}{(short_ == "" ? "" : " SHORT OF " + short_)}, after 5s {state}, ride {ride}, end {game.State}, errors {errors.Count}{(errors.Count > 0 ? ": " + string.Join(" || ", errors.Distinct().Take(3)) : "")}");
             File.WriteAllText(Folder + "/report.txt", report.ToString());
         }
-        foreach (var pair in saved)
-            if (pair.Value == null) PlayerPrefs.DeleteKey(pair.Key); else PlayerPrefs.SetInt(pair.Key, pair.Value.Value);
-        PlayerPrefs.Save();
-        Energy.Free = false;
+        SnackShack.Online.Progress.Testing = false;
     }
 }

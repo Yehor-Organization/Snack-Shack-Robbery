@@ -42,10 +42,12 @@ public class Home : MonoBehaviour
         PinNotes();
         FillTrophies();
         SetHour(PlayerPrefs.GetFloat("Hour", 17f));
-        IsIntro = !introSeen;
-        introSeen = true;
+        bool signIn = SnackShack.Online.Account.Needed;
+        IsIntro = !introSeen || signIn;
+        introSeen = !signIn;
         Thief.SetActive(IsIntro);
-        if (IsIntro) GameHUD.Instance.ShowTitle();
+        if (signIn) GameHUD.Instance.ShowSignIn();
+        else if (IsIntro) GameHUD.Instance.ShowTitle();
         else GameManager.Instance.EnterHome();
     }
 

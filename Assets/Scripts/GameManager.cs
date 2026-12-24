@@ -1,3 +1,5 @@
+using SnackShack.Online;
+using SnackShack.Shared;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -10,9 +12,6 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
     public static bool IsPlaying => Instance == null || Instance.State == EState.Playing || Instance.State == EState.Home;
 
-    private const string UnlockedKey = "UnlockedMissions";
-    private const string CashKey = "Cash";
-
     // Survives the scene reload used by Retry and Next mission.
     private static int pendingMission = -1;
 
@@ -20,7 +19,6 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Inventory inventory;
     [SerializeField] private NPCGenerator npcGenerator;
     [SerializeField] private AisleStocker aisleStocker;
-    [SerializeField] private int startingCash = 50;
 
     public EState State { get; private set; } = EState.Menu;
     public Mission[] Missions => missions;
@@ -29,13 +27,9 @@ public class GameManager : MonoBehaviour
     public float TimeLeft { get; private set; }
     public Inventory Inventory => inventory;
 
-    public int UnlockedMissions => Mathf.Clamp(PlayerPrefs.GetInt(UnlockedKey, 1), 1, missions.Length);
+    public int UnlockedMissions => Mathf.Clamp(Progress.State.Unlocked, 1, missions.Length);
 
-    public int Cash
-    {
-        get => PlayerPrefs.GetInt(CashKey, startingCash);
-        private set => PlayerPrefs.SetInt(CashKey, value);
-    }
+    public int Cash => Progress.State.Cash;
 
     private GameHUD hud;
     private EState pausedFrom;
@@ -80,7 +74,7 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current != null && (Keyboard.current.escapeKey.wasPressedThisFrame || Keyboard.current.pKey.wasPressedThisFrame))
+        if (Keyboard.current != null && !GameHUD.IsTyping && (Keyboard.current.escapeKey.wasPressedThisFrame || Keyboard.current.pKey.wasPressedThisFrame))
             TogglePause();
 
         if (State != EState.Playing) return;
@@ -122,7 +116,12 @@ public class GameManager : MonoBehaviour
     /// <summary>Opens the mission's scene and starts it there.</summary>
     public void StartMission(int index)
     {
-        if (Energy.Take()) Load(missions[index].Scene, index);
+        if (Progress.Testing || Energy.Amount > 0)
+        {
+            string no = Progress.Do(OpKinds.Start, amount: index);
+            if (no == null) Load(missions[index].Scene, index);
+            else hud.Toast(no);
+        }
         else hud.ShowNoSugar(index);
     }
 
@@ -146,10 +145,9 @@ public class GameManager : MonoBehaviour
     {
         if (State != EState.Playing) return;
 
-        Cash += Mission.Reward;
-        Energy.Give(1);
-        PlayerPrefs.SetInt(UnlockedKey, Mathf.Max(UnlockedMissions, Mathf.Min(MissionIndex + 2, missions.Length)));
-        PlayerPrefs.Save();
+        // Refused when the mission's scene was played by itself in the editor.
+        string no = Progress.Do(OpKinds.Pass, amount: MissionIndex);
+        if (no != null) Debug.Log("Not paid: " + no);
         SetState(EState.Won);
         Sfx.Win();
         Sfx.Play("cash", 0.45f);
@@ -168,10 +166,7 @@ public class GameManager : MonoBehaviour
 
     public bool TrySpend(int amount)
     {
-        if (Cash < amount) return false;
-        Cash -= amount;
-        PlayerPrefs.Save();
-        return true;
+        return Progress.Do(OpKinds.Spend, amount: amount) == null;
     }
 
     public void TogglePause()

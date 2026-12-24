@@ -9,7 +9,7 @@ import s from "@/kit/admin.module.css";
 
 const sources: Record<string, string> = { ad: "Watched an ad", purchase: "Cash pack", refund: "Refund", admin: "Given by an admin" };
 
-const did: Record<string, string> = { start: "Started job", pass: "Got away with job", buy: "Bought", wear: "Put on", takeoff: "Took off", arcade: "Arcade score", import: "Brought in old progress" };
+const did: Record<string, string> = { start: "Started job", spend: "Paid a bribe of", pass: "Got away with job", buy: "Bought", wear: "Put on", takeoff: "Took off", arcade: "Arcade score", import: "Brought in old progress" };
 
 const signed = (n: number, what: string) => (n === 0 ? null : `${n > 0 ? "+" : "−"}${f.number(Math.abs(n))} ${what}`);
 
@@ -144,7 +144,7 @@ function Detail({ d, reload }: { d: UserDetail; reload: () => void }) {
               <div key={i} className={s.row}>
                 <span className={s.rowMain}>
                   <span className={s.rowTitle}>
-                    {did[o.kind] ?? o.kind} {o.kind === "start" || o.kind === "pass" ? o.amount + 1 : o.kind === "arcade" ? f.number(o.amount) : o.target && pieceName(d, o.target)}
+                    {did[o.kind] ?? o.kind} {o.kind === "start" || o.kind === "pass" ? o.amount + 1 : o.kind === "arcade" || o.kind === "spend" ? f.number(o.amount) : o.target && pieceName(d, o.target)}
                   </span>
                   <span className={s.small}>
                     {f.ago(o.at)}

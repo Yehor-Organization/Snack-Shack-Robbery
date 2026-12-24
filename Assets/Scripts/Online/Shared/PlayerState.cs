@@ -37,7 +37,7 @@ namespace SnackShack.Shared
         public string Kind { get; set; } = "";
         /// <summary>A piece's id, where the kind needs one.</summary>
         public string Target { get; set; } = "";
-        /// <summary>A job's index, or a score.</summary>
+        /// <summary>A job's index, a score, or cash (spend).</summary>
         public int Amount { get; set; }
         /// <summary>When, in unix seconds, by the device's clock.</summary>
         public long At { get; set; }
@@ -49,7 +49,7 @@ namespace SnackShack.Shared
 
     public static class OpKinds
     {
-        public const string Start = "start", Pass = "pass", Buy = "buy", Wear = "wear", TakeOff = "takeoff", Arcade = "arcade", Import = "import";
+        public const string Start = "start", Pass = "pass", Buy = "buy", Wear = "wear", TakeOff = "takeoff", Arcade = "arcade", Spend = "spend", Import = "import";
     }
 
     /// <summary>Numbers the admin web can change. The game keeps the last ones it was sent for playing offline.</summary>

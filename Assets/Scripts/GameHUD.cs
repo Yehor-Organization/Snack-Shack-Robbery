@@ -5,7 +5,7 @@ using UnityEngine.Events;
 using UnityEngine.UI;
 
 /// <summary>Builds and updates the mission screen, objectives, prompts and result screens.</summary>
-public class GameHUD : MonoBehaviour
+public partial class GameHUD : MonoBehaviour
 {
     public static GameHUD Instance { get; private set; }
 
@@ -325,7 +325,7 @@ public class GameHUD : MonoBehaviour
         for (int i = 0; i < Energy.Max; i++)
         {
             Image lump = AddImage(panel, "sugar", new Color(1f, 1f, 1f, 0.35f), false);
-            Place(lump.rectTransform, new Vector2(0.5f, 1f), new Vector2((i - (Energy.Max - 1) * 0.5f) * 62f, -128f), new Vector2(54f, 54f));
+            Place(lump.rectTransform, new Vector2(0.5f, 1f), new Vector2((i - (Energy.Max - 1) * 0.5f) * Mathf.Min(62f, 540f / Energy.Max), -128f), new Vector2(54f, 54f));
         }
         TextMeshProUGUI text = AddBody(panel, "", 21, Ink);
         Place(text.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -192f), new Vector2(540f, 62f));
@@ -335,7 +335,7 @@ public class GameHUD : MonoBehaviour
         if (ad)
             AddButton(panel, "Watch an ad  +1", Leaf, new Vector2(0f, 98f), new Vector2(360f, 66f), () => Ads.Show(earned =>
             {
-                if (earned) Energy.Give(1);
+                if (earned) SnackShack.Online.Progress.GiveHere(0, SnackShack.Online.Progress.Config.AdSugar);
                 if (earned) game.StartMission(mission); else ShowNoSugar(mission);
             }), 0.1f);
         AddButton(panel, "Try again", Mustard, new Vector2(-140f, 22f), new Vector2(260f, 62f), () => game.StartMission(mission), 0.14f);
@@ -398,7 +398,7 @@ public class GameHUD : MonoBehaviour
 
         for (int i = 0; i < Gear.All.Length; i++)
         {
-            Gear.Piece piece = Gear.All[i];
+            SnackShack.Shared.Piece piece = Gear.All[i];
             bool owns = Gear.Owns(piece.Id), wears = Gear.Wears(piece.Id);
             Image card = AddImage(panel, "panel", wears ? Leaf : owns ? Color.white : Kraft, false);
             Place(card.rectTransform, new Vector2(0.5f, 1f), new Vector2((i % 3 - 1) * 314f, -138f - i / 3 * 190f), new Vector2(300f, 178f));
@@ -413,22 +413,18 @@ public class GameHUD : MonoBehaviour
             text.alignment = TextAlignmentOptions.TopLeft;
             Place(text.rectTransform, new Vector2(0f, 1f), new Vector2(78f, -48f), new Vector2(212f, 54f));
 
-            string action = wears ? "Take off" : owns ? "Wear" : shop ? $"Buy ${piece.Price}" : "Sold on the laptop";
+            string action = wears ? "Take off" : owns ? "Wear" : shop ? $"Buy ${Gear.Price(piece)}" : "Sold on the laptop";
             if (!owns && !shop)
             {
                 TextMeshProUGUI hint = AddBody(card.transform, action, 17, Ink);
                 Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(270f, 40f));
                 continue;
             }
-            bool can = owns || game.Cash >= piece.Price;
+            bool can = owns || game.Cash >= Gear.Price(piece);
             AddButton(card.transform, action, can ? Mustard : Kraft, new Vector2(0f, 12f), new Vector2(230f, 52f), () =>
             {
-                if (owns)
-                {
-                    if (!Gear.Toggle(piece.Id)) { detail.text = "Take something off first."; detail.color = Tomato; return; }
-                }
-                else if (game.TrySpend(piece.Price)) Gear.Buy(piece.Id);
-                else { detail.text = "You can't afford that yet. Time for another job!"; detail.color = Tomato; return; }
+                string no = !can ? "You can't afford that yet. Time for another job!" : owns ? Gear.Toggle(piece.Id) : Gear.Buy(piece.Id);
+                if (no != null) { detail.text = no; detail.color = Tomato; return; }
                 ShowGear(shop);
             }, 0.04f * i);
         }
@@ -780,7 +776,9 @@ public class GameHUD : MonoBehaviour
         }, 0.15f, new Vector2(1f, 1f));
         RefreshMusic();
 
-        AddButton(panel, "Back", Mustard, new Vector2(0f, 26f), new Vector2(300f, 66f), back, 0.14f);
+        bool account = SnackShack.Online.Server.On && SnackShack.Online.Account.SignedIn;
+        if (account) AddButton(panel, "Account", Paper, new Vector2(-125f, 26f), new Vector2(230f, 66f), () => ShowAccount(back), 0.17f);
+        AddButton(panel, "Back", Mustard, new Vector2(account ? 125f : 0f, 26f), new Vector2(account ? 230f : 300f, 66f), back, 0.14f);
     }
 
     public void ShowResult(bool won, string title, string message, bool hasNext)

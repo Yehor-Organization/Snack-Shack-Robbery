@@ -9,7 +9,7 @@ using UnityEngine.UI;
 public class ArcadeGame : MonoBehaviour
 {
     public const float Width = 690f, Height = 520f;
-    private const string BestKey = "Arcade";
+    private static int Best => SnackShack.Online.Progress.State.ArcadeBest;
 
     private class Thing { public Image Image; public bool Bad; public float Speed, Spin; }
 
@@ -114,12 +114,12 @@ public class ArcadeGame : MonoBehaviour
         running = false;
         foreach (Thing thing in things) Destroy(thing.Image.gameObject);
         things.Clear();
-        bool best = score > PlayerPrefs.GetInt(BestKey, 0);
-        if (best) PlayerPrefs.SetInt(BestKey, score);
+        bool best = score > Best;
+        if (best) SnackShack.Online.Progress.Do(SnackShack.Shared.OpKinds.Arcade, amount: score);
         message.text = $"{(best ? "New high score!" : "Busted!")}\n{score}\n\nClick to play again";
         message.transform.SetAsLastSibling();
         ShowScore();
     }
 
-    private void ShowScore() => scoreText.text = running ? $"Snacks {score}   Lives {Mathf.Max(0, lives)}" : $"Best {PlayerPrefs.GetInt(BestKey, 0)}";
+    private void ShowScore() => scoreText.text = running ? $"Snacks {score}   Lives {Mathf.Max(0, lives)}" : $"Best {Best}";
 }

@@ -1,54 +1,22 @@
-using System.Collections.Generic;
-using UnityEngine;
+using System;
+using SnackShack.Online;
+using SnackShack.Shared;
 
-/// <summary>Things the thief buys on the laptop and puts on at the wardrobe. Two can be worn at a time.</summary>
+/// <summary>What the thief owns and wears. What there is to have is in the Catalog, which the server uses too.</summary>
 public static class Gear
 {
-    public class Piece
-    {
-        public string Id, Name, Text, Icon;
-        public int Price;
-    }
+    public const int Worn = Catalog.WornGear;
 
-    public const int Worn = 2;
+    public static readonly Piece[] All = Array.FindAll(Catalog.Pieces, p => p.Slot == Slot.Gear);
 
-    public static readonly Piece[] All =
-    {
-        new Piece { Id = "shoes", Name = "Soft socks", Price = 40, Icon = "crouch", Text = "Guards hear you running from half as far." },
-        new Piece { Id = "glasses", Name = "Fake moustache", Price = 60, Icon = "eye", Text = "People get suspicious 40% slower." },
-        new Piece { Id = "runner", Name = "Racing trainers", Price = 80, Icon = "burst", Text = "Sprint 20% faster." },
-        new Piece { Id = "pockets", Name = "Deep pockets", Price = 110, Icon = "bag", Text = "Two extra pockets, as quick as the others." },
-        new Piece { Id = "jammer", Name = "Camera jammer", Price = 140, Icon = "shield", Text = "Cameras stay off twice as long, from twice as far." },
-        new Piece { Id = "gloves", Name = "Quick gloves", Price = 160, Icon = "check", Text = "Hide loot in half the time." }
-    };
+    public static bool Owns(string id) => Progress.State.Owned.Contains(id);
+    public static bool Wears(string id) => Progress.State.Worn.Contains(id);
+    public static int Price(Piece piece) => Progress.Config.PriceOf(piece);
+    public static int WornCount => Array.FindAll(All, p => Wears(p.Id)).Length;
 
-    public static bool Owns(string id) => PlayerPrefs.GetInt("Own " + id, 0) == 1;
-    public static bool Wears(string id) => PlayerPrefs.GetInt("Wear " + id, 0) == 1;
-
-    public static int WornCount
-    {
-        get
-        {
-            int n = 0;
-            foreach (Piece piece in All) if (Wears(piece.Id)) n++;
-            return n;
-        }
-    }
-
-    public static void Buy(string id)
-    {
-        PlayerPrefs.SetInt("Own " + id, 1);
-        PlayerPrefs.Save();
-    }
-
-    /// <summary>False when both places are taken.</summary>
-    public static bool Toggle(string id)
-    {
-        if (!Wears(id) && WornCount >= Worn) return false;
-        PlayerPrefs.SetInt("Wear " + id, Wears(id) ? 0 : 1);
-        PlayerPrefs.Save();
-        return true;
-    }
+    // These give back null, or why not.
+    public static string Buy(string id) => Progress.Do(OpKinds.Buy, id);
+    public static string Toggle(string id) => Progress.Do(Wears(id) ? OpKinds.TakeOff : OpKinds.Wear, id);
 
     public static float NoiseScale => Wears("shoes") ? 0.5f : 1f;
     public static float WorryScale => Wears("glasses") ? 0.6f : 1f;
