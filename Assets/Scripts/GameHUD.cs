@@ -93,7 +93,7 @@ public partial class GameHUD : MonoBehaviour
         GameManager game = GameManager.Instance;
         bool atHome = game.State == GameManager.EState.Home, playing = game.State == GameManager.EState.Playing;
         playUI.SetActive(playing || atHome);
-        ShowOldUI(playing);
+        ShowOldUI(playing || atHome && PlayerController.IsTouch);
         if (!playing && !atHome) return;
 
         objectivesPanel.gameObject.SetActive(playing);
@@ -131,7 +131,7 @@ public partial class GameHUD : MonoBehaviour
     private readonly List<Canvas> oldUI = new List<Canvas>();
     private bool oldUIShown = true;
 
-    /// <summary>Pockets are only useful on a job.</summary>
+    /// <summary>Pockets are only useful on a job, but touch screens need the joystick at home too.</summary>
     private void ShowOldUI(bool show)
     {
         if (show == oldUIShown) return;
@@ -139,7 +139,7 @@ public partial class GameHUD : MonoBehaviour
         if (oldUI.Count == 0)
             foreach (Canvas canvas in FindObjectsByType<Canvas>())
                 if (canvas.isRootCanvas && canvas.renderMode != RenderMode.WorldSpace && canvas.transform != root) oldUI.Add(canvas);
-        foreach (Canvas canvas in oldUI) if (canvas != null) canvas.enabled = show || PlayerController.IsTouch && GameManager.Instance.State == GameManager.EState.Home;
+        foreach (Canvas canvas in oldUI) if (canvas != null) canvas.enabled = show;
     }
 
     private void UpdateObjectives(GameManager game)
