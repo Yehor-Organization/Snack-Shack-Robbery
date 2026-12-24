@@ -58,6 +58,12 @@ namespace SnackShack.Online
         public static Task<string> Login(string email, string password) => Enter("auth/login", new { Email = email, Password = password });
         public static Task<string> ResetPassword(string email, string code, string password) => Enter("auth/password/reset", new { Email = email, Code = code, NewPassword = password });
 
+        public static Task<string> LoginWith(string provider, string idToken) => Enter("auth/" + provider, new { IdToken = idToken });
+
+        /// <summary>Links a Google, Apple or Microsoft account, so either way signs in to this game.</summary>
+        public static async Task<string> Link(string provider, string idToken) => (await Send<object>("POST", "account/logins/" + provider, new { IdToken = idToken })).Error;
+        public static async Task<string> Unlink(string provider) => (await Send<object>("DELETE", "account/logins/" + provider.ToLowerInvariant())).Error;
+
         public static async Task<string> ForgotPassword(string email) => (await Server.Send<object>("POST", "auth/password/forgot", new { Email = email })).Error;
 
         private static async Task<string> Enter(string path, object body)

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using SnackShack.Online;
 using TMPro;
 using UnityEngine;
@@ -30,7 +31,8 @@ public partial class GameHUD
         overlay.GetComponent<Image>().color = new Color(0.1f, 0.06f, 0.04f, 0.45f);
         bool create = form == EForm.Create, verify = form == EForm.Verify, forgot = form == EForm.Forgot, reset = form == EForm.Reset;
 
-        Transform panel = AddDialog(new Vector2(560f, 560f), Vector2.zero);
+        bool others = form == EForm.SignIn && BrowserLogin.Providers.Count > 0;
+        Transform panel = AddDialog(new Vector2(560f, others ? 636f : 560f), Vector2.zero);
         TextMeshProUGUI title = AddTitle(panel, create ? "Join the gang" : verify ? "Check your email" : forgot || reset ? "New password" : "Who goes there?", 58, Tomato);
         Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -46f), new Vector2(500f, 66f));
         string says = create ? "Your loot is saved online, so you never lose it."
@@ -79,8 +81,16 @@ public partial class GameHUD
         AddButton(panel, create ? "Create account" : verify ? "Verify" : forgot ? "Send code" : reset ? "Save" : "Sign in", Mustard, new Vector2(0f, 100f), new Vector2(360f, 68f), Go, 0.1f);
         if (form == EForm.SignIn)
         {
-            AddButton(panel, "New here?", Paper, new Vector2(-120f, 28f), new Vector2(220f, 56f), () => ShowForm(EForm.Create, address.text, null), 0.14f);
-            AddButton(panel, "Forgot password", Paper, new Vector2(120f, 28f), new Vector2(220f, 56f), () => ShowForm(EForm.Forgot, address.text, null), 0.17f);
+            ListenToBrowser();
+            if (others)
+                AddProviders(panel, 180f, provider =>
+                {
+                    message.text = "Finish signing in in your browser...";
+                    BrowserLogin.Go(provider, false);
+                });
+            else AskProviders();
+            AddButton(panel, "New here?", Paper, new Vector2(-138f, 28f), new Vector2(184f, 56f), () => ShowForm(EForm.Create, address.text, null), 0.14f);
+            AddButton(panel, "Lost password", Paper, new Vector2(97f, 28f), new Vector2(266f, 56f), () => ShowForm(EForm.Forgot, address.text, null), 0.17f);
         }
         else if (verify)
         {
@@ -98,13 +108,92 @@ public partial class GameHUD
         fields.Submit = Go;
     }
 
+    /// <summary>One button for each sign-in that's on.</summary>
+    private void AddProviders(Transform panel, float y, Action<string> chosen)
+    {
+        var on = BrowserLogin.Providers;
+        const float gap = 10f;
+        // Longer names get wider buttons.
+        float letter = (480f - (on.Count - 1) * gap) / on.ConvertAll(name => name.Length + 3).Sum(), x = -240f;
+        for (int i = 0; i < on.Count; i++)
+        {
+            string provider = on[i];
+            float width = Mathf.Min(300f, (provider.Length + 3) * letter);
+            AddButton(panel, provider, Color.white, new Vector2(on.Count == 1 ? 0f : x + width * 0.5f, y), new Vector2(width, 58f), () => chosen(provider), 0.12f);
+            x += width + gap;
+        }
+    }
+
+    /// <summary>The server may only just have said which there are: the form comes again with them, unless someone is typing.</summary>
+    private async void AskProviders()
+    {
+        GameObject shown = overlay;
+        if (!await BrowserLogin.Ask() || shown == null || overlay != shown) return;
+        TMP_InputField[] fields = shown.GetComponentsInChildren<TMP_InputField>();
+        if (!IsTyping && Array.TrueForAll(fields, f => f.text == "")) ShowSignIn();
+    }
+
+    private void ListenToBrowser()
+    {
+        BrowserLogin.Done -= BrowserDone;
+        BrowserLogin.Done += BrowserDone;
+    }
+
+    private void BrowserDone(string error, bool linking)
+    {
+        if (this == null) return;
+        if (linking)
+        {
+            if (Home.Instance != null && Account.SignedIn) ShowLinks(ShowTitle, error ?? "Linked!");
+            else Toast(error ?? "Linked!");
+        }
+        else if (error == null) Enter();
+        else ShowForm(EForm.SignIn, "", error);
+    }
+
+    /// <summary>Google, Apple and Microsoft accounts that sign in to this game too.</summary>
+    private async void ShowLinks(UnityEngine.Events.UnityAction back, string note)
+    {
+        ListenToBrowser();
+        OpenOverlay(null);
+        var on = BrowserLogin.Providers;
+        Transform panel = AddDialog(new Vector2(560f, 290f + on.Count * 72f), Vector2.zero);
+        TextMeshProUGUI title = AddTitle(panel, "Linked accounts", 54, Tomato);
+        Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -46f), new Vector2(500f, 62f));
+        TextMeshProUGUI text = AddBody(panel, note ?? "Sign in to this game with any of these.", 20, note == null ? Ink : Tomato);
+        Place(text.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -112f), new Vector2(500f, 54f));
+        AddButton(panel, "Back", Mustard, new Vector2(0f, 24f), new Vector2(360f, 62f), () => ShowAccount(back), 0.16f);
+
+        Reply<AccountInfo> info = await Account.Info();
+        if (panel == null) return;
+        if (!info.Ok) { text.text = info.Error; return; }
+        for (int i = 0; i < on.Count; i++)
+        {
+            string provider = on[i];
+            bool linked = info.Value.Logins.Contains(provider);
+            AddButton(panel, (linked ? "Unlink " : "Link ") + provider, linked ? Kraft : Leaf, new Vector2(0f, 24f + (on.Count - i) * 72f), new Vector2(360f, 62f), async () =>
+            {
+                if (!linked)
+                {
+                    text.text = "Finish signing in in your browser...";
+                    BrowserLogin.Go(provider, true);
+                    return;
+                }
+                string error = await Account.Unlink(provider);
+                if (panel != null) ShowLinks(back, error ?? provider + " is unlinked.");
+            }, 0.06f);
+        }
+    }
+
     /// <summary>Into the apartment, with the game that belongs to whoever signed in.</summary>
     private static void Enter() => GameManager.Instance.ReturnToMissions();
 
     private void ShowAccount(UnityEngine.Events.UnityAction back)
     {
         OpenOverlay(null);
-        Transform panel = AddDialog(new Vector2(560f, 520f), Vector2.zero);
+        bool others = BrowserLogin.Providers.Count > 0;
+        if (!others) _ = BrowserLogin.Ask();
+        Transform panel = AddDialog(new Vector2(560f, others ? 592f : 520f), Vector2.zero);
         TextMeshProUGUI title = AddTitle(panel, "Account", 60, Tomato);
         Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -46f), new Vector2(480f, 66f));
         TextMeshProUGUI who = AddBody(panel, Account.Session.Email, 24, Ink);
@@ -121,6 +210,7 @@ public partial class GameHUD
             string error = await Account.SendCode();
             if (panel != null) ShowForm(EForm.Verify, Account.Session.Email, error);
         }, 0.06f);
+        if (others) AddButton(panel, "Linked accounts", Paper, new Vector2(0f, Account.Expired || !Account.Session.EmailVerified ? 312f : 240f), new Vector2(360f, 62f), () => ShowLinks(back, null), 0.08f);
         AddButton(panel, "Sign out", Paper, new Vector2(0f, 168f), new Vector2(360f, 62f), async () =>
         {
             state.GetComponent<LiveText>().Say = () => "Signing out...";

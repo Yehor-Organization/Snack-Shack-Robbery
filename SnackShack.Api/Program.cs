@@ -92,6 +92,7 @@ builder.Services.AddSingleton<EmailSender>();
 // Sign in with Google, Apple and Microsoft on the web admin (AppSkeleton.Server.Auth, the same in every app's API), each
 // off until configured (Google__ClientId, Apple__ClientIds, Microsoft__ClientId).
 builder.Services.AddExternalSignIn(builder.Configuration);
+builder.Services.AddSingleton<BrowserSignIn>();
 
 // 15-minute access tokens and 30-day rotating refresh tokens, signed with Jwt__SigningKey (or a key kept in the data folder).
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();

@@ -50,7 +50,9 @@ Two addresses point at the server, and its reverse proxy (HTTPS) passes them on:
 | Publishing from the admin web | Secret `SERVER_GITHUB_TOKEN`: this repository, Actions read and write, Contents read |
 | The website | Variables `WEB_SITE_URL` (`https://<domain>`) and `CONTACT_EMAIL` (shown on the support, privacy and account deletion pages); `WEB_PORT` only if 8098 is taken. Point the reverse proxy at that port, then run Publish with "Website" ticked |
 | Store buttons on the website | Variables `PLAY_STORE_URL`, `APP_STORE_URL`, `MAC_STORE_URL`, `MS_STORE_URL`; without one it says "Coming soon" |
-| Sign in with Google | Variable `GOOGLE_WEB_CLIENT_ID` |
+| Sign in with Google, in the game and the admin web | Variable `GOOGLE_WEB_CLIENT_ID`: a "Web application" OAuth client with `https://admin.<domain>` as JavaScript origin and `https://api.<domain>/api/auth/google/callback` as redirect URI |
+| Sign in with Microsoft | Variable `MICROSOFT_SIGNIN_CLIENT_ID`: an Entra app for work and personal accounts. Redirect URIs: Web `https://api.<domain>/api/auth/microsoft/callback` with "ID tokens" ticked, and Single-page application `https://admin.<domain>/auth-callback.html` |
+| Sign in with Apple | Variable `APPLE_SIGNIN_SERVICES_ID`: a Services ID with return URLs `https://api.<domain>/api/auth/apple/callback` and `https://admin.<domain>/` |
 | Ads | Variable `ADMOB_ANDROID_APP_ID`; the ad unit goes in the admin web's Settings |
 | Cash packs on Google Play | No new secret: `SERVICE_ACCOUNT_JSON` is used. Its account needs "View financial data" and "Manage orders and subscriptions" in Play Console |
 

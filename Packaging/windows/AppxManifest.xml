@@ -22,12 +22,6 @@
                           Square150x150Logo="StoreAssets\Square150x150Logo.png" Square44x44Logo="StoreAssets\Square44x44Logo.png">
         <uap:DefaultTile Wide310x150Logo="StoreAssets\Wide310x150Logo.png" />
       </uap:VisualElements>
-      <Extensions>
-        <!-- Signing in with Google, Apple or Microsoft comes back from the browser through this. -->
-        <uap:Extension Category="windows.protocol">
-          <uap:Protocol Name="snackshack-auth" />
-        </uap:Extension>
-      </Extensions>
     </Application>
   </Applications>
   <Capabilities>

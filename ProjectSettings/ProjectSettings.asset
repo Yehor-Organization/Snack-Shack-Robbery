@@ -253,8 +253,10 @@ PlayerSettings:
   iOSLaunchScreenCustomStoryboardPath: 
   iOSLaunchScreeniPadCustomStoryboardPath: 
   iOSDeviceRequirements: []
-  iOSURLSchemes: []
-  macOSURLSchemes: []
+  iOSURLSchemes:
+  - snackshack-auth
+  macOSURLSchemes:
+  - snackshack-auth
   iOSBackgroundModes: 0
   iOSMetalForceHardShadows: 0
   metalEditorSupport: 1

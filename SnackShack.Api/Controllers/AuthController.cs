@@ -24,6 +24,7 @@ public class AuthController(
     TokenService tokens,
     EmailSender email,
     ExternalSignIn external,
+    BrowserSignIn browser,
     ILogger<AuthController> log) : ControllerBase
 {
     // Used to spend the same hashing time on unknown emails as on real ones, so response timing doesn't reveal which
@@ -87,12 +88,31 @@ public class AuthController(
         ExternalSignInAsync(MicrosoftTokenVerifier.Provider, "Microsoft", request, ct);
 
     /// <summary>
-    /// Sign in with Apple's web flow (Android and Windows) comes back here, and is handed on to the game that started it.
+    /// The game opens this in the browser to sign in with a provider (<see cref="BrowserSignIn"/>). to: "app", or the port
+    /// the game listens on (Windows). challenge: base64url SHA-256 of the game's secret.
     /// </summary>
-    [HttpPost("apple/callback")]
+    [HttpGet("{provider}/start")]
+    public IActionResult BrowserStart(string provider, string? to, string? challenge, string? state) =>
+        browser.Start(provider, to, challenge, state, CallbackOf(provider)) is { } page ? Redirect(page) : BadRequest();
+
+    /// <summary>Where the providers answer. Each has to know this address: https://{the API}/api/auth/{provider}/callback.</summary>
+    [HttpPost("{provider}/callback")]
     [Consumes("application/x-www-form-urlencoded")]
-    public IActionResult AppleCallback([FromForm(Name = "id_token")] string? idToken, [FromForm] string? state, [FromForm] string? error) =>
-        ExternalSignIn.AppleCallbackTarget("snackshack-auth", idToken, state, error) is { } to ? Redirect(to) : BadRequest();
+    public IActionResult BrowserCallback(string provider, [FromForm(Name = "id_token")] string? idToken, [FromForm] string? state)
+    {
+        if (browser.Finish(provider, state, idToken) is not { } link) return BadRequest("This sign-in has run out. Please start again in the game.");
+        Response.Headers.CacheControl = "no-store";
+        return Content(BrowserSignIn.Page(link), "text/html; charset=utf-8");
+    }
+
+    /// <summary>Swaps the code from the link for the provider's ID token, to sign in with or to link to the account.</summary>
+    [HttpPost("browser/token")]
+    public ActionResult<BrowserSignInResult> BrowserToken(BrowserTokenRequest request) =>
+        browser.Collect(request) is { } result ? result : Problem(statusCode: StatusCodes.Status400BadRequest, title: "That sign-in has run out. Please try again.");
+
+    // Behind the proxy the API itself is asked over plain http.
+    string CallbackOf(string provider) =>
+        $"{(Request.Host.Host is "localhost" or "127.0.0.1" ? Request.Scheme : "https")}://{Request.Host}/api/auth/{provider.ToLowerInvariant()}/callback";
 
     /// <summary>
     /// The account for a provider's sign-in: the one it's linked to; else, with a verified email, the account with that
