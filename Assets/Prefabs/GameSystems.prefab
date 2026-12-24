@@ -1583,6 +1583,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3b8a64f6d63ee8149ae3e9440f653d00, type: 2}
   - {fileID: 11400000, guid: 7fda647b63643924da517d0251a9f534, type: 2}
   - {fileID: 11400000, guid: 5b11b6d488fc93e41b538346dac20b20, type: 2}
+  - {fileID: 11400000, guid: b96ef7a384994424b8ae465b8d4aa91f, type: 2}
+  - {fileID: 11400000, guid: 0536c79bf9354e24ca4043e3905ee15d, type: 2}
+  - {fileID: 11400000, guid: 080ee1ba529415d43aef94faf53b81ed, type: 2}
+  - {fileID: 11400000, guid: 955375fa550c7c945ad58e2bccc500bf, type: 2}
+  - {fileID: 11400000, guid: 6b4bb8c834778654c87fac858c37e501, type: 2}
+  - {fileID: 11400000, guid: 4f1cef0f4e6091b4c9a0fa5644108448, type: 2}
+  - {fileID: 11400000, guid: 87dd7aa07050d244c84bff19e9fa1023, type: 2}
+  - {fileID: 11400000, guid: 9e0fed0d74675554697b3021ba0b4455, type: 2}
+  - {fileID: 11400000, guid: 165a41cbaca596d4798e2423441da8be, type: 2}
+  - {fileID: 11400000, guid: 2392a3ae84f7cf04e94eb27515e7e862, type: 2}
   inventory: {fileID: 3495614192383460421}
   npcGenerator: {fileID: 7989216562980806788}
   aisleStocker: {fileID: 2081359885393143767}

@@ -18,12 +18,12 @@ public class Backdrop
         {
             case "LemonadeLane": case "School": case "Bakery": case "PizzaPlace": case "Library": case "Treehouse": return Kind.Town;
             case "Menu": case "Cinema": case "Office": case "Laundromat": case "BowlingAlley": case "ToyShop": case "SushiStreet": case "ArcadeHall": case "Theatre": case "Stadium":
-            case "TrainStation": case "PoliceStation": case "ConstructionSite": case "Aquarium": case "FilmStudio": return Kind.City;
-            case "Warehouse": case "FreightYard": case "Factory": case "Airport": case "SpaceCentre": return Kind.Industry;
+            case "TrainStation": case "PoliceStation": case "ConstructionSite": case "Aquarium": case "FilmStudio": case "Hospital": case "SubwayStation": case "TvStation": case "GrandHotel": return Kind.City;
+            case "Warehouse": case "FreightYard": case "Factory": case "Airport": case "SpaceCentre": case "Junkyard": return Kind.Industry;
             case "Diner": case "WesternTown": case "Bazaar": return Kind.Desert;
             case "SkiLodge": case "ArcticBase": return Kind.Snow;
             case "JungleTemple": return Kind.Jungle;
-            case "FishingPier": case "Lighthouse": case "PirateShip": case "CruiseShip": return Kind.Sea;
+            case "FishingPier": case "Lighthouse": case "PirateShip": case "CruiseShip": case "OilRig": case "Submarine": return Kind.Sea;
             case "Beach": return Kind.Tropical;
             case "MoonBase": return Kind.Moon;
             case "VolcanoLair": return Kind.Volcano;

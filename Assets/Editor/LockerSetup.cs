@@ -43,6 +43,11 @@ public static class LockerSetup
             { "outfit_candy", Suit("outfit_candy", "C93F33", "F2EDE2", 7, "C93F33", "EFE0BF", "D8C69E", "C93F33", "F2EDE2") },
             { "outfit_lime", Suit("outfit_lime", "8DBB35", "CDE36B", 7, "4C7A2C", "3F6535", "2F4D28", "E5A93A", "F2EDE2") },
             { "outfit_gold", Suit("outfit_gold", "E3AC35", "E3AC35", 0, "B47F2A", "D39A2C", "A87322", "F2C95A", "F2EDE2", 0.45f, 0.72f) },
+            { "outfit_jail", Suit("outfit_jail", "F2EDE2", "231C1E", 8, "F2EDE2", "45434C", "2C2A30", "231C1E", "7C8089") },
+            { "outfit_bee", Suit("outfit_bee", "E5A93A", "231C1E", 6, "231C1E", "231C1E", "1A1517", "E5A93A", "231C1E") },
+            { "outfit_tiger", Suit("outfit_tiger", "D9772F", "231C1E", 10, "EFE0BF", "D9772F", "B45F22", "231C1E", "EFE0BF") },
+            { "outfit_cream", Suit("outfit_cream", "F2EDE2", "F2EDE2", 0, "7A2F36", "EFE0BF", "D8C69E", "7A2F36", "7A2F36") },
+            { "outfit_rig", Suit("outfit_rig", "D9772F", "D8DCE0", -1, "B45F22", "D9772F", "B45F22", "4A3022", "E5A93A") },
             { "outfit_space", Suit("outfit_space", "F2EDE2", "D9772F", -1, "AEB4BD", "E8E2D6", "C9C3B6", "7C8089", "D9772F") }
         };
 
@@ -149,6 +154,6 @@ public static class LockerSetup
         Bounds b = made.GetComponentInChildren<Renderer>().bounds;
         // An outfit's picture is of the top half.
         if (entry.Suit != null) b = new Bounds(new Vector3(0f, 1.20f, 0f), new Vector3(0.62f, 0.62f, 0.1f));
-        return Places.CutOut(made, b, from * Vector3.forward, Icons + "/" + entry.Id + ".png", entry.Id == "face_monocle" || entry.Id == "hat_party" ? 1.02f : 0.80f);
+        return Places.CutOut(made, b, from * Vector3.forward, Icons + "/" + entry.Id + ".png", entry.Id == "face_monocle" || entry.Id == "hat_party" || entry.Id == "hat_wizard" || entry.Id == "bag_guitar" ? 1.02f : 0.80f);
     }
 }

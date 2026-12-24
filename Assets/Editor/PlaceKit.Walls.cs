@@ -11,9 +11,9 @@ public partial class PlaceKit
 
     private static readonly string[]
         shops = { "PetrolStation", "Bakery", "Laundromat", "GardenCentre", "Supermarket", "ToyShop", "PizzaPlace", "Diner", "SushiStreet", "SwimmingPool", "BowlingAlley", "Cinema", "ArcadeHall", "Zoo", "Aquarium", "Fair" },
-        works = { "Office", "School", "Library", "PoliceStation", "TrainStation", "Airport", "SpaceCentre", "ArcticBase", "MoonBase", "Stadium", "FilmStudio" },
-        plants = { "Warehouse", "FreightYard", "Factory", "ConstructionSite", "VolcanoLair" },
-        grand = { "Mansion", "Museum", "Theatre", "CruiseShip", "HauntedHouse" },
+        works = { "Office", "School", "Library", "PoliceStation", "TrainStation", "Airport", "SpaceCentre", "ArcticBase", "MoonBase", "Stadium", "FilmStudio", "Hospital", "SubwayStation", "TvStation" },
+        plants = { "Warehouse", "FreightYard", "Factory", "ConstructionSite", "VolcanoLair", "Junkyard", "OilRig", "Submarine" },
+        grand = { "Mansion", "Museum", "Theatre", "CruiseShip", "HauntedHouse", "GrandHotel", "Vineyard" },
         ancient = { "Castle", "Bazaar" };
 
     /// <summary>Where things hang in the place built last, for pictures.</summary>
@@ -21,7 +21,7 @@ public partial class PlaceKit
 
     private string[] WallThings()
     {
-        if (name == "Menu" || name == "PirateShip") return new string[0];
+        if (name == "Menu" || name == "PirateShip" || name == "Circus") return new string[0];
         if (name == "JungleTemple") return new[] { "stones" };
         if (ancient.Contains(name)) return new[] { "stones", "banner", "stones", "sconce" };
         if (plants.Contains(name)) return new[] { "pipes", "fuses", "vent", "notices", "extinguisher" };
@@ -104,7 +104,7 @@ public partial class PlaceKit
             float each = wall.Length / slots;
             for (int i = 0; i < slots; i++)
             {
-                if (slots > 2 && random.NextDouble() < 0.2) continue;
+                if (slots > 2 && random.NextDouble() < (name == "SubwayStation" ? 0.6 : 0.2)) continue;
                 Vector3 foot = wall.Start + wall.Along * (i + 0.5f) * each;
                 // A porch is not a room.
                 if (!Covered(foot + wall.Out * 0.6f) || !Covered(foot + wall.Out * 1.6f) || !Covered(foot + wall.Out * 2.7f)) continue;

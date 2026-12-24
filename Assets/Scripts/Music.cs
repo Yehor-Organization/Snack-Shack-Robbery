@@ -25,7 +25,9 @@ public class Music : MonoBehaviour
         { "WesternTown", "western" }, { "Farm", "western" }, { "Diner", "western" }, { "Bazaar", "western" }, { "FreightYard", "western" }, { "PetrolStation", "western" }, { "ConstructionSite", "western" },
         { "Beach", "tropic" }, { "PirateShip", "tropic" }, { "CruiseShip", "tropic" }, { "SwimmingPool", "tropic" }, { "Zoo", "tropic" }, { "FishingPier", "tropic" }, { "LemonadeLane", "tropic" }, { "GardenCentre", "tropic" },
         { "MoonBase", "space" }, { "SpaceCentre", "space" }, { "VolcanoLair", "space" }, { "ArcadeHall", "space" }, { "ArcticBase", "space" }, { "Factory", "space" }, { "Warehouse", "space" },
-        { "Castle", "grand" }, { "Museum", "grand" }, { "Mansion", "grand" }, { "Theatre", "grand" }, { "Library", "grand" }, { "ToyShop", "grand" }, { "SkiLodge", "grand" }, { "PizzaPlace", "grand" }, { "Bakery", "grand" }
+        { "Castle", "grand" }, { "Museum", "grand" }, { "Mansion", "grand" }, { "Theatre", "grand" }, { "Library", "grand" }, { "ToyShop", "grand" }, { "SkiLodge", "grand" }, { "PizzaPlace", "grand" }, { "Bakery", "grand" },
+        { "Junkyard", "western" }, { "Vineyard", "grand" }, { "Circus", "tropic" }, { "SubwayStation", "space" }, { "TvStation", "space" },
+        { "GrandHotel", "grand" }, { "OilRig", "western" }, { "Submarine", "spooky" }, { "CheeseCave", "spooky" }
     };
 
     private AudioSource sneak, tense, chase, home;

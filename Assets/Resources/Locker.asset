@@ -57,6 +57,38 @@ MonoBehaviour:
     Icon: {fileID: 21300000, guid: 45b28b6c20532024d99e2e8b3b3f0038, type: 3}
     Model: {fileID: 919132149155446097, guid: cb51f1a79ace5954f934645d3a4c724d, type: 3}
     Suit: {fileID: 0}
+  - Id: hat_beret
+    Icon: {fileID: 21300000, guid: e14938c98d85ff744bec9ce4b7371876, type: 3}
+    Model: {fileID: 919132149155446097, guid: 5ae9bda6c8a27dc44a8866605b3efcc2, type: 3}
+    Suit: {fileID: 0}
+  - Id: hat_bunny
+    Icon: {fileID: 21300000, guid: efad388f51c19674594ade472ad283ab, type: 3}
+    Model: {fileID: 919132149155446097, guid: f93386e8bf9dabd4087dd2f416913ee0, type: 3}
+    Suit: {fileID: 0}
+  - Id: hat_frog
+    Icon: {fileID: 21300000, guid: 5c4cf096aa24f5841801d0eb598fd4be, type: 3}
+    Model: {fileID: 919132149155446097, guid: a8b14c213495fb34db506b34b22558b9, type: 3}
+    Suit: {fileID: 0}
+  - Id: hat_viking
+    Icon: {fileID: 21300000, guid: 6ed886984d749f24fbe3b0c6ce875151, type: 3}
+    Model: {fileID: 919132149155446097, guid: e7d29bcea420243489abf72062430811, type: 3}
+    Suit: {fileID: 0}
+  - Id: hat_wizard
+    Icon: {fileID: 21300000, guid: 4393796159d9a0d408db13e43e53b292, type: 3}
+    Model: {fileID: 919132149155446097, guid: 4bddae8d35369e641a69645773d6d0f3, type: 3}
+    Suit: {fileID: 0}
+  - Id: hat_bellhop
+    Icon: {fileID: 21300000, guid: d35b43a51c75cc2458677769fdfe5270, type: 3}
+    Model: {fileID: 919132149155446097, guid: 64c35ec59e4ba3b49bf1b39317b5c7d8, type: 3}
+    Suit: {fileID: 0}
+  - Id: hat_diver
+    Icon: {fileID: 21300000, guid: 5894d65dcdee6cd46b066ae74e66e06f, type: 3}
+    Model: {fileID: 919132149155446097, guid: 29afd01396cf07c4f9c08cb8e0a102b6, type: 3}
+    Suit: {fileID: 0}
+  - Id: hat_cheese
+    Icon: {fileID: 21300000, guid: 9cd8a09f591bb2b4a89493b82d7e4332, type: 3}
+    Model: {fileID: 919132149155446097, guid: 3136539501b765f4cbd96c276df182dc, type: 3}
+    Suit: {fileID: 0}
   - Id: face_mask
     Icon: {fileID: 21300000, guid: 4cad96cc99962c744a5a9ad7ee962c2d, type: 3}
     Model: {fileID: 919132149155446097, guid: 738c1b3a9e17ece40a96009b3f3014cd, type: 3}
@@ -77,6 +109,26 @@ MonoBehaviour:
     Icon: {fileID: 21300000, guid: 6210ea63db4b8a94db409480dc7ea047, type: 3}
     Model: {fileID: 919132149155446097, guid: 7da93c9e952a5c442b145941ad431efc, type: 3}
     Suit: {fileID: 0}
+  - Id: face_3d
+    Icon: {fileID: 21300000, guid: e9d5f83b576d2a4469a8d83ca4d67c43, type: 3}
+    Model: {fileID: 919132149155446097, guid: 1a0c8bf79fcbaff49b21c9d48a475d89, type: 3}
+    Suit: {fileID: 0}
+  - Id: face_heart
+    Icon: {fileID: 21300000, guid: 409cbc1c07c39954596978f1118d0f6a, type: 3}
+    Model: {fileID: 919132149155446097, guid: 5f71162d2468d91428919ef1646d5d43, type: 3}
+    Suit: {fileID: 0}
+  - Id: face_beard
+    Icon: {fileID: 21300000, guid: 922b8d7197d6c954295dba08695dc335, type: 3}
+    Model: {fileID: 919132149155446097, guid: 5e29be20f723d1148ae336e3e2c927ed, type: 3}
+    Suit: {fileID: 0}
+  - Id: face_clown
+    Icon: {fileID: 21300000, guid: dc6e4b1d9692b23438e7855649f923da, type: 3}
+    Model: {fileID: 919132149155446097, guid: f461dd6212fc837458993e9400ebe14a, type: 3}
+    Suit: {fileID: 0}
+  - Id: face_doctor
+    Icon: {fileID: 21300000, guid: e423b034814f7714fa90618205b7e88b, type: 3}
+    Model: {fileID: 919132149155446097, guid: 1e3f98d21b2960143894f3b3acc87041, type: 3}
+    Suit: {fileID: 0}
   - Id: outfit_midnight
     Icon: {fileID: 21300000, guid: c64398a89b4daef41a1f71ca34d68d65, type: 3}
     Model: {fileID: 0}
@@ -93,6 +145,26 @@ MonoBehaviour:
     Icon: {fileID: 21300000, guid: 410cddf1d2ef58b4a900da1fa23473b9, type: 3}
     Model: {fileID: 0}
     Suit: {fileID: 2100000, guid: cd40ebd0e02e48e4abef13eee4a2b700, type: 2}
+  - Id: outfit_jail
+    Icon: {fileID: 21300000, guid: a513bf9c6d66c00438f6c7da98dbc83c, type: 3}
+    Model: {fileID: 0}
+    Suit: {fileID: 2100000, guid: 471f1c730b29a6441898cee69e6f1e9a, type: 2}
+  - Id: outfit_bee
+    Icon: {fileID: 21300000, guid: 2ed35ca64446fa94f9785a0412b03374, type: 3}
+    Model: {fileID: 0}
+    Suit: {fileID: 2100000, guid: 326864348d3a15745a88022b04ccba9a, type: 2}
+  - Id: outfit_tiger
+    Icon: {fileID: 21300000, guid: 035be8f38faa2b74db1252d98a9eff97, type: 3}
+    Model: {fileID: 0}
+    Suit: {fileID: 2100000, guid: 5f36843c370fb624388d6ceed0fa92ab, type: 2}
+  - Id: outfit_cream
+    Icon: {fileID: 21300000, guid: 0700ea943ba97114586d52197b5b870c, type: 3}
+    Model: {fileID: 0}
+    Suit: {fileID: 2100000, guid: dce1079bc59455840aee18555fd65c9e, type: 2}
+  - Id: outfit_rig
+    Icon: {fileID: 21300000, guid: 2ffbb10cfb266824c89baf67a9e9f500, type: 3}
+    Model: {fileID: 0}
+    Suit: {fileID: 2100000, guid: ac9e7731e1216654f883e3f5c5b4b7cf, type: 2}
   - Id: outfit_space
     Icon: {fileID: 21300000, guid: cc41087e001218f4481361f787dfc7ab, type: 3}
     Model: {fileID: 919132149155446097, guid: 76e9a7afd0c4ad344a2955f3f6d8c9dc, type: 3}
@@ -104,6 +176,26 @@ MonoBehaviour:
   - Id: bag_money
     Icon: {fileID: 21300000, guid: a6ddace68dd24cd46979a296d6319ec1, type: 3}
     Model: {fileID: 919132149155446097, guid: 2642004f72585e5498f889ed7d000419, type: 3}
+    Suit: {fileID: 0}
+  - Id: bag_guitar
+    Icon: {fileID: 21300000, guid: 5f352706095ce904a866ee52e79301bb, type: 3}
+    Model: {fileID: 919132149155446097, guid: eec0790d2de00cd4a9340e07ed56996f, type: 3}
+    Suit: {fileID: 0}
+  - Id: bag_turtle
+    Icon: {fileID: 21300000, guid: a6fb82af31a37d543bf2c3bc34f4d5d3, type: 3}
+    Model: {fileID: 919132149155446097, guid: ae2b00ade2a6776438803d38d25338d1, type: 3}
+    Suit: {fileID: 0}
+  - Id: bag_jetpack
+    Icon: {fileID: 21300000, guid: 8228bfb38c069584a8f906c9201f6e62, type: 3}
+    Model: {fileID: 919132149155446097, guid: d9614d4d3cf55d946a1bcce3e9510aba, type: 3}
+    Suit: {fileID: 0}
+  - Id: bag_basket
+    Icon: {fileID: 21300000, guid: 0a0bf473f81bb5d4e9a30ca640834e3d, type: 3}
+    Model: {fileID: 919132149155446097, guid: 4d92d819430cc4847b117ebda78951dd, type: 3}
+    Suit: {fileID: 0}
+  - Id: bag_tv
+    Icon: {fileID: 21300000, guid: ab1f828775cceea40bdfa4d471bfa48d, type: 3}
+    Model: {fileID: 919132149155446097, guid: b966876dc2c32624cbd188e13e19bde4, type: 3}
     Suit: {fileID: 0}
   - Id: bag_teddy
     Icon: {fileID: 21300000, guid: ae10046918df71349bfdc3017f63372b, type: 3}

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34cc9d64819e1b447b125a09ea6659cf, type: 3}
+  m_Name: Mission53
+  m_EditorClassIdentifier: Assembly-CSharp::Mission
+  Title: Three Ring Robbery
+  Scene: Circus
+  Place: Circus Fantastico
+  Description: The clowns are off duty. The strongman isn't.
+  Objectives:
+  - Item: {fileID: 11400000, guid: 00ed8ad255fdaf94cbd9035382348e3c, type: 2}
+    Amount: 3
+  - Item: {fileID: 11400000, guid: 8193ea2c75d82c74b84c3db50443ea0a, type: 2}
+    Amount: 2
+  TimeLimit: 480
+  Reward: 350
+  Guards: 5
+  Workers: 2
+  Customers: 10
+  Shoplifters: 2
+  HasBag: 1

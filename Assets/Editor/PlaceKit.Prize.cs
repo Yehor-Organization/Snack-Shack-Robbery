@@ -9,7 +9,7 @@ public partial class PlaceKit
     // Where to look for room, in places without a bag or with a better spot than next to it
     private static readonly System.Collections.Generic.Dictionary<string, Vector2> spots = new System.Collections.Generic.Dictionary<string, Vector2>
     {
-        { "Farm", new Vector2(21f, 14f) }, { "Bakery", new Vector2(12.5f, 4.5f) }, { "SwimmingPool", new Vector2(3.6f, -10.4f) }, { "ToyShop", new Vector2(-9f, 14.6f) }, { "Castle", new Vector2(-4f, 18.8f) }, { "PirateShip", new Vector2(-14.8f, -2.4f) }
+        { "Farm", new Vector2(21f, 14f) }, { "Vineyard", new Vector2(-15.6f, 25.6f) }, { "Circus", new Vector2(-15.2f, 30.5f) }, { "Hospital", new Vector2(25.2f, -4.3f) }, { "TvStation", new Vector2(13f, 7.5f) }, { "GrandHotel", new Vector2(10.3f, 20.9f) }, { "OilRig", new Vector2(28.6f, -4.2f) }, { "Submarine", new Vector2(-7.6f, 24.4f) }, { "CheeseCave", new Vector2(23f, 3.4f) }, { "Bakery", new Vector2(12.5f, 4.5f) }, { "SwimmingPool", new Vector2(3.6f, -10.4f) }, { "ToyShop", new Vector2(-9f, 14.6f) }, { "Castle", new Vector2(-4f, 18.8f) }, { "PirateShip", new Vector2(-14.8f, -2.4f) }
     };
 
     public void Prize(string scene, BagPickup bag)
@@ -52,7 +52,7 @@ public partial class PlaceKit
         holder.transform.SetPositionAndRotation(best, Quaternion.Euler(0f, turn, 0f));
         var prize = holder.AddComponent<Cosmetic>();
         prize.Id = piece.Id;
-        bool suit = piece.Slot == Slot.Outfit;
+        bool suit = piece.Id == "outfit_space";       // the moon suit stands by itself, everything else lies on a pedestal
         float top = 0f;
         if (!suit)
         {
@@ -61,7 +61,7 @@ public partial class PlaceKit
         }
         var shown = new GameObject("Shown").transform;
         shown.SetParent(holder.transform, false);
-        GameObject model = StoreDressing.Place(suit ? "space_suit" : piece.Id, shown, holder.transform.position, 0f);
+        GameObject model = StoreDressing.Place(suit ? "space_suit" : piece.Slot == Slot.Outfit ? "folded_rig" : piece.Id, shown, holder.transform.position, 0f);
         model.transform.localRotation = Quaternion.identity;
         // Its middle goes over the pedestal, its lowest point on top of it.
         Bounds b = Local(model);

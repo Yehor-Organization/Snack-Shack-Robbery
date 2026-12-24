@@ -324,3 +324,321 @@ def suit_space(b):
 WEAR = {f.__name__: f for f in (hat_beanie, hat_cap, hat_top, hat_party, hat_straw, hat_chef, hat_hard, hat_cowboy, hat_crown, hat_police, hat_pirate, face_mask, face_shades, face_monocle, face_goggles, face_star, hair_quiff, bag_red, bag_money, bag_teddy, suit_space)}
 for _name, _make in WEAR.items():
     PROPS[_name] = (_make, ())
+
+
+# ================================================================== the second collection
+def moved(rows, dx=0.0, dy=0.0):
+    return [(x + dx, y + dy, z) for x, y, z in rows]
+
+
+def bent(b, pts, radii, color, n=14):
+    """A tube whose rings never twist, for thick curved things."""
+    pts = [Vector(p) for p in pts]
+    radii = radii if isinstance(radii, (list, tuple)) else [radii] * len(pts)
+    out, u = [], None
+    for i, (p, r) in enumerate(zip(pts, radii)):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        u = d.orthogonal() if u is None else u - d * u.dot(d)
+        u.normalize()
+        v = d.cross(u)
+        out.append([p + u * (r * math.cos(2 * math.pi * k / n)) + v * (r * math.sin(2 * math.pi * k / n)) for k in range(n)])
+    b.rings(out, color, W, level=0)
+
+
+def hat_beret(b):
+    on_head(b, 1.03)
+    b.rings([loop(z, k) for z, k in ((1.684, -.003), (1.687, .003), (1.700, .003), (1.703, -.001))], "red_dark", W, level=0)
+    b.rings([moved(loop(z, k), dx) for z, k, dx in ((1.700, .001, 0), (1.704, .010, .002), (1.711, .021, .005), (1.722, .032, .008), (1.736, .038, .011), (1.750, .037, .014), (1.762, .029, .015), (1.772, .014, .016), (1.779, -.008, .016), (1.784, -.036, .017), (1.787, -.085, .020))], "red", W, level=0)
+    b.tube([(.020, .004, 1.782), (.022, .004, 1.800), (.027, .006, 1.812)], [.005, .004, .003], "red_dark", W, 7, level=0)
+
+
+def hat_viking(b):
+    on_head(b, 1.05)
+    C["dome"](b, "steel", 1.690, .118, None, 40)
+    b.rings([loop(z, k) for z, k in ((1.682, -.003), (1.685, .007), (1.712, .007), (1.715, .000))], "brass", W, level=0)
+    for along in (0, 1):        # the two bands over the top
+        pts = []
+        for t in range(6, 175, 12):
+            c = math.copysign(abs(math.cos(math.radians(t))) ** .75, math.cos(math.radians(t)))
+            pts.append((0, .004 - c * .121, 1.694 + .118 * math.sin(math.radians(t))) if along else (c * .105, .004, 1.694 + .118 * math.sin(math.radians(t))))
+        bent(b, pts, .0065, "brass", 8)
+    b.ball((0, .004, 1.814), (.014, .014, .012), "brass", W, 14, 8)
+    for i in range(16):
+        x, y, z = loop(1.698, .008, 48)[i * 3]
+        b.ball((x, y, z), .0042, "gold", W, 8, 6)
+    for s in (1, -1):
+        b.turned([(.026, -.012), (.029, .000), (.026, .012)], "brass", 18, (s * .112, .004, 1.742), Matrix.Rotation(s * math.radians(78), 4, "Y"))
+        bent(b, [(s * .104, .004, 1.741), (s * .140, .004, 1.750), (s * .172, .002, 1.775), (s * .190, -.002, 1.812), (s * .192, -.008, 1.852), (s * .182, -.014, 1.886)], [.024, .023, .020, .015, .009, .002], "cream", 18)
+
+
+def hat_wizard(b):
+    on_head(b, 1.04)
+    brim(b, "navy", 1.700, .078, lambda a: .014 * math.cos(3 * a) - .006, .006)
+    high = .30
+    def cone(a, q, o=0.0):      # a point on the hat, q from the brim to the tip
+        k = (1 - q) ** 1.12 + .004
+        bend = .085 * q ** 2.4
+        return Vector((.106 * k * math.cos(a) + o * math.cos(a) + bend, .004 + (.121 * k + o) * math.sin(a) + .050 * q ** 2, 1.698 + high * q - .035 * q ** 4))
+    b.rings([[cone(2 * math.pi * i / 36, j / 14) for i in range(36)] for j in range(15)], "navy", W, level=0)
+    b.rings([[cone(2 * math.pi * i / 36, q, o) for i in range(36)] for q, o in ((.012, -.002), (.018, .004), (.090, .004), (.096, -.002))], "mustard", W, (False, False), 0)
+    for a, q, r, n in ((-1.75, .24, .020, 5), (-.75, .34, .015, 5), (-2.65, .38, .014, 5), (-1.40, .52, .012, 5), (.4, .22, .018, 5), (1.6, .30, .018, 5), (2.7, .20, .014, 5), (1.0, .50, .012, 5)):
+        b.shape(star(r, n=n), "gold", lambda x, z, o=0.0, a=a, q=q: cone(a + x / (.115 * (1 - q)), q + z / high, .0022 + o))
+
+
+def knitted(b, color, dark):
+    """A soft cap with a rolled edge, for the animal hats."""
+    C["dome"](b, color, 1.690, .116, None, 40)
+    b.rings([loop(z, k) for z, k in ((1.672, -.003), (1.676, .006), (1.688, .009), (1.700, .006), (1.703, -.002))], dark, W, level=0)
+
+
+def hat_bunny(b):
+    on_head(b, 1.03)
+    knitted(b, "white", "lip1")
+    for s in (1, -1):
+        lean = Matrix.Rotation(s * .16, 4, "Y")
+        at = Vector((s * .046, .010, 1.776))
+        rows = [(0, .022), (.040, .029), (.090, .033), (.140, .030), (.180, .020), (.200, .006)]
+        b.rings([[at + lean @ Vector((w * math.cos(2 * math.pi * i / 18), .013 * (w / .033) ** .5 * math.sin(2 * math.pi * i / 18) + .10 * (h / .2) ** 3 * (.25 if s > 0 else .12), h)) for i in range(18)] for h, w in rows], "white", W, level=0)
+        deep = lambda h: .013 * (max(.004, w_at(h)) / .033) ** .5
+        w_at = lambda h: next(a[1] + (c[1] - a[1]) * (h - a[0]) / (c[0] - a[0]) for a, c in zip(rows, rows[1:]) if a[0] <= h <= c[0])
+        bend = lambda h, s=s: .10 * (h / .2) ** 3 * (.25 if s > 0 else .12)
+        b.sheet([[(at + lean @ Vector((w_at(h) * .62 * q, -deep(h) * math.sqrt(1 - (.62 * q) ** 2) + bend(h), h)), (0, -1, 0)) for q in (-1, -.5, 0, .5, 1)] for h in (.026, .040, .065, .090, .115, .140, .160, .176)], "lip1", .0016)
+
+
+def hat_frog(b):
+    on_head(b, 1.04)
+    knitted(b, "leaf", "leaf_dark")
+    for s in (1, -1):
+        b.ball((s * .054, -.052, 1.790), (.034, .032, .034), "leaf", W, 18, 12)
+        b.ball((s * .056, -.068, 1.796), (.023, .021, .023), "white", W, 16, 10)
+        b.ball((s * .057, -.0845, 1.797), (.011, .007, .012), "ink", W, 12, 8)
+        b.ball((s * .066, -.1000, 1.722), (.013, .005, .009), "lip1", W, 12, 8, Matrix.Rotation(s * .6, 4, "Z"))
+    b.tube([(-.040, -.1130, 1.738), (-.022, -.1215, 1.727), (0, -.1245, 1.723), (.022, -.1215, 1.727), (.040, -.1130, 1.738)], .0032, "leaf_dark", W, 7, level=0)
+
+
+def hat_bellhop(b):
+    on_head(b, 1.03)
+    b.rings([loop(z, k) for z, k in ((1.690, -.003), (1.693, .003), (1.764, .001), (1.772, -.005), (1.775, -.030), (1.776, -.090))], "red", W, level=0)
+    for low, high in ((1.692, 1.706), (1.752, 1.762)):
+        b.rings([loop(z, k) for z, k in ((low - .001, .001), (low, .0060), (high, .0055), (high + .001, .001))], "gold", W, (False, False), 0)
+    b.ball((0, .004, 1.780), (.013, .013, .009), "gold", W, 14, 8)
+    b.text("GRAND", .020, "gold", lambda x, z: (x, .004 - .1255 * math.sqrt(max(.01, 1 - (x / .112) ** 2)), 1.729 + z), 1)
+    b.tube([(-.104, -.010, 1.700), (-.099, -.030, 1.620), (-.080, -.055, 1.545), (-.040, -.095, 1.508), (0, -.105, 1.500), (.040, -.095, 1.508), (.080, -.055, 1.545), (.099, -.030, 1.620), (.104, -.010, 1.700)], .0028, "ink", W, 7, 2, 0)
+
+
+def hat_diver(b):
+    on_head(b)
+    c, r = Vector((0, -.004, 1.640)), .178
+    b.rings([[c + Vector((r * math.cos(t) * math.cos(2 * math.pi * i / 40), r * math.cos(t) * math.sin(2 * math.pi * i / 40), r * math.sin(t))) for i in range(40)] for t in [math.radians(-56 + 146 * j / 15) for j in range(15)] + [math.radians(89.5)]], "brass", W, level=0)
+    b.rings([[(q * math.cos(2 * math.pi * i / 40), -.004 + q * math.sin(2 * math.pi * i / 40), z) for i in range(40)] for z, q in ((1.470, .100), (1.472, .128), (1.486, .132), (1.500, .126), (1.506, .098))], "gold", W, level=0)
+    for i in range(10):
+        a = 2 * math.pi * (i + .5) / 10
+        b.ball((.129 * math.cos(a), -.004 + .129 * math.sin(a), 1.492), .0085, "brass", W, 8, 6)
+    ports = ((Matrix.Rotation(math.radians(90), 4, "X"), .066), (Matrix.Rotation(math.radians(66), 4, "Y"), .042), (Matrix.Rotation(math.radians(-66), 4, "Y"), .042))
+    for turn, q in ports:
+        out = math.sqrt(r * r - q * q)
+        b.turned([(q * 1.02, out - .014), (q * 1.26, out - .002), (q * 1.26, out + .010), (q * 1.10, out + .016), (q * .98, out + .010)], "gold", 30, c, turn)
+        b.turned([(q * 1.00, out + .002), (q * .7, out + .010), (q * .35, out + .014), (.001, out + .015)], "glass", 30, c, turn)
+        for i in range(8 if q > .05 else 6):
+            a = 2 * math.pi * i / (8 if q > .05 else 6)
+            b.ball(c + turn @ Vector((q * 1.18 * math.cos(a), q * 1.18 * math.sin(a), out + .012)), .0060, "brass", W, 8, 6)
+    b.tube([(-.030, -.200, 1.688), (-.044, -.199, 1.664)], .0055, "white", W, 7, .4, 0)
+    b.turned([(.020, 0), (.022, .006), (.014, .014), (.014, .030), (.018, .032), (.018, .040), (.002, .041)], "gold", 16, c + Vector((0, .02, r - .006)))
+
+
+def hat_cheese(b):
+    on_head(b, 1.0)
+    tri = [(0, -.265), (.215, .150), (-.215, .150)]
+    def outline(k):             # a wedge with round corners
+        out = []
+        for i, (x, y) in enumerate(tri):
+            for q in range(6):
+                a = [-math.pi, -.15, math.pi / 2 - .05][i] + q / 5 * [math.pi, math.pi / 2 + .20, math.pi / 2 + .20][i]
+                out.append((x * .90 + (.018 + k) * math.cos(a), y * .92 + (.018 + k) * math.sin(a)))
+        return out
+    b.rings([[(x, y, z) for x, y in outline(k)] for z, k in ((1.704, -.006), (1.708, .000), (1.822, .000), (1.826, -.006))], lambda i, k: "orange" if i in (0, 2) else "mustard", W, level=0)
+    away = Vector((.86, -.46, 0)).normalized()
+    for s in (1, -1):
+        for t, z, q in ((.25, 1.760, .020), (.48, 1.790, .012), (.52, 1.738, .014), (.74, 1.768, .022), (.90, 1.735, .010)):
+            foot = Vector((s * tri[1][0] * .9 * t, tri[0][1] * .92 + (tri[1][1] - tri[0][1]) * .92 * t, z)) + Vector((away.x * s, away.y, 0)) * .0196
+            go = Vector((.46 * s, .86, 0)).normalized()
+            b.shape(circle(q, 16) if s > 0 else circle(q, 16), "brass", lambda u, v, o=0.0, foot=foot, go=go, s=s: foot + go * u * s + Vector((away.x * s, away.y, 0)) * o + Vector((0, 0, v)))
+    for x, y, q in ((-.060, .060, .024), (.070, .020, .017), (.010, -.090, .016), (.110, .105, .014), (-.010, .110, .012)):
+        b.shape(circle(q, 16), "brass", top(1.8272, x, y))
+
+
+def rims(b, outline, color, glass, r=.0034, arms=None):
+    """Glasses from any outline round (0, 0)."""
+    for s in (1, -1):
+        q = lambda x, z, o=0.0, s=s: (s * .038 + x, -.1080 + .10 * max(0, x * s) - o, 1.6390 + z)
+        pts = outline(s)
+        b.shape(pts, glass if isinstance(glass, str) else glass[0 if s > 0 else 1], q)
+        b.shape(pts[::-1], color, lambda x, z, o=0.0, q=q: q(x, z, -.0010 - o))
+        b.tube([q(x, z) for x, z in pts + pts[:2]], r, color, W, 7, level=0)
+    b.tube([(-.012, -.108, 1.642), (0, -.113, 1.645), (.012, -.108, 1.642)], r, color, W, 7, level=0)
+    temples(b, arms or color, y=-.100)
+
+
+def face_heart(b):
+    on_head(b)
+    def heart(s):
+        out = []
+        for i in range(28):
+            t = 2 * math.pi * i / 28
+            out.append((.0315 * math.sin(t) ** 3, .0021 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) - .001))
+        return out[::-1]
+    rims(b, heart, "red", "maroon", .0040)
+
+
+def face_3d(b):
+    on_head(b)
+    def pane(s):
+        return [(-.0265, -.018), (.0265, -.018), (.0295, -.014), (.0295, .016), (.0265, .020), (-.0265, .020), (-.0295, .016), (-.0295, -.014)]
+    rims(b, pane, "white", ("red", "teal"), .0050)
+
+
+def face_beard(b):
+    on_head(b)
+    p = Builder(0)
+    for i in range(21):
+        a = math.radians(-86 + 8.6 * i)
+        k = math.cos(a)
+        p.ball((.083 * math.sin(a), -.002 - .090 * k, 1.622 - .086 * k ** .9), (.016 + .008 * k, .017 + .006 * k, .026 + .016 * k), "white", W, 14, 10)
+    for x, y, z, rx, ry, rz in ((0, -.084, 1.500, .062, .040, .060), (0, -.090, 1.460, .050, .034, .056), (0, -.096, 1.418, .032, .024, .046), (.004, -.100, 1.386, .014, .012, .030)):
+        p.ball((x, y, z), (rx, ry, rz), "white", W, 22, 14)
+    b.fuse(p, .0042, 14, 3200, "white", W)
+    for s in (1, -1):
+        b.tube([(s * .001, -.127, 1.600), (s * .016, -.131, 1.603), (s * .034, -.124, 1.594), (s * .050, -.111, 1.588), (s * .062, -.099, 1.594), (s * .068, -.090, 1.606)], [.006, .0105, .0105, .0085, .005, .0015], "cream", W, 14, level=0)
+
+
+def face_clown(b):
+    on_head(b)
+    rims(b, lambda s: circle(.0295, 26), "mustard", "white", .0050, "teal")
+    for s in (1, -1):
+        q = lambda x, z, o=0.0, s=s: (s * .038 + x, -.1080 + .10 * max(0, x * s) - o, 1.6390 + z)
+        for k in range(4):      # crossed eyes
+            a = math.pi / 2 * k
+            b.shape([(.018 * math.cos(a) * .9, .018 * math.sin(a) * .9), (.0045 * math.cos(a + math.pi / 4), .0045 * math.sin(a + math.pi / 4)), (.0045 * math.cos(a - math.pi / 4), .0045 * math.sin(a - math.pi / 4))][::-1], "teal", raise_by(q, .0016))
+    b.ball((0, -.139, 1.610), (.026, .025, .025), "red", W, 20, 14)
+    b.ball((-.009, -.160, 1.620), (.006, .003, .005), "white", W, 8, 6)
+
+
+def face_doctor(b):
+    on_head(b)
+    def cover(a, q, o=0.0):     # q: 0 at the chin, 1 on the nose
+        ahead = .118 + .024 * math.sin(math.pi * (.25 + .62 * q))
+        return Vector(((.090 - .010 * (1 - q)) * math.sin(a), .004 - ahead * math.cos(a) ** .9 - o * math.cos(a), 1.520 + .098 * q - .018 * abs(math.sin(a)) ** 2 * (q - .4)))
+    angles = [math.radians(-66 + 132 * i / 20) for i in range(21)]
+    outer = [[cover(a, j / 9, .0022 * (j % 2)) for a in angles] for j in range(10)]
+    grid = [[(p, (math.sin(a), -math.cos(a), 0)) for p, a in zip(row, angles)] for row in outer]
+    b.sheet(grid, "shirt_blue", .002)
+    b.sheet([[(p, (-d[0], -d[1], 0)) for p, d in row] for row in grid], "white", .001)
+    edge = outer[0] + [r[-1] for r in outer[1:]] + outer[-1][::-1][1:] + [r[0] for r in outer[::-1][1:]]
+    b.tube(edge, .0026, "white", W, 6, level=0)
+    for s in (1, -1):
+        for q in (0, 1):
+            e = cover(s * math.radians(66), q)
+            b.tube([e, (s * .094, -.020, 1.588 + .034 * q), (s * .1000, .006, 1.606 + .034 * q), (s * .098, .026, 1.622 + .008 * q)], .0016, "white", W, 5, level=0)
+
+
+def bag_guitar(b):
+    on_back(b); straps(b, "leather")
+    base = b.post
+    turn = Matrix.Translation((0, .185, 1.130)) @ Matrix.Rotation(.52, 4, "Y")
+    p = Builder(0)
+    p.post = lambda v: turn @ Vector(v)
+    p.ball((0, 0, -.060), (.135, .042, .115), "orange", W, 28, 14); p.ball((0, 0, .075), (.100, .040, .085), "orange", W, 28, 14); p.ball((0, 0, .010), (.090, .040, .080), "orange", W, 24, 12)
+    b.fuse(p, .0065, 3, 3600, "orange", W)
+    b.post = lambda v: base(turn @ Vector(v))
+    b.block((0, .006, .300), (.040, .024, .340), "wood_dark", .006); b.block((0, .000, .505), (.062, .022, .100), "ink", .008)
+    b.turned([(.030, .0425), (.036, .0455), (.030, .047)], "wood_dark", 24, (0, 0, .040), Matrix.Rotation(math.radians(-90), 4, "X")); b.shape(circle(.031, 24, 0, .040), "ink", back(.0462))
+    b.block((0, .044, -.080), (.080, .010, .018), "wood_dark", .003)
+    for i in range(4):
+        x = -.012 + i * .008
+        b.tube([(x, .052, -.080), (x, .050, .060), (x * .9, .022, .300), (x * .9, .016, .470)], .0011, "white", W, 4, level=0)
+        for s in (1, -1):
+            if i < 3: b.ball((s * .038, .000, .475 + i * .028), (.010, .006, .007), "steel", W, 8, 6)
+    for i in range(5): b.block((0, .0185, .200 + i * .052), (.041, .003, .004), "steel", .001)
+    b.shape(star(.022), "cream", back(.0440, .062, -.105))
+    b.post = base
+
+
+def bag_turtle(b):
+    on_back(b); straps(b, "leaf_dark"); on_back(b, .022)
+    c = Vector((0, .160, 1.205))
+    b.ball(c, (.152, .040, .182), "tan", W, 30, 14)
+    dome = lambda x, z, o=0.0: Vector((c.x - x, c.y + .012 + (.100 + o) * math.sqrt(max(.0, 1 - (x / .143) ** 2 - (z / .172) ** 2)), c.z + z))
+    b.rings([[c + Vector((.143 * math.cos(t) * math.cos(a), .012 + .100 * math.sin(t), .172 * math.cos(t) * math.sin(a))) for a in [2 * math.pi * i / 32 for i in range(32)]][::-1] for t in [math.radians(k) for k in (0, 14, 28, 42, 56, 70, 82, 89.5)]], "leaf_dark", W, level=0)
+    spots = [(0, 0, .046)] + [(.078 * math.cos(a), .092 * math.sin(a), .034) for a in [math.pi / 6 + math.pi * i / 3 for i in range(6)]]
+    for x, z, r in spots:
+        hexagon = [(r * math.cos(math.pi * k / 3 + (math.pi / 6 if x or z else 0)), r * math.sin(math.pi * k / 3 + (math.pi / 6 if x or z else 0))) for k in range(6)]
+        fine = [((p[0] * (3 - q) + n[0] * q) / 3, (p[1] * (3 - q) + n[1] * q) / 3) for p, n in zip(hexagon, hexagon[1:] + hexagon[:1]) for q in range(3)]
+        rows = [[dome(x + u * k, z + v * k, o) for u, v in fine] for k, o in ((1.0, .000), (.92, .007), (.5, .010), (.02, .011))]
+        b.rings(rows if (rows[0][1] - rows[0][0]).cross(rows[1][0] - rows[0][0]).y > 0 else [r[::-1] for r in rows], "leaf", W, level=0)
+    p = Builder(0)
+    p.ball((0, .190, 1.420), (.048, .050, .052), "leaf", W, 18, 12); p.tube([(0, .165, 1.340), (0, .175, 1.400)], .030, "leaf", W, 12, level=0)
+    for s in (1, -1):
+        p.ball((s * .150, .165, 1.320), (.050, .018, .034), "leaf", W, 14, 8, Matrix.Rotation(s * .6, 4, "Y")); p.ball((s * .130, .165, 1.080), (.040, .018, .034), "leaf", W, 14, 8, Matrix.Rotation(-s * .7, 4, "Y"))
+    b.fuse(p, .005, 2, 2400, "leaf", W)
+    for s in (1, -1): b.ball((s * .024, .229, 1.436), .010, "ink", W, 10, 8); b.ball((s * .022, .2375, 1.440), .0032, "white", W, 6, 5)
+    b.tube([(-.018, .236, 1.408), (0, .242, 1.402), (.018, .236, 1.408)], .002, "leaf_dark", W, 6, level=0)
+
+
+def bag_basket(b):
+    on_back(b); straps(b, "leather"); on_back(b, .030)
+    ring = lambda z, k=0.0, n=40: [(( .088 + (z - 1.04) * .19 + k) * 1.12 * math.cos(2 * math.pi * i / n), .232 + (.088 + (z - 1.04) * .19 + k) * .84 * math.sin(2 * math.pi * i / n), z) for i in range(n)]
+    b.rings([ring(1.040, -.010), ring(1.044), ring(1.355), ring(1.358, -.012), ring(1.330, -.014), ring(1.328, -.10)], "tan", W, level=0)
+    for j in range(9):
+        r = ring(1.062 + j * .033, .002)
+        b.tube([(x + (x * .030 if (i + j) % 2 else 0), y + ((y - .232) * .030 if (i + j) % 2 else 0), z) for i, (x, y, z) in enumerate(r)] + [r[0]], .0055, "straw" if j % 2 else "wood", W, 6, level=0)
+    r = ring(1.357, .000); b.tube(r + [r[0]], .0105, "wood_dark", W, 8, level=0)
+    for i in range(34):
+        a, q = i * 2.4, .118 * math.sqrt((i + .5) / 34)
+        b.ball((q * 1.10 * math.cos(a), .232 + q * .82 * math.sin(a), 1.372 + .046 * (1 - (q / .118) ** 2)), .0215, ("maroon", "maroon", "leaf")[i % 3 if i % 5 == 0 else 0], W, 10, 7)
+    for t in (.5, 2.6):
+        m = Matrix.Translation((.060 * math.cos(t), .232 + .05 * math.sin(t), 1.428)) @ Matrix.Rotation(t, 4, "Z") @ Matrix.Rotation(-.3, 4, "Y")
+        leaf = [(.052 * k * math.cos(a), .052 * k * math.sin(a)) for a, k in ((0, 1), (.5, .62), (1.0, .95), (1.7, .55), (2.3, .75), (3.14, .3), (3.98, .75), (4.58, .55), (5.28, .95), (5.78, .62))]
+        b.shape(leaf, "leaf", lambda x, y, o=0.0, m=m: m @ Vector((x, y, o))); b.shape(leaf[::-1], "leaf_dark", lambda x, y, o=0.0, m=m: m @ Vector((x, y, -.001 - o)))
+
+
+def bag_tv(b):
+    on_back(b); straps(b, "leather"); on_back(b, .030)
+    b.block((0, .235, 1.205), (.310, .190, .240), "wood", .022); b.block((0, .334, 1.205), (.286, .012, .216), "wood_dark", .005)
+    b.block((-.030 * -1, .343, 1.208), (.200, .012, .176), "charcoal", .005)
+    face = lambda x, z, o=0.0: (.030 - x, .3500 + .010 * (1 - (x / .095) ** 2) * (1 - (z / .080) ** 2) + o, 1.208 + z)
+    b.sheet([[(face(-.088 + .176 * i / 10, -.074 + .148 * j / 8), (0, 1, 0)) for i in range(11)] for j in range(9)], "teal", .001)
+    for s in (1, -1): b.shape(circle(.012, 16, s * .034, .022), "cream", raise_by(face, .0022))
+    smile = [(.052 * math.cos(a), .046 * math.sin(a) - .004) for a in [math.pi + math.pi * i / 12 for i in range(13)]]
+    b.shape(smile + [(x * .74, z * .66 - .004) for x, z in smile[::-1]], "cream", raise_by(face, .0022))
+    for z in (1.262, 1.216): b.turned([(.017, 0), (.017, .010), (.012, .016), (.001, .017)], "brass", 16, (-.108, .339, z), Matrix.Rotation(math.radians(-90), 4, "X"))
+    for k in range(4): b.block((-.108, .3415, 1.172 - k * .013), (.036, .005, .006), "ink", .001)
+    for s in (1, -1): b.tube([(s * .012, .235, 1.322), (s * .075, .235, 1.420)], .0030, "steel", W, 6, level=0); b.ball((s * .076, .235, 1.422), .0085, "red", W, 10, 8)
+    b.turned([(.034, 0), (.030, .012), (.012, .018)], "charcoal", 18, (0, .235, 1.321))
+
+
+def bag_jetpack(b):
+    on_back(b); straps(b, "charcoal"); on_back(b, .022)
+    b.block((0, .160, 1.230), (.120, .060, .220), "charcoal", .012); b.block((0, .196, 1.290), (.070, .016, .050), "mustard", .005); b.block((0, .196, 1.215), (.070, .012, .060), "steel", .004)
+    b.shape(circle(.014, 16, 0, .006), "red", back(.2050, 0, 1.290))
+    for s in (1, -1):
+        at = (s * .088, .205, 1.0)
+        b.turned([(.040, .075), (.060, .085), (.064, .105), (.064, .330), (.060, .338)], "steel", 26, at)
+        b.turned([(.0625, .334), (.062, .352), (.050, .392), (.026, .424), (.002, .436)], "red", 26, at)
+        b.turned([(.0665, .140), (.0675, .142), (.0675, .162), (.0665, .164)], "mustard", 26, at); b.turned([(.0665, .285), (.0675, .287), (.0675, .300), (.0665, .302)], "red", 26, at)
+        b.turned([(.026, .078), (.034, .050), (.048, .018), (.052, .010), (.046, .012), (.026, .050)], "charcoal", 22, at)
+        b.turned([(.040, .024), (.030, -.030), (.014, -.075), (.001, -.095)], "orange", 18, at); b.turned([(.030, .022), (.020, -.020), (.001, -.052)], "mustard", 14, (at[0], at[1] + .004, at[2] - .002))
+        b.shape([(0, 0), (.055, -.020), (.055, .012), (0, .090)] if s > 0 else [(0, 0), (0, .090), (-.055, .012), (-.055, -.020)], "red", lambda x, z, o=0.0, s=s: (s * .150 + x, .205 + o, 1.090 + z))
+        b.shape(([(0, 0), (.055, -.020), (.055, .012), (0, .090)] if s > 0 else [(0, 0), (0, .090), (-.055, .012), (-.055, -.020)])[::-1], "red", lambda x, z, o=0.0, s=s: (s * .150 + x, .203 - o, 1.090 + z))
+
+
+def folded_rig(b):
+    """The rig worker's overalls, folded up with gloves on top: how the outfit lies on show."""
+    for i, (w, h) in enumerate(((.40, .050), (.385, .045), (.37, .040))):
+        z = .025 + i * .047
+        b.block((0, 0, z), (w, .29 - i * .01, h), "orange", .018); b.block((0, -.1455 + i * .005, z), (w * .97, .006, .012), "steel", .002)
+    b.block((0, -.02, .1405), (.36, .040, .006), "steel", .002); b.block((-.10, .06, .1405), (.10, .070, .006), "cream", .002); b.text("RIG 7", .026, "ink", top(.1446, -.10, .06), 1)
+    for s in (1, -1): b.block((s * .035 + .09, .065, .150), (.050, .085, .022), "mustard", .009, Matrix.Rotation(s * .2, 4, "Z"))
+
+
+for _f in (hat_beret, hat_viking, hat_wizard, hat_bunny, hat_frog, hat_bellhop, hat_diver, hat_cheese, face_heart, face_3d, face_beard, face_clown, face_doctor, bag_guitar, bag_turtle, bag_basket, bag_tv, bag_jetpack, folded_rig):
+    PROPS[_f.__name__] = (_f, ())

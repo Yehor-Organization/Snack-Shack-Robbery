@@ -48,12 +48,14 @@ public class Atmosphere : MonoBehaviour
         { "SushiStreet", neon }, { "ArcadeHall", neon }, { "BowlingAlley", neon }, { "Fair", neon }, { "Cinema", neon },
         { "ArcticBase", frost }, { "SkiLodge", frost }, { "ToyShop", frost },
         { "VolcanoLair", fire }, { "Factory", fire }, { "PirateShip", fire }, { "Campsite", fire },
-        { "JungleTemple", jungle }, { "GardenCentre", jungle }, { "Zoo", jungle }, { "MoonBase", moon }
+        { "JungleTemple", jungle }, { "GardenCentre", jungle }, { "Zoo", jungle }, { "MoonBase", moon },
+        { "Junkyard", western }, { "Vineyard", western }, { "Circus", neon }, { "SubwayStation", neon }, { "TvStation", neon },
+        { "Hospital", frost }, { "OilRig", fire }, { "Submarine", spooky }, { "CheeseCave", fire }
     };
 
     private static readonly HashSet<string>
-        seaside = new HashSet<string> { "Beach", "FishingPier", "Lighthouse", "PirateShip", "CruiseShip" },
-        misty = new HashSet<string> { "HauntedHouse", "JungleTemple", "Lighthouse", "FreightYard", "Campsite", "Treehouse" },
+        seaside = new HashSet<string> { "Beach", "FishingPier", "Lighthouse", "PirateShip", "CruiseShip", "OilRig" },
+        misty = new HashSet<string> { "HauntedHouse", "JungleTemple", "Lighthouse", "FreightYard", "Campsite", "Treehouse", "CheeseCave", "Junkyard" },
         bats = new HashSet<string> { "HauntedHouse", "Castle", "Mansion", "Museum" };
 
     private Weather weather;

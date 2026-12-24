@@ -16,7 +16,7 @@ public class GameRulesTests
     [Fact]
     public void Catalog_ids_are_unique_and_stealable_things_exist_somewhere()
     {
-        Assert.Equal(50, Catalog.Missions.Length);
+        Assert.Equal(60, Catalog.Missions.Length);
         Assert.Equal(Catalog.Pieces.Length, Catalog.Pieces.Select(p => p.Id).Distinct().Count());
         foreach (var piece in Catalog.Pieces)
         {
@@ -120,7 +120,7 @@ public class GameRulesTests
     {
         var old = new PlayerState { Cash = 9_999_999, Unlocked = 900, ArcadeBest = 12, Owned = ["shoes", "hat_crown"], Worn = ["shoes", "hat_crown"] };
         Assert.Null(GameRules.Apply(state, new GameOp { Kind = OpKinds.Import, Old = old }, config, T0));
-        Assert.Equal((20000, 50, 12), (state.Cash, state.Unlocked, state.ArcadeBest));
+        Assert.Equal((20000, Catalog.Missions.Length, 12), (state.Cash, state.Unlocked, state.ArcadeBest));
         Assert.Equal(["shoes"], state.Owned);
         Assert.Equal(["shoes"], state.Worn);
         Assert.NotNull(GameRules.Apply(state, new GameOp { Kind = OpKinds.Import, Old = old }, config, T0));

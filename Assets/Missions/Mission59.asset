@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34cc9d64819e1b447b125a09ea6659cf, type: 3}
+  m_Name: Mission59
+  m_EditorClassIdentifier: Assembly-CSharp::Mission
+  Title: Silent But Hungry
+  Scene: Submarine
+  Place: The Yellow Pickle
+  Description: No windows, no exits, no noise. Follow the pipes.
+  Objectives:
+  - Item: {fileID: 11400000, guid: 704bd8485a5115b44b9c7f6133d4456f, type: 2}
+    Amount: 2
+  - Item: {fileID: 11400000, guid: 64c93a71f8e0edb40b027d53e6528f78, type: 2}
+    Amount: 2
+  - Item: {fileID: 11400000, guid: f01799a55deb99d489fbfbee03ad4a89, type: 2}
+    Amount: 3
+  TimeLimit: 540
+  Reward: 450
+  Guards: 6
+  Workers: 2
+  Customers: 0
+  Shoplifters: 0
+  HasBag: 1

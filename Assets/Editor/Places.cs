@@ -37,6 +37,7 @@ public static partial class Places
         "Zoo", "SkiLodge", "Warehouse", "SushiStreet", "WesternTown", "Lighthouse", "FreightYard", "ArcadeHall", "Castle", "Office",
         "Aquarium", "FilmStudio", "Supermarket", "Theatre", "Stadium", "TrainStation", "PoliceStation", "Museum", "HauntedHouse", "Bazaar",
         "Airport", "PirateShip", "Mansion", "CruiseShip", "ArcticBase", "Factory", "JungleTemple", "VolcanoLair", "SpaceCentre", "MoonBase",
+        "Junkyard", "Vineyard", "Circus", "Hospital", "SubwayStation", "TvStation", "GrandHotel", "OilRig", "Submarine", "CheeseCave",
     };
 
     public static void Build(string place) => typeof(Places).GetMethod(place).Invoke(null, null);
@@ -110,6 +111,13 @@ public static partial class Places
         New("Pineapple", "pineapple", "Pineapple", Size("pineapple"), 0.3f);
         New("MoonCheese", "moon_cheese", "Moon cheese", Size("moon_cheese"), 0.42f);
         New("GoldenBanana", "golden_banana", "Golden Banana", Size("golden_banana"), 0.6f);
+        New("CottonCandy", "cotton_candy", "Cotton candy", Size("cotton_candy"), 0.32f);
+        New("Grapes", "grapes", "Grapes", Size("grapes"), 0.3f);
+        New("Jelly", "jelly", "Wobbly jelly", Size("jelly"), 0.3f);
+        New("Baguette", "baguette", "Baguettes", Size("baguette"), 0.5f);
+        New("Caviar", "caviar", "Caviar", Size("caviar"), 0.24f);
+        New("Lobster", "lobster", "Lobster", Size("lobster"), 0.5f);
+        New("GoldenCheese", "golden_cheese", "The Big Cheese", Size("golden_cheese"), 0.6f);
         foreach (string guid in AssetDatabase.FindAssets("t:Item", new[] { "Assets/Items" }))
         {
             var item = AssetDatabase.LoadAssetAtPath<Item>(AssetDatabase.GUIDToAssetPath(guid));
@@ -273,6 +281,16 @@ public static partial class Places
         Set(++number, "VolcanoLair", "Doctor Crunch's Volcano", "Lava Cake", "A villain, a volcano and a doomsday dessert.", 540, 285, 6, 4, 0, 0, true, "Cake", 2, "Laptop", 2, "Console", 1);
         Set(++number, "SpaceCentre", "Snack Space Centre", "Countdown", "T minus eight minutes. Bring astronaut food.", 540, 320, 6, 4, 0, 0, true, "Laptop", 2, "ToyRobot", 2, "Noodles", 2);
         Set(++number, "MoonBase", "Moon Base Brie", "One Giant Bite", "It really is made of cheese. Take it home.", 600, 500, 6, 3, 0, 0, true, "MoonCheese", 3, "ToyRobot", 1, "Cookies", 2);
+        Set(++number, "Junkyard", "Rusty's Scrapyard", "One Man's Trash", "The guard dog is asleep. Keep it that way.", 480, 330, 5, 3, 0, 0, true, "Radio", 2, "HotDog", 2, "Console", 1);
+        Set(++number, "Vineyard", "Chateau Crumbeau", "Grapes of Wrath", "Steal the harvest from under the count's long nose.", 480, 340, 5, 1, 8, 0, true, "Grapes", 3, "Cheese", 2);
+        Set(++number, "Circus", "Circus Fantastico", "Three Ring Robbery", "The clowns are off duty. The strongman isn't.", 480, 350, 5, 2, 10, 2, true, "CottonCandy", 3, "Popcorn", 2);
+        Set(++number, "Hospital", "Saint Biscuit Hospital", "Visiting Hours", "The jelly is the best thing on the menu. Take all of it.", 480, 360, 5, 3, 8, 0, true, "Jelly", 4, "Banana", 2);
+        Set(++number, "SubwayStation", "Crumb Street Station", "Underground Economy", "The last train leaves with you on it.", 480, 370, 5, 3, 10, 2, true, "Pretzel", 2, "Headphones", 2, "Baguette", 2);
+        Set(++number, "TvStation", "Channel 9 Studios", "Prime Time Crime", "Live on air: the news, the weather and you.", 480, 380, 6, 4, 5, 0, true, "Trophy", 1, "Laptop", 2, "Donuts", 3);
+        Set(++number, "GrandHotel", "The Grand Crumpet", "Room Service", "Dress nicely, smile at the porter, empty the kitchen.", 480, 400, 6, 3, 10, 1, true, "Caviar", 2, "Lobster", 2, "Cake", 1);
+        Set(++number, "OilRig", "Deep Fry Platform", "Crude Behaviour", "The sea is rough, the crew is rougher, lunch is fried.", 540, 420, 6, 3, 0, 0, true, "Burger", 3, "Lobster", 2, "Can", 2);
+        Set(++number, "Submarine", "The Yellow Pickle", "Silent But Hungry", "No windows, no exits, no noise. Follow the pipes.", 540, 450, 6, 2, 0, 0, true, "Noodles", 2, "Caviar", 2, "Can", 3);
+        Set(++number, "CheeseCave", "Vault of the Big Cheese", "The Biggest Cheese", "Deep under the mountain waits the king of all snacks.", 600, 750, 7, 3, 0, 0, true, "GoldenCheese", 1, "Cheese", 4, "Grapes", 2);
         AssetDatabase.SaveAssets();
     }
 

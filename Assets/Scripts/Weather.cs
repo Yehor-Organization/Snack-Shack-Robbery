@@ -164,16 +164,16 @@ public class Weather : MonoBehaviour
     {
         switch (gameObject.scene.name)
         {
-            case "VolcanoLair": case "Campsite": case "Factory": case "PirateShip": // embers
+            case "VolcanoLair": case "Campsite": case "Factory": case "PirateShip": case "OilRig": // embers
                 Fall(150, 1f, new Color(1f, 0.45f, 0.10f, 1f), new Color(1f, 0.75f, 0.25f, 1f), new Vector2(0.016f, 0.016f), new Vector4(-0.55f, 0.9f, 0f, 2.4f), true, true);
                 break;
-            case "PizzaPlace": case "GardenCentre": case "SushiStreet": case "Castle": case "Bakery": // petals
+            case "PizzaPlace": case "GardenCentre": case "SushiStreet": case "Castle": case "Bakery": case "Vineyard": // petals
                 Fall(120, 1f, new Color(1f, 0.72f, 0.70f, 1f), new Color(1f, 0.93f, 0.86f, 1f), new Vector2(0.030f, 0.045f), new Vector4(0.45f, 1.2f, 3f, 0f), false);
                 break;
             case "WesternTown": case "Diner": case "Bazaar": // sand
                 Fall(420, 1f, new Color(0.93f, 0.70f, 0.42f, 0.55f), new Color(1f, 0.84f, 0.58f, 0.4f), new Vector2(0.008f, 0.030f), new Vector4(0.12f, 1.4f, 0f, 0f), false);
                 break;
-            case "JungleTemple": case "HauntedHouse": // glowing spores
+            case "JungleTemple": case "HauntedHouse": case "CheeseCave": // glowing spores
                 Fall(130, 1f, new Color(0.55f, 1f, 0.60f, 0.9f), new Color(0.35f, 0.95f, 0.80f, 0.9f), new Vector2(0.018f, 0.018f), new Vector4(-0.06f, 1.3f, 0f, 1.1f), true, true);
                 break;
             case "MoonBase":
@@ -227,6 +227,12 @@ public class Weather : MonoBehaviour
         switch (scene)
         {
             case "Beach": case "FishingPier": case "Lighthouse": case "PirateShip": case "CruiseShip": return new[] { "sea 26" };
+            case "OilRig": return new[] { "sea 26", "machines 14" };
+            case "Submarine": return new[] { "machines 12", "water 12", "cave 8" };
+            case "CheeseCave": return new[] { "cave 24", "fire 8" };
+            case "Junkyard": return new[] { "machines 10", "spooky 6" };
+            case "Circus": case "SubwayStation": case "GrandHotel": return new[] { "crowd 16" };
+            case "Hospital": case "TvStation": return new[] { "hum 8", "crowd 8" };
             case "Aquarium": case "SwimmingPool": return new[] { "water 18", "crowd 8" };
             case "Menu": return new[] { "city 9" };
             case "Supermarket": case "ToyShop": case "Library": case "Office": case "PoliceStation": case "Laundromat": return new[] { "hum 7", "city 7" };

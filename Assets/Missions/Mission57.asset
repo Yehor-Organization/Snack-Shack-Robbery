@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34cc9d64819e1b447b125a09ea6659cf, type: 3}
+  m_Name: Mission57
+  m_EditorClassIdentifier: Assembly-CSharp::Mission
+  Title: Room Service
+  Scene: GrandHotel
+  Place: The Grand Crumpet
+  Description: Dress nicely, smile at the porter, empty the kitchen.
+  Objectives:
+  - Item: {fileID: 11400000, guid: 64c93a71f8e0edb40b027d53e6528f78, type: 2}
+    Amount: 2
+  - Item: {fileID: 11400000, guid: 11c9319ef69a17344bc585f93930f469, type: 2}
+    Amount: 2
+  - Item: {fileID: 11400000, guid: 02fa76a2da8e1114b9fdf3118f22cb49, type: 2}
+    Amount: 1
+  TimeLimit: 480
+  Reward: 400
+  Guards: 6
+  Workers: 3
+  Customers: 10
+  Shoplifters: 1
+  HasBag: 1
