@@ -85,6 +85,35 @@ public static class PlayTour
             string life = $"animals {animals.Where((a, i) => a != null && Vector3.Distance(a.transform.position, animalsBefore[i]) > 0.05f).Count()}/{animals.Length}, cars {cars.Where((c, i) => c != null && Vector3.Distance(c.position, carsBefore[i]) > 0.5f).Count()}/{cars.Length}, sounds {Object.FindObjectsByType<AudioSource>().Count(a => a.isPlaying && a.volume > 0.005f)}";
             int stock = AisleStocker.Instance == null ? 0 : AisleStocker.Instance.Spots.Count(s => !s.IsEmpty);
             string short_ = string.Join(",", game.Mission.Objectives.Where(o => AisleStocker.Instance.Spots.Count(s => s.Item == o.Item && !s.IsEmpty) < o.Amount).Select(o => o.Item.name));
+
+            // Really steal one: stand at the shelf, look at it, take it and hide it.
+            string took = "nothing to take";
+            PlayerController player = PlayerController.Instance;
+            AisleStocker.Spot spot = AisleStocker.Instance == null ? null : AisleStocker.Instance.Spots.FirstOrDefault(s => !s.IsEmpty && game.StillNeeds(s.Item));
+            if (spot != null && game.State == GameManager.EState.Playing)
+            {
+                Vector3 back = Vector3.ProjectOnPlane(spot.StandPoint - spot.Position, Vector3.up).normalized;
+                Vector3 feet = spot.StandPoint + back * 0.25f;
+                Rigidbody body = player.GetComponent<Rigidbody>();
+                player.transform.position = feet + Vector3.up * (player.transform.position.y - Location.Current.transform.position.y > 5f ? 0.1f : 0.05f);
+                body.position = player.transform.position;
+                body.linearVelocity = Vector3.zero;
+                yield return 0.1f;
+                Vector3 aim = spot.Position + Vector3.up * 0.1f - player.Camera.transform.position;
+                player.transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(aim, Vector3.up));
+                typeof(PlayerController).GetField("currentPitch", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(player, -Mathf.Atan2(aim.y, new Vector2(aim.x, aim.z).magnitude) * Mathf.Rad2Deg);
+                yield return 0.9f;
+                ScreenCapture.CaptureScreenshot($"{Folder}/{place}_3.png");
+                yield return 0.1f;
+                Inventory bag = game.Inventory;
+                int hiddenBefore = bag.HiddenItems;
+                aim = spot.Position + Vector3.up * 0.1f - player.Camera.transform.position;
+                typeof(PlayerController).GetMethod("TryTake", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(player, new object[] { new Ray(player.Camera.transform.position, aim) });
+                Item got = bag.HandItem;
+                bag.SendMessage("OnHand");
+                yield return 1.9f;
+                took = got == null ? $"COULD NOT TAKE {spot.Item.name} ({aim.magnitude:F1} m)" : bag.HiddenItems > hiddenBefore ? "took and hid " + got.name : "took " + got.name + " but NOT HIDDEN";
+            }
             string state = game.State.ToString();
 
             // Somebody else's view: over the shoulder of the first person who walks.
@@ -105,7 +134,7 @@ public static class PlayTour
                 }
                 yield return 0.3f;
             }
-            report.AppendLine($"{place}: load {loading:F1}s, fps {fps:F0}, people {moved}/{people.Length} moved, {life}, stock {stock}{(short_ == "" ? "" : " SHORT OF " + short_)}, after 5s {state}, ride {ride}, end {game.State}, errors {errors.Count}{(errors.Count > 0 ? ": " + string.Join(" || ", errors.Distinct().Take(3)) : "")}");
+            report.AppendLine($"{place}: load {loading:F1}s, fps {fps:F0}, people {moved}/{people.Length} moved, {life}, stock {stock}{(short_ == "" ? "" : " SHORT OF " + short_)}, {took}, then {state}, ride {ride}, end {game.State}, errors {errors.Count}{(errors.Count > 0 ? ": " + string.Join(" || ", errors.Distinct().Take(3)) : "")}");
             File.WriteAllText(Folder + "/report.txt", report.ToString());
         }
         SnackShack.Online.Progress.Testing = false;

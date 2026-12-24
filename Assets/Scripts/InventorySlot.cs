@@ -47,6 +47,14 @@ public class InventorySlot : MonoBehaviour
         }
     }
 
+    /// <summary>Jumps, so you see where it went.</summary>
+    public void Pop()
+    {
+        if (!image.TryGetComponent(out UIAnim pop)) pop = image.AddComponent<UIAnim>();
+        pop.PopDelay = 0f;
+        pop.Replay();
+    }
+
     public bool CanAdd(Item item, int amountToAdd = 1)
     {
         if (item == null || amountToAdd <= 0) return false;

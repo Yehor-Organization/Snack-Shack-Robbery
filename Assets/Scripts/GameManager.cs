@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SnackShack.Online;
 using SnackShack.Shared;
 using UnityEngine;
@@ -105,6 +106,29 @@ public class GameManager : MonoBehaviour
         string scene = SceneManager.GetActiveScene().name;
         return System.Array.FindIndex(missions, m => m.Scene == scene);
     }
+
+    /// <summary>On the list, and not enough of it hidden yet.</summary>
+    public bool StillNeeds(Item item)
+    {
+        foreach (var objective in Mission.Objectives)
+            if (objective.Item == item) return inventory.CountHidden(item) + (inventory.HandItem == item ? 1 : 0) < objective.Amount;
+        return false;
+    }
+
+    /// <summary>What the player can be proud of after getting away.</summary>
+    public List<string> Feats()
+    {
+        var feats = new List<string>();
+        int needed = 0;
+        foreach (var objective in Mission.Objectives) needed += objective.Amount;
+        if (!WasSpotted) feats.Add("Ghost");
+        if (Time.timeSinceLevelLoad < 120f) feats.Add("Speedy");
+        if (inventory.HiddenItems > needed) feats.Add("Greedy");
+        return feats;
+    }
+
+    /// <summary>Set once the guards have been after the player on this job.</summary>
+    public bool WasSpotted { get; set; }
 
     public bool ObjectivesComplete()
     {

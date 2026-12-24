@@ -65,7 +65,7 @@ public class Atmosphere : MonoBehaviour
     private LensDistortion lens;
     private Mesh mesh;
     private GameObject air;
-    private float danger, hidden, rush;
+    private float danger, hidden, rush, lift;
 
     private readonly List<Vector3> points = new List<Vector3>(), axes = new List<Vector3>();
     private readonly List<Vector4> places = new List<Vector4>();
@@ -118,7 +118,11 @@ public class Atmosphere : MonoBehaviour
         colours = profile.Add<ColorAdjustments>();
         colours.contrast.Override(mood.Contrast * (grey ? 0.6f : 1f));
         colours.saturation.Override(mood.Colour - (grey ? 8f : 0f));
-        colours.postExposure.Override(0f);
+        // Nights are blue, not black: the darker the place, the more the eye gets used to it.
+        Color sky = RenderSettings.ambientSkyColor;
+        float seen = sky.r * 0.3f + sky.g * 0.59f + sky.b * 0.11f;
+        lift = weather.Night || seen < 0.3f ? Mathf.Clamp(Mathf.Log(0.34f / Mathf.Max(0.05f, seen), 2f) * 0.75f, 0f, 0.95f) : 0f;
+        colours.postExposure.Override(lift);
 
         var split = profile.Add<SplitToning>();
         split.shadows.Override(mood.Shadows);
@@ -157,7 +161,7 @@ public class Atmosphere : MonoBehaviour
         vignette.color.value = Color.Lerp(Color.black, new Color(0.62f, 0.07f, 0.04f), danger * 0.85f);
         fringe.intensity.value = 0.32f * danger + 0.12f * rush;
         lens.intensity.value = -0.14f * rush;
-        colours.postExposure.value = weather.Flash * 0.55f - 0.10f * hidden;
+        colours.postExposure.value = lift + weather.Flash * 0.55f - 0.10f * hidden;
     }
 
     // ------------------------------------------------------------ things in the air

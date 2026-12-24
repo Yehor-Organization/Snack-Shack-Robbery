@@ -246,7 +246,7 @@ public partial class PlaceKit
         for (int i = 0; x0 + i * size < x1 - 0.01f; i++)
             for (int j = 0; z0 + j * size < z1 - 0.01f; j++)
             {
-                float x = x0 + i * size, z = z0 + j * size, x2 = Mathf.Min(x + size, x1), z2 = Mathf.Min(z + size, z1);
+                float x = x0 + i * size, z = z0 + j * size, x2 = Mathf.Min(x0 + (i + 1) * size, x1), z2 = Mathf.Min(z0 + (j + 1) * size, z1);
                 Face((i + j) % 2 == 0 ? a : b, new Vector3(x, y, z), new Vector3(x, y, z2), new Vector3(x2, y, z2), new Vector3(x2, y, z));
             }
     }
@@ -794,6 +794,8 @@ public partial class PlaceKit
             shown.sharedMaterial = glass ? GlassMaterial : SolidMaterial;
             shown.shadowCastingMode = glass ? ShadowCastingMode.Off : ShadowCastingMode.On;
         }
+
+        Debug.Log(name + ": tidied " + Tidy() + " things that stuck into each other");
 
         Weather weather = Object.FindAnyObjectByType<Weather>();
         Mesh far = Backdrop.Make(this, name, weather != null && weather.Night, name == "Menu" ? new Rect(-150f, -150f, 300f, 300f) : weather != null ? weather.Map : new Rect(-35f, -35f, 70f, 70f));

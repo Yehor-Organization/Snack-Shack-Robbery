@@ -1586,7 +1586,6 @@ MonoBehaviour:
   inventory: {fileID: 3495614192383460421}
   npcGenerator: {fileID: 7989216562980806788}
   aisleStocker: {fileID: 2081359885393143767}
-  startingCash: 50
 --- !u!1 &3239515564321583463
 GameObject:
   m_ObjectHideFlags: 0
@@ -3109,7 +3108,7 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.3
+  near clip plane: 0.08
   far clip plane: 1000
   field of view: 60
   orthographic: 0

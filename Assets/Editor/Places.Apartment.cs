@@ -34,7 +34,7 @@ public static partial class Places
         k.Box(new Vector3(-0.5f, 2.80f, -3.76f), new Vector3(6.6f, 0.05f, 0.05f), "brass");
 
         // Living room
-        k.Put("rug", -1.0f, 0.1f, 0f, 0f, false, 1.15f);
+        k.Put("rug", -1.0f, 0.1f, 0f, 0.012f, false, 1.15f);
         k.Put("sofa", -1.2f, -1.55f, 0f);
         k.Put("coffee_table", -1.2f, 0.15f, 0f);
         k.Put("lamp_floor", 0.55f, -2.2f); k.Put("plant", -3.2f, -3.2f, 30f, 0f, true, 0.8f); k.Put("moving_boxes", -3.0f, 3.4f, 5f); k.Put("teddy", -0.55f, -1.7f, 15f, 0.50f, false);
@@ -67,6 +67,13 @@ public static partial class Places
         k.Box(new Vector3(-5.2f, 1.05f, 3.84f), new Vector3(1.0f, 2.1f, 0.08f), "leaf_dark"); k.Box(new Vector3(-5.2f, 2.15f, 3.84f), new Vector3(1.2f, 0.1f, 0.12f), "wood_dark"); k.Box(new Vector3(-4.82f, 1.0f, 3.78f), new Vector3(0.08f, 0.08f, 0.08f), "brass"); k.Box(new Vector3(-5.2f, 0.02f, 3.3f), new Vector3(1.0f, 0.03f, 0.6f), "tan");
         k.Put("sneakers", -6.0f, 3.5f, 160f, 0f, false); k.Put("backpack", -6.5f, 3.4f, 120f, 0f, false); k.Put("board_wanted", -3.75f, -1.1f, 90f, 1.55f, false, 0.32f); k.Put("board_donut", -6.86f, -2.9f, 90f, 2.0f, false, 0.32f);
         k.Lamp(-5.4f, 2.7f, 0f, 2.4f, 5.5f, C(1f, 0.80f, 0.55f), false); k.Lamp(0.55f, 2.2f, -2.2f, 3.4f, 6f, C(1f, 0.78f, 0.50f), false);
+
+        // A thief lives here: plans on the wall, loot in the corner, laundry on the floor
+        k.Put("clue_board", -6.84f, 2.6f, 90f, 1.7f, false, 0.8f); k.Put("treasure_chest", -4.5f, 2.3f, -90f, 0.06f, true, 0.40f); k.Put("gnome_thief", -4.25f, 3.35f, 200f, 0f, true, 0.8f);
+        k.Put("rug", -5.45f, 0.75f, 90f, 0.012f, false, 0.62f); k.Put("laundry_basket", -4.35f, -0.25f, 20f, 0f, true, 0.85f); k.Put("poster_yum", -6.88f, -0.65f, 90f, 0.09f, false, 0.85f); k.Put("star_lamp", -5.4f, -0.9f, 0f, 3.04f, false, 0.6f);
+        k.Put("lights_string", -0.5f, -3.70f, 0f, 0f, false, 0.82f); k.Put("banana_plant", 1.75f, -3.35f, 40f, 0f, true, 0.45f); k.Put("plant", 6.45f, 1.9f, 0f, 0f, true, 0.9f);
+        k.Put("poster_pizza", 6.90f, -2.2f, -90f, 0.09f, false, 0.85f); k.Put("poster_cone", -4.1f, 3.90f, 180f, 0.09f, false, 0.85f); k.Put("globe_floor", -3.3f, -1.05f, 30f, 0f, true, 0.7f); k.Put("pizza", 0.25f, 0.75f, 25f, 0.045f, false); k.Put("lucky_cat", 2.45f, -3.62f, 20f, 0.7f, false, 0.16f);
+        k.Put("book_fort", 5.95f, 2.0f, 0f, 0f, true, 0.35f); k.Put("headphones", 6.35f, -0.75f, -60f, 0.80f, false); k.Put("cooler", 0.15f, -2.9f, 15f, 0f, true, 0.8f);
 
         GameObject cat = k.Put("kitty_ginger", 0.35f, -0.65f, 200f);
         Use(cat, HomeThing.EKind.Cat);

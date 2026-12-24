@@ -73,13 +73,14 @@ public class Inventory : MonoBehaviour
         Destroy(ownActions);
     }
 
-    public bool AddItem(Item item) {
+    /// <summary>Takes something in the hand. With from, it flies in from there.</summary>
+    public bool AddItem(Item item, Vector3? from = null) {
         foreach (var slot in handSlots)
         {
 
             if (slot.AddItems(item))
             {
-                AddToHand(item);
+                AddToHand(item, from);
                 return true;
             }
         }
@@ -118,7 +119,9 @@ public class Inventory : MonoBehaviour
         InventorySize = inventorySlots.Length;
     }
 
-    void AddToHand(Item item)
+    private HeldItem held;
+
+    void AddToHand(Item item, Vector3? from = null)
     {
         if (item != null && item.Prefab != null)
         {
@@ -141,6 +144,8 @@ public class Inventory : MonoBehaviour
                 instance.item = item;
                 instance.Freeze();
             }
+            held = obj.AddComponent<HeldItem>();
+            if (from != null) held.FlyFrom(from.Value);
         }
     }
 
@@ -193,6 +198,7 @@ public class Inventory : MonoBehaviour
 
         PlayerController.Instance?.MarkSuspicious(time + suspiciousTime);
         GameHUD.Instance?.ShowProgress("Hiding...", time);
+        if (held != null) held.Stow(time);
         yield return new WaitForSeconds(time);
         hiding = null;
 
@@ -201,6 +207,7 @@ public class Inventory : MonoBehaviour
 
         Swap(target);
         Sfx.Hide();
+        target.Pop();
     }
 
     private void Swap(InventorySlot slot)

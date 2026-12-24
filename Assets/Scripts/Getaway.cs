@@ -72,7 +72,14 @@ public class Getaway : MonoBehaviour
     private IEnumerator Ride(GameManager game)
     {
         game.IsEscaping = true;
-        Sfx.Play(Noise(), 0.7f);
+        string noise = Noise();
+        Sfx.Play(noise, 0.7f);
+        Effects.Shake(0.45f);
+        // Smoke, spray or dust from the back.
+        Bounds shape = new Bounds(transform.position, Vector3.one);
+        foreach (Renderer part in GetComponentsInChildren<Renderer>()) shape.Encapsulate(part.bounds);
+        float half = Mathf.Min(4f, Mathf.Max(shape.extents.x, shape.extents.z)), nextPuff = 0f;
+        Color puff = noise == "boat" ? Effects.Spray : noise == "roar" ? new Color(1f, 0.62f, 0.30f) : noise == "engine" ? Effects.Smoke : new Color(0.70f, 0.60f, 0.46f);
         PlayerController.Instance.RideOn(Seat);
         foreach (Collider part in GetComponentsInChildren<Collider>()) part.enabled = false;
         foreach (Transform wagon in towed)
@@ -87,6 +94,12 @@ public class Getaway : MonoBehaviour
             if (floats) step += Vector3.up * Mathf.Cos(t * 4f) * 0.12f * Time.deltaTime;
             transform.position += step;
             foreach (Transform part in towed) part.position += step;
+            if (t > nextPuff && climb <= 0f || noise == "roar" && t > nextPuff)
+            {
+                nextPuff = t + 0.06f;
+                Vector3 back = -transform.TransformDirection(heading).normalized;
+                Effects.Puff(transform.position + back * half + Vector3.up * 0.3f, back * 0.8f + Vector3.up * 0.7f, noise == "roar" ? 1.5f : 0.75f, puff);
+            }
             yield return null;
         }
         game.Pass();

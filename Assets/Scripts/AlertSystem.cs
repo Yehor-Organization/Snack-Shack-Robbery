@@ -50,7 +50,11 @@ public class AlertSystem : MonoBehaviour
         if (alarmTimer <= 0f) return;
 
         alarmTimer -= Time.deltaTime;
-        if (alarmTimer <= 0f) Suspect = null;
+        if (alarmTimer <= 0f)
+        {
+            if (Suspect == null && GameManager.IsPlaying) GameHUD.Instance?.Toast("Phew! You lost them.");
+            Suspect = null;
+        }
 
         beepTimer -= Time.deltaTime;
         if (beepTimer <= 0f)
@@ -81,6 +85,8 @@ public class AlertSystem : MonoBehaviour
         {
             GameHUD.Instance?.Toast(reason);
             Sfx.Play("spotted", 0.65f);
+            Effects.Shake(1f);
+            if (GameManager.Instance != null) GameManager.Instance.WasSpotted = true;
         }
         Suspect = null;
         LastKnownPosition = position;

@@ -140,7 +140,10 @@ public static class PlaceCheck
 
     private struct Tri { public Vector3 A, B, C, N; public float D; public Vector2 Colour; public string Owner; }
 
-    private static string Flicker()
+    /// <summary>What the last Flicker found: which two, and where.</summary>
+    public static readonly System.Collections.Generic.Dictionary<string, Vector3> Flickering = new System.Collections.Generic.Dictionary<string, Vector3>();
+
+    public static string Flicker()
     {
         var grid = new System.Collections.Generic.Dictionary<(int, int, int, int, int, int, int), System.Collections.Generic.List<Tri>>();
         var found = new System.Collections.Generic.Dictionary<string, float>();
@@ -149,11 +152,9 @@ public static class PlaceCheck
         foreach (MeshFilter filter in Object.FindObjectsByType<MeshFilter>())
         {
             var shown = filter.GetComponent<MeshRenderer>();
-            if (shown == null || !shown.enabled || hidden.Contains(shown) || filter.sharedMesh == null || filter.name == "Backdrop" || !filter.sharedMesh.isReadable) continue;
+            if (shown == null || !shown.enabled || hidden.Contains(shown) || filter.sharedMesh == null || filter.name == "Backdrop") continue;
             Mesh mesh = filter.sharedMesh;
-            Vector3[] v = mesh.vertices;
-            Vector2[] u = mesh.uv;
-            int[] t = mesh.triangles;
+            Clipping.Read(mesh, out Vector3[] v, out Vector2[] u, out int[] t);
             if (u.Length == 0) continue;
             Matrix4x4 m = filter.transform.localToWorldMatrix;
             LODGroup group = filter.GetComponentInParent<LODGroup>();
@@ -182,6 +183,8 @@ public static class PlaceCheck
                 list.Add(tri);
             }
         }
+        Flickering.Clear();
+        foreach (var pair in where) Flickering[pair.Key] = pair.Value;
         return found.Count == 0 ? "no flicker" : string.Join(", ", found.OrderByDescending(p => p.Value).Take(8).Select(p => p.Key + " " + p.Value.ToString("F2") + "m2 at " + where[p.Key].ToString("F2")));
     }
 

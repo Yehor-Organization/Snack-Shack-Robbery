@@ -660,10 +660,6 @@ def shirt(b, o):
         first = len(b.verts)
         b.fuse(sewn, .0070, 10, 3600, o["sleeves"], weight)
         b.relax_weights(first, b.fused[1], 10)
-        for s in (1, -1):       # stitched armhole
-            b.post = lower(s, wide)
-            b.rings([[(s * (x + .010 * math.sin(2 * math.pi * k / 28)), .001 + d * math.cos(2 * math.pi * k / 28), ARM_Z + t * math.sin(2 * math.pi * k / 28)) for k in range(28)] for x, t, d in ((.186, .060, .070), (.188, .0665, .0775), (.198, .0670, .0780), (.200, .060, .070))], o.get("armhole", o["top"]), weight, level=0)
-            b.post = None
     cloth, sleeves = b.fused, {}
     for s, side in ((1, "Left"), (-1, "Right")):
         sleeves[s] = BVHTree.FromPolygons([up[s](v) for v in cloth[0]], cloth[1])

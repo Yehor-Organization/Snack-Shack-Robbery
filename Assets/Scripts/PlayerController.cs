@@ -82,6 +82,7 @@ public class PlayerController : MonoBehaviour
     {
         currentPitch = 0f;
         cam.transform.localPosition = standingEye;
+        eyeHeight = standingCameraY;
         cam.transform.localRotation = Quaternion.identity;
     }
 
@@ -99,7 +100,8 @@ public class PlayerController : MonoBehaviour
         standingHeight = body.height;
         standingCenter = body.center;
         standingEye = cam.transform.localPosition;
-        standingCameraY = standingEye.y;
+        standingCameraY = eyeHeight = standingEye.y;
+        standingView = playerCamera.fieldOfView;
     }
 
     void OnDestroy()
@@ -222,10 +224,17 @@ public class PlayerController : MonoBehaviour
         // Keep the feet on the floor while the capsule shrinks.
         body.center = standingCenter + Vector3.down * (standingHeight * (1f - scale) * 0.5f);
 
-        Vector3 position = cam.transform.localPosition;
-        position.y = Mathf.MoveTowards(position.y, standingCameraY * scale, 5f * Time.deltaTime);
-        cam.transform.localPosition = position;
+        eyeHeight = Mathf.MoveTowards(eyeHeight, standingCameraY * scale, 5f * Time.deltaTime);
+        // Two dips and one sway for every pair of steps.
+        float speed = seat != null ? 0f : Vector3.ProjectOnPlane(rb.linearVelocity, Vector3.up).magnitude;
+        stride += speed * Time.deltaTime * (IsSprinting ? 1.6f : 2.2f);
+        float bob = Atmosphere.On ? Mathf.Clamp01(speed / 3f) * (IsCrouching ? 0.5f : IsSprinting ? 1.6f : 1f) : 0f;
+        cam.transform.localPosition = new Vector3(standingEye.x + Mathf.Sin(stride) * 0.014f * bob, eyeHeight - Mathf.Abs(Mathf.Cos(stride)) * 0.022f * bob, standingEye.z);
+        tilt = Mathf.Lerp(tilt, Atmosphere.On ? -movementX * (IsSprinting ? 1.3f : 0.6f) : 0f, 1f - Mathf.Exp(-7f * Time.deltaTime));
+        playerCamera.fieldOfView = Mathf.Lerp(playerCamera.fieldOfView, standingView + (Atmosphere.On && IsSprinting && speed > 2f ? 7f : 0f), 1f - Mathf.Exp(-6f * Time.deltaTime));
     }
+
+    private float eyeHeight, stride, tilt, standingView;
 
     private void UpdateSpeed()
     {
@@ -269,8 +278,9 @@ public class PlayerController : MonoBehaviour
         ItemInstance itemInstance = FindItem(ray);
         if (itemInstance == null) return;
 
-        if (inventory.AddItem(itemInstance.item))
+        if (inventory.AddItem(itemInstance.item, itemInstance.transform.position))
         {
+            Effects.Sparkle(itemInstance.transform.position + Vector3.up * 0.12f, Effects.Gold);
             Destroy(itemInstance.gameObject);
             Sfx.Pickup();
         }
@@ -419,7 +429,7 @@ public class PlayerController : MonoBehaviour
         currentPitch -= lookY * lookSpeed;
         lookY = 0;
         currentPitch = Mathf.Clamp(currentPitch, -80f, 80f);
-        cam.transform.localEulerAngles = new Vector3(currentPitch, 0, 0);
+        cam.transform.localEulerAngles = new Vector3(currentPitch, 0, tilt) + Effects.ShakeNow;
     }
 
 }

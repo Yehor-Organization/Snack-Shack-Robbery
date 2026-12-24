@@ -781,6 +781,20 @@ public partial class GameHUD : MonoBehaviour
         AddButton(panel, "Back", Mustard, new Vector2(account ? 125f : 0f, 26f), new Vector2(account ? 230f : 300f, 66f), back, 0.14f);
     }
 
+    /// <summary>A price burst with a word on it, for doing it in style.</summary>
+    private void AddStamp(string word, Vector2 at, float turn, float delay)
+    {
+        Image burst = AddImage(overlay.transform, "burst", Tomato, false);
+        Place(burst.rectTransform, new Vector2(0.5f, 0.5f), at, new Vector2(230f, 230f));
+        TextMeshProUGUI text = AddTitle(burst.transform, word, 46, Paper);
+        Place(text.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 14f), new Vector2(200f, 56f));
+        text.rectTransform.localRotation = Quaternion.Euler(0f, 0f, turn);
+        TextMeshProUGUI why = AddBody(burst.transform, word == "Ghost" ? "nobody saw you" : word == "Speedy" ? "under two minutes" : "took extra", 17, Paper);
+        Place(why.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -28f), new Vector2(170f, 26f));
+        why.rectTransform.localRotation = Quaternion.Euler(0f, 0f, turn);
+        Animate(burst.gameObject, delay);
+    }
+
     public void ShowResult(bool won, string title, string message, bool hasNext)
     {
         GameManager game = GameManager.Instance;
@@ -799,7 +813,13 @@ public partial class GameHUD : MonoBehaviour
         Place(heading.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -56f), new Vector2(1100f, 130f));
         Animate(heading.gameObject, 0f);
 
-        if (won) AddLoot(game);
+        if (won)
+        {
+            AddLoot(game);
+            List<string> feats = game.Feats();
+            for (int i = 0; i < feats.Count; i++) AddStamp(feats[i], new Vector2(i == 0 ? -470f : i == 1 ? 470f : -470f, i == 2 ? -225f : 20f), i % 2 == 0 ? -9f : 8f, 0.7f + i * 0.22f);
+            Confetti.Over(overlay.transform, new[] { Tomato, Leaf, Paper, Sea, Kraft });
+        }
 
         Transform panel = AddDialog(new Vector2(700f, 206f), new Vector2(0f, -218f));
         TextMeshProUGUI text = AddBody(panel, message, 22, Ink);
