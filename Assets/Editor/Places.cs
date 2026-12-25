@@ -38,6 +38,7 @@ public static partial class Places
         "Aquarium", "FilmStudio", "Supermarket", "Theatre", "Stadium", "TrainStation", "PoliceStation", "Museum", "HauntedHouse", "Bazaar",
         "Airport", "PirateShip", "Mansion", "CruiseShip", "ArcticBase", "Factory", "JungleTemple", "VolcanoLair", "SpaceCentre", "MoonBase",
         "Junkyard", "Vineyard", "Circus", "Hospital", "SubwayStation", "TvStation", "GrandHotel", "OilRig", "Submarine", "CheeseCave",
+        "ChristmasMarket", "RaceTrack", "CanalCity", "HotSprings", "DinoPark", "Pyramid", "WizardSchool", "Airship", "Atlantis", "GiantsKitchen",
     };
 
     public static void Build(string place) => typeof(Places).GetMethod(place).Invoke(null, null);
@@ -118,6 +119,10 @@ public static partial class Places
         New("Caviar", "caviar", "Caviar", Size("caviar"), 0.24f);
         New("Lobster", "lobster", "Lobster", Size("lobster"), 0.5f);
         New("GoldenCheese", "golden_cheese", "The Big Cheese", Size("golden_cheese"), 0.6f);
+        New("Gingerbread", "gingerbread", "Gingerbread man", Size("gingerbread"), 0.24f);
+        New("DinoEgg", "dino_egg", "Dinosaur egg", Size("dino_egg"), 0.42f);
+        New("Potion", "potion", "Fizzy potion", Size("potion"), 0.26f);
+        New("GoldenCookie", "golden_cookie", "The Golden Cookie", Size("golden_cookie"), 0.6f);
         foreach (string guid in AssetDatabase.FindAssets("t:Item", new[] { "Assets/Items" }))
         {
             var item = AssetDatabase.LoadAssetAtPath<Item>(AssetDatabase.GUIDToAssetPath(guid));
@@ -291,6 +296,16 @@ public static partial class Places
         Set(++number, "OilRig", "Deep Fry Platform", "Crude Behaviour", "The sea is rough, the crew is rougher, lunch is fried.", 540, 420, 6, 3, 0, 0, true, "Burger", 3, "Lobster", 2, "Can", 2);
         Set(++number, "Submarine", "The Yellow Pickle", "Silent But Hungry", "No windows, no exits, no noise. Follow the pipes.", 540, 450, 6, 2, 0, 0, true, "Noodles", 2, "Caviar", 2, "Can", 3);
         Set(++number, "CheeseCave", "Vault of the Big Cheese", "The Biggest Cheese", "Deep under the mountain waits the king of all snacks.", 600, 750, 7, 3, 0, 0, true, "GoldenCheese", 1, "Cheese", 4, "Grapes", 2);
+        Set(++number, "ChristmasMarket", "Jingle Square", "The Naughty List", "Santa is watching. So are his very large elves.", 480, 460, 5, 3, 10, 2, true, "Gingerbread", 4, "ToyRobot", 2);
+        Set(++number, "RaceTrack", "Full Throttle Speedway", "Pit Stop", "Everybody is watching the race. Nobody is watching lunch.", 480, 470, 6, 4, 8, 1, true, "Trophy", 1, "HotDog", 3, "Headphones", 2);
+        Set(++number, "CanalCity", "Little Venezia", "Canal Plus", "Narrow bridges, dark alleys and very good ice cream.", 480, 480, 6, 2, 10, 2, true, "IceCream", 3, "Pizza", 2, "Cheese", 1);
+        Set(++number, "HotSprings", "Steaming Lotus Baths", "In Hot Water", "Steam hides you. It also hides them.", 480, 490, 6, 3, 8, 0, true, "Sushi", 3, "Noodles", 2, "Eggs", 2);
+        Set(++number, "DinoPark", "Prehistoric Park", "Egg Hunt", "What could possibly go wrong? Take the eggs and find out.", 540, 520, 6, 3, 6, 0, true, "DinoEgg", 2, "Burger", 2, "Can", 2);
+        Set(++number, "Pyramid", "Tomb of King Tut-Tut", "Under Wraps", "The mummy has been saving these snacks for 4000 years.", 540, 540, 7, 0, 0, 0, true, "GoldenDonut", 1, "Honey", 3, "Pie", 2);
+        Set(++number, "WizardSchool", "Crumbledore Academy", "Spelling Mistake", "Lights out at nine. The portraits tell on you.", 540, 560, 6, 3, 4, 0, true, "Potion", 3, "Candy", 3, "Cake", 1);
+        Set(++number, "Airship", "The Flying Dumpling", "Mile High Snack Club", "Dinner is served at three thousand metres.", 540, 580, 7, 4, 6, 0, true, "Caviar", 2, "Cupcake", 3, "Laptop", 1);
+        Set(++number, "Atlantis", "The Sunken City", "Deep Dish", "A whole city at the bottom of the sea, and it has a buffet.", 600, 620, 7, 3, 4, 0, true, "Lobster", 2, "Fish", 3, "Trophy", 1);
+        Set(++number, "GiantsKitchen", "The Giant's Kitchen", "Crumbs", "You are as big as a mouse. The cookie is as big as you.", 660, 1000, 7, 2, 0, 0, true, "GoldenCookie", 1, "Cheese", 3, "Cookies", 4);
         AssetDatabase.SaveAssets();
     }
 
@@ -602,11 +617,32 @@ public static partial class Places
         k.Put("dumpster", 3.6f, 11.4f, 180f); k.Put("tyres", 6.4f, 12.4f); k.Put("tyres", 7.3f, 12.9f); k.Put("crate", 0.2f, 13f, 25f); k.Put("crate", 1.0f, 13.6f, 0f); k.Put("barrel_blue", 5.6f, 13.2f); k.Put("barrel_red", 8f, 11f);
         k.Hide(1.4f, 11.3f, 1.6f, 1.6f, false);
         k.Fence(-20f, 19.6f, 19f, 19.6f); k.Fence(-22f, -14f, -22f, 19f); k.Fence(20f, -14f, 20f, 19f);
-        k.Bush(9.4f, 6f, 90f); k.Bush(9.6f, 2.5f, 80f); k.Bush(12f, 14f, 30f); k.Bush(-12.4f, 6f, 90f); k.Bush(-12.6f, 12f, 95f); k.Bush(8.6f, -9f, 10f); k.Bush(-11.5f, -8f, 80f); k.Bush(-3f, 18.4f, 0f);
-        foreach (Vector3 t in new[] { new Vector3(15f, 9f, 1.2f), new Vector3(-17f, 9f, 1.1f), new Vector3(-16f, 16f, 1.3f), new Vector3(16f, 16f, 1f) }) k.Tree("tree", t.x, t.y, t.z);
+        void Planted(float x, float z, float turn) { k.Put("planter", x, z, turn, 0.01f, false); k.Bush(x, z, turn, 1.05f); }
+        Planted(9.2f, 2.6f, 90f); Planted(-12.4f, 6f, 90f); Planted(-12.4f, 12f, 90f); Planted(8.6f, -9f, 0f); Planted(-11.5f, -8f, 90f); Planted(-4.6f, 18.3f, 0f); Planted(18.4f, -10.5f, 90f);
+
+        // The car wash: you can sneak right through it, between the brushes
+        const float wx = 14.6f, w0 = 6.4f, w1 = 16.4f;
+        k.Wall(wx - 2.5f, w0, wx - 2.5f, w1, 3.6f, "cream", "tile_a", false, PlaceKit.Window(2.6f, 7.4f, 1.3f, 2.6f)); k.Wall(wx + 2.5f, w1, wx + 2.5f, w0, 3.6f, "cream", "tile_a", false);
+        k.Slab(wx - 2.7f, w0 - 0.2f, wx + 2.7f, w1 + 0.2f, 3.6f, 0.24f, "red"); k.Ground(wx - 2.4f, w0 - 3.4f, wx + 2.4f, w1 + 2.4f, "steel", 0.016f); k.Put("wash_sign", wx, w0 - 0.22f, 180f, 3.66f, false);
+        foreach (int s in new[] { -1, 1 })
+        {
+            foreach (float z in new[] { 8.6f, 13.4f }) { k.Spin("wash_brush", wx + s * 1.86f, 0.02f, z, s * 150f, Vector3.up); k.Collider(new Vector3(wx + s * 1.95f, 1.3f, z), new Vector3(0.8f, 2.6f, 0.8f), Quaternion.identity); }
+            k.Box(new Vector3(wx + s * 1.1f, 0.05f, (w0 + w1) / 2f), new Vector3(0.12f, 0.1f, w1 - w0), "mustard"); k.Box(new Vector3(wx + s * 2.62f, 1.8f, w0 - 0.1f), new Vector3(0.34f, 3.6f, 0.3f), "teal", null, true);
+            k.Disc(wx + s * 0.7f, 5.2f + s * 0.9f, 0.9f, 0.6f, "shirt_blue", 0.024f, 0.2f);
+        }
+        k.Hide(wx, 11f, 3.6f, 2.6f, true); k.Lamp(wx, 3.3f, 9f, 5f, 8f, C(0.85f, 0.95f, 1f)); k.Lamp(wx, 3.3f, 14f, 5f, 8f, C(0.85f, 0.95f, 1f));
+        for (int i = 0; i < 7; i++) k.Disc(wx - 1.6f + i * 1.7f % 3.2f, 6.8f + i * 1.35f, 0.24f + i % 3 * 0.10f, 0.22f + i % 2 * 0.09f, "white", 0.028f, 0.1f);
+
+        // Paint and wear on the forecourt: parking bays, arrows, drains and old oil
+        for (int i = 0; i < 6; i++) k.Ground(-21.2f + i * 2.9f - 0.05f, -5.6f, -21.2f + i * 2.9f + 0.05f, -0.6f, "white", 0.018f);
+        foreach (float x in new[] { -9.4f, 5.6f }) { k.Ground(x - 0.12f, -13.2f, x + 0.12f, -10.6f, "white", 0.018f); k.Face("white", new Vector3(x - 0.5f, 0.018f, -10.7f), new Vector3(x, 0.018f, -9.6f), new Vector3(x + 0.5f, 0.018f, -10.7f)); }
+        foreach (Vector3 o in new[] { new Vector3(-4.9f, 0.5f, -8.3f), new Vector3(1.9f, 0.4f, -8.4f), new Vector3(-13.6f, 0.6f, -3.4f), new Vector3(9.8f, 0.45f, -13.6f), new Vector3(4.4f, 0.35f, 13.4f) }) k.Disc(o.x, o.z, o.y, o.y * 0.7f, "charcoal", 0.02f, 0.2f);
+        for (int i = 0; i < 8; i++) k.Ground(-7.9f + i * 1.6f, -14.9f, -7.0f + i * 1.6f, -14.75f, "mustard", 0.018f);
+        k.Put("air_pump", 10.6f, -12.4f, 165f); k.Put("tyres", 11.8f, -12.6f); foreach (float x in new[] { -21f, -15.4f }) k.Put("con_cone", x, -6.6f, 20f, 0f, false);
+        foreach (Vector3 t in new[] { new Vector3(-17f, 9f, 1.1f), new Vector3(-16f, 16f, 1.3f), new Vector3(9.6f, 16.8f, 1f) }) k.Tree("tree", t.x, t.y, t.z);
         for (int i = 0; i < 22; i++) k.Tree(i % 2 == 0 ? "tree" : "pine", Mathf.Sin(i * 0.2f - 2.1f) * (38f + i % 4 * 6f), 2f + Mathf.Cos(i * 0.2f - 2.1f) * (36f + i % 5 * 5f), 1.1f + i % 3 * 0.2f);
 
-        k.Put("picnic", 14.6f, 3f, 20f); k.Put("beach_umbrella", 14.6f, 3f, 0f, 0f, false); k.Put("car_teal", -10f, -16.6f, 80f); k.Put("moving_boxes", 6.2f, 15.6f, 30f); k.Put("board_pizza", 7.14f, 7f, 90f, 2.6f, false, 0.6f);
+        k.Put("picnic", -17.4f, 12.6f, 20f); k.Put("beach_umbrella", -17.4f, 12.6f, 0f, 0f, false); k.Put("car_teal", -10f, -16.6f, 80f); k.Put("moving_boxes", 6.2f, 15.6f, 30f); k.Put("board_pizza", 7.14f, 7f, 90f, 2.6f, false, 0.6f);
         k.Put("copier", 3.2f, 1.2f, 180f); k.Put("water_cooler", -9.5f, 6.4f, 90f); k.Put("stool", 5.6f, 3.6f);
         k.Wild(21, 45, -40f, -45f, 40f, -28f, "grass_tall", "flowers", "bush"); k.Wild(22, 25, -36f, 20f, 36f, 34f, "flowers", "bush", "grass_tall");
         k.Lawn(-44f, -48f, 44f, 42f); k.Sky(new Rect(-30f, -34f, 60f, 64f), false, false, Weather.EKind.Cloudy, Weather.EKind.Rain, Weather.EKind.Sunny, Weather.EKind.Breezy, Weather.EKind.Storm);
@@ -740,7 +776,7 @@ public static partial class Places
         foreach (float x in new[] { -1f, 3.8f }) foreach (float z in new[] { 8f, 10.85f }) k.Rack(x, z, 90f, loot);
         foreach (float z in new[] { 17f, 21f, 25f }) foreach (float x in new[] { -13.4f, -10.55f }) k.Rack(x, z, 0f, loot);
         k.Rack(-4.4f, 18f, 35f, loot); k.Rack(1.4f, 17.2f, -30f, loot); k.Rack(-3f, 26.6f, 0f, loot); k.Rack(4f, 26.6f, 0f, loot);
-        k.Fort(10f, 3.2f, 180f); k.Fort(-1.2f, 22.4f, 45f); k.Fort(-16f, 27.6f, 90f); k.Fort(4.2f, -3.2f, -90f);
+        k.Fort(10f, 3.2f, 180f); k.Fort(-1.2f, 22.4f, 45f); k.Fort(-16f, 27.6f, -90f); k.Fort(4.2f, -3.2f, 90f);
         k.Put("pallet_boxes", 14.6f, 3f, 10f); k.Put("pallet_boxes", 14.8f, 6f, 80f); k.Put("pallet_boxes", 6.6f, 5f, 20f); k.Put("pallet_boxes", 7.2f, 17f, 0f); k.Put("pallet_boxes", -7.2f, 14f, 30f); k.Put("crate", 12f, 7f, 20f); k.Put("crate", 12.9f, 7.4f, 5f); k.Put("crate", 12.4f, 7.2f, 14f, 0.8f); k.Put("barrel_blue", 17f, 11.4f); k.Put("barrel_red", 17.1f, 12.2f); k.Put("barrel_blue", 16.3f, 11.9f);
         k.Put("forklift", 1.2f, 3.6f, 215f); k.Put("forklift", 6.2f, 22.4f, 20f);
         // Pools of light with dark in between

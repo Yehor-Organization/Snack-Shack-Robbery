@@ -221,3 +221,63 @@ def golden_cheese(b, light=False):
 
 for _f in (cotton_candy, grapes, jelly, baguette, caviar, lobster, golden_cheese):
     PROPS[_f.__name__] = (_f, (1, 1))
+
+
+def gingerbread(b, light=False):
+    """Standing, 0.27 m tall."""
+    p = Prop()
+    p.ball((0, 0, .212), (.052, .020, .050), "tan", W, 20, 10); p.ball((0, 0, .120), (.046, .020, .056), "tan", W, 18, 10)
+    for s in (1, -1): p.tube([(s * .020, 0, .150), (s * .062, 0, .152), (s * .092, 0, .166)], [.021, .021, .020], "tan", W, 12, level=1); p.tube([(s * .020, 0, .092), (s * .034, 0, .050), (s * .042, 0, .022)], [.024, .023, .022], "tan", W, 12, level=1)
+    b.fuse(p, .0045, 3, 900 if light else 2600, "tan", W)
+    f = -.0205; n = 6 if light else 9
+    for s in (1, -1):
+        b.ball((s * .018, f, .222), (.0065, .004, .0075), "ink", W, n, 6); b.tube([(s * .076, f + .003, .143), (s * .071, f, .158), (s * .076, f + .003, .176)], .0035, "white", W, 6, level=0); b.tube([(s * .021, f + .003, .040), (s * .037, f - .001, .043), (s * .053, f + .003, .037)], .0035, "white", W, 6, level=0)
+    b.tube([(-.020, f, .202), (-.010, f - .0005, .194), (0, f - .001, .191), (.010, f - .0005, .194), (.020, f, .202)], .0030, "white", W, 6, level=0)
+    for z, c in ((.150, "red"), (.126, "leaf"), (.102, "red")): b.ball((0, f, z), (.0085, .006, .0085), c, W, n + 1, 7)
+    for s in (1, -1): b.ball((s * .017, f - .001, .171), (.015, .007, .010), "red", W, 10, 7, Matrix.Rotation(s * .3, 4, "Y"))
+    b.ball((0, f - .004, .171), (.006, .006, .007), "red_dark", W, 8, 6)
+
+
+def dino_egg(b, light=False):
+    """A big speckled egg in a nest, 0.36 m tall."""
+    n = 18 if light else 34
+    egg = lambda t, a, k=1.0: Vector((.122 * k * math.cos(t) * math.cos(a) * (1 - .12 * math.sin(t)), .122 * k * math.cos(t) * math.sin(a) * (1 - .12 * math.sin(t)), .200 + .158 * k * math.sin(t)))
+    b.rings([[egg(math.radians(t), 2 * math.pi * i / n) for i in range(n)] for t in (-86, -64, -42, -20, 0, 20, 42, 62, 78, 88)], "cream", W, level=0)
+    for i in range(15):
+        t, a, r = -.35 + (i * .37) % 1.45, i * 2.4, .012 + (i * 7 % 5) * .0045
+        o = egg(t, a); u = Vector((-math.sin(a), math.cos(a), 0)); v = (egg(t + .02, a) - o).normalized(); w = u.cross(v)
+        b.shape(circle(r, 9 if light else 14), ("teal", "leaf")[i % 2], lambda x, y, lift=0.0, o=o, u=u, v=v, w=w: o + u * x + v * y + w * (.0030 + lift - (x * x + y * y) * 3.7))
+    for j in range(3 if light else 4):
+        r, z = .150 - .012 * j, .020 + j * .022
+        for k in range(7 if light else 11): a = 2 * math.pi * (k + j * .5) / (7 if light else 11); e = a + .85; b.tube([(r * math.cos(a), r * math.sin(a), z), ((r + .016) * math.cos((a + e) / 2), (r + .016) * math.sin((a + e) / 2), z + .012), (r * math.cos(e), r * math.sin(e), z + .004)], .0085, ("straw", "wood", "tan")[(k + j) % 3], W, 5, level=0)
+
+
+def potion(b, light=False):
+    """A round flask, 0.27 m tall."""
+    n = 16 if light else 30
+    b.turned([(.050, 0), (.062, .006), (.090, .050), (.094, .080), (.086, .112)], "maroon", n)
+    b.turned([(.086, .112), (.084, .1125), (.060, .142), (.034, .162), (.027, .180), (.027, .212), (.034, .216), (.034, .226), (.027, .229)], "glass", n)
+    b.turned([(.022, .200), (.024, .236), (.022, .256), (.018, .260)], "wood", 14)
+    b.turned([(.030, .172), (.035, .176), (.035, .184), (.030, .188)], "gold", 20)
+    for x, z, r in ((.030, .060, .011), (-.034, .082, .008), (.046, .090, .007), (-.012, .044, .007)): y = -math.sqrt(max(.0001, (.0925 - .4 * abs(z - .075)) ** 2 - x * x)); b.ball((x, y, z), (r, r * .5, r), "lip1", W, 9, 6)
+    b.shape(burst(.034, 5, .48), "mustard", front(-.0985, 0, .078))
+    b.ball((.034, -.030, .165), (.016, .003, .022), "cream", W, 10, 6, Matrix.Rotation(.3, 4, "Y")); b.tube([(.024, -.026, .180), (.034, -.030, .183)], .002, "straw", W, 5, level=0)
+
+
+def golden_cookie(b, light=False):
+    """A cookie standing on a maroon stand, 0.44 m tall."""
+    n = 28 if light else 52
+    b.turned([(.120, 0), (.130, .008), (.125, .020), (.060, .036), (.052, .056), (.070, .066), (.072, .076), (.001, .078)], "maroon", 32); b.turned([(.126, .009), (.1315, .012), (.1315, .017), (.126, .020)], "gold", 32)
+    c = Vector((0, .002, .258)); wob = lambda a: 1 + .020 * math.sin(5 * a + .4) + .014 * math.sin(9 * a)
+    bite = lambda a: 1 - .30 * max(0, 1 - ((a - .85) / .30) ** 2) ** .5 if abs(a - .85) < .30 else 1
+    disc = lambda k, y: [c + Vector((.180 * k * wob(a) * bite(a) * math.cos(a), y, .180 * k * wob(a) * bite(a) * math.sin(a))) for a in [2 * math.pi * i / n for i in range(n)]]
+    b.rings([disc(.55, -.036), disc(.82, -.032), disc(.96, -.020), disc(1, 0), disc(.96, .020), disc(.82, .032), disc(.55, .036)], "gold", W, level=0)
+    for i in range(13):
+        a, r = i * 2.4 + 1.7, .142 * math.sqrt((i + .6) / 13); x, z = r * math.cos(a), r * math.sin(a)
+        if x > .06 and z > .06: continue
+        for s in (1, -1): b.ball(c + Vector((x, s * (.0355 - .4 * max(0, r - .12)), z)), (.017 - .004 * (i % 3), .010, .015), "brass", W, 10, 7, Matrix.Rotation(a, 4, "Y"))
+    for x, z, r in ((.155, .200, .010), (.172, .170, .006)): b.ball(c + Vector((x, 0, z - .02)), (r, r, r), "gold", W, 8, 6) if not light and False else None
+
+
+for _f in (gingerbread, dino_egg, potion, golden_cookie):
+    PROPS[_f.__name__] = (_f, (1, 1))

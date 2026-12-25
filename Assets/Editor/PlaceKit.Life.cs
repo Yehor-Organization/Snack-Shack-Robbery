@@ -38,7 +38,16 @@ public partial class PlaceKit
         { "zoo_monkey_wave", new Habit { Kind = Critter.EKind.Sits, High = 0.66f, Speed = 1f } },
         { "zoo_snake", new Habit { Kind = Critter.EKind.Sits, High = 0.55f, Head = 0.2f, Nod = 0.05f, Speed = 1f } },
         { "aqua_shark", new Habit { Kind = Critter.EKind.Swims, Legs = 0.5f, Stride = 0.07f, Speed = 0.4f, Solid = true } },
-        { "laser_shark", new Habit { Kind = Critter.EKind.Swims, Legs = 0.5f, Stride = 0.07f, Speed = 0.4f, Solid = true } }
+        { "laser_shark", new Habit { Kind = Critter.EKind.Swims, Legs = 0.5f, Stride = 0.07f, Speed = 0.4f, Solid = true } },
+        { "dino_trike", new Habit { Kind = Critter.EKind.Legs, Legs = 0.30f, Stride = 0.06f, Head = 0.50f, Nod = 0.05f, Tail = 0.05f, Speed = 0.45f, Roam = 1.6f, Solid = true } },
+        { "dino_long", new Habit { Kind = Critter.EKind.Legs, Legs = 0.26f, Stride = 0.05f, Head = 0.50f, Nod = 0.05f, Tail = 0.05f, Speed = 0.4f, Roam = 1.6f, Solid = true } },
+        { "dino_rex", new Habit { Kind = Critter.EKind.Legs, Legs = 0.40f, Stride = 0.07f, Head = 0.45f, Nod = 0.04f, Tail = 0.06f, Speed = 0.5f, Roam = 1.6f, Solid = true, TwoLegs = true } },
+        { "dino_baby", new Habit { Kind = Critter.EKind.Sits, High = 0.45f, Speed = 1.2f } },
+        { "xmas_deer", new Habit { Kind = Critter.EKind.Legs, Legs = 0.42f, Stride = 0.06f, Head = 0.50f, Nod = 0.08f, Speed = 0.5f, Roam = 1.4f, Solid = true } },
+        { "xmas_rudolf", new Habit { Kind = Critter.EKind.Legs, Legs = 0.42f, Stride = 0.06f, Head = 0.50f, Nod = 0.08f, Speed = 0.5f, Solid = true } },
+        { "spa_koi", new Habit { Kind = Critter.EKind.Swims, Legs = 0.5f, Stride = 0.09f, Speed = 0.7f } },
+        { "spa_koi_gold", new Habit { Kind = Critter.EKind.Swims, Legs = 0.5f, Stride = 0.09f, Speed = 0.6f } },
+        { "spa_macaque", new Habit { Kind = Critter.EKind.Sits, High = 0.55f, Speed = 0.8f } }
     };
 
     /// <summary>Small animals can be walked past; big ones are as solid as before.</summary>
@@ -47,6 +56,8 @@ public partial class PlaceKit
     private static void Enliven(GameObject made, string model, float y)
     {
         if (!habits.TryGetValue(model, out Habit habit)) return;
+        // A fish on a wall and a small tyrant in a gift shop are ornaments.
+        if (model.StartsWith("spa_koi") && y > 1f || model == "dino_rex" && made.transform.localScale.y < 0.5f) return;
         Bounds b = Local(made);
         float size = made.transform.localScale.y, high = b.max.y * size, front = b.max.z * size, back = -b.min.z * size;
         var critter = made.AddComponent<Critter>();
@@ -104,6 +115,9 @@ public partial class PlaceKit
         turning.Speed = speed;
         turning.Axis = axis;
     }
+
+    /// <summary>Steam rising from a hot pool or pot.</summary>
+    public void Steam(float x, float y, float z, float wide = 1.4f) => Point("Steam", x, z, 0f).gameObject.AddComponent<Steamer>().Set(y, wide);
 
     /// <summary>A long soft beam of light that slowly turns, like a lighthouse's.</summary>
     public void Beam(Vector3 at, Quaternion turn, float near, float far, float length, Color color)

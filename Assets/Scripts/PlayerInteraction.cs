@@ -19,7 +19,7 @@ public class PlayerInteraction : MonoBehaviour
     {
         Prompt = "";
         action = null;
-        if (GameManager.IsPlaying && !player.IsRiding) FindTarget();
+        if (GameManager.IsPlaying && !player.IsRiding && !player.IsGrabbed) FindTarget();
     }
 
     private void FindTarget()

@@ -167,13 +167,13 @@ public class Weather : MonoBehaviour
             case "VolcanoLair": case "Campsite": case "Factory": case "PirateShip": case "OilRig": // embers
                 Fall(150, 1f, new Color(1f, 0.45f, 0.10f, 1f), new Color(1f, 0.75f, 0.25f, 1f), new Vector2(0.016f, 0.016f), new Vector4(-0.55f, 0.9f, 0f, 2.4f), true, true);
                 break;
-            case "PizzaPlace": case "GardenCentre": case "SushiStreet": case "Castle": case "Bakery": case "Vineyard": // petals
+            case "PizzaPlace": case "GardenCentre": case "SushiStreet": case "Castle": case "Bakery": case "Vineyard": case "HotSprings": case "CanalCity": // petals
                 Fall(120, 1f, new Color(1f, 0.72f, 0.70f, 1f), new Color(1f, 0.93f, 0.86f, 1f), new Vector2(0.030f, 0.045f), new Vector4(0.45f, 1.2f, 3f, 0f), false);
                 break;
-            case "WesternTown": case "Diner": case "Bazaar": // sand
+            case "WesternTown": case "Diner": case "Bazaar": case "Pyramid": // sand
                 Fall(420, 1f, new Color(0.93f, 0.70f, 0.42f, 0.55f), new Color(1f, 0.84f, 0.58f, 0.4f), new Vector2(0.008f, 0.030f), new Vector4(0.12f, 1.4f, 0f, 0f), false);
                 break;
-            case "JungleTemple": case "HauntedHouse": case "CheeseCave": // glowing spores
+            case "JungleTemple": case "HauntedHouse": case "CheeseCave": case "WizardSchool": case "Atlantis": // glowing spores
                 Fall(130, 1f, new Color(0.55f, 1f, 0.60f, 0.9f), new Color(0.35f, 0.95f, 0.80f, 0.9f), new Vector2(0.018f, 0.018f), new Vector4(-0.06f, 1.3f, 0f, 1.1f), true, true);
                 break;
             case "MoonBase":
@@ -228,6 +228,14 @@ public class Weather : MonoBehaviour
         {
             case "Beach": case "FishingPier": case "Lighthouse": case "PirateShip": case "CruiseShip": return new[] { "sea 26" };
             case "OilRig": return new[] { "sea 26", "machines 14" };
+            case "Atlantis": case "HotSprings": return new[] { "water 18", "cave 8" };
+            case "DinoPark": return new[] { "jungle 22" };
+            case "Pyramid": return new[] { "cave 18", "spooky 6" };
+            case "WizardSchool": return new[] { "fire 8", "spooky 6" };
+            case "Airship": return new[] { "machines 9", "crowd 8" };
+            case "GiantsKitchen": return new[] { "hum 9", "fire 6" };
+            case "RaceTrack": return new[] { "crowd 18", "machines 12" };
+            case "CanalCity": case "ChristmasMarket": return new[] { "crowd 15" };
             case "Submarine": return new[] { "machines 12", "water 12", "cave 8" };
             case "CheeseCave": return new[] { "cave 24", "fire 8" };
             case "Junkyard": return new[] { "machines 10", "spooky 6" };

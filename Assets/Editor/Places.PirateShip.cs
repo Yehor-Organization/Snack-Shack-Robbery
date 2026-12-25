@@ -40,7 +40,7 @@ public static partial class Places
 
         // On deck, and in the captain's cabin
         k.Box(S(0.8f, 0f, 0.2f), new Vector3(2.6f, 0.4f, 2.2f), "wood_dark", q, true); for (int i = 0; i < 6; i++) k.Box(S(-0.2f + i * 0.4f, 0f, 0.43f), new Vector3(0.1f, 0.06f, 2f), "ink", q);
-        Vector3 at = S(-5.7f, -2.6f); k.Table("table_plain", at.x, at.z, turn, false, I("Fish"), I("Pineapple")); at = S(6.8f, 2.2f); k.Stand("barrel_red", at.x, at.z, turn - 120f, 0.89f, 0.62f, 0f, false, 1f, I("Pineapple")); at = S(6.9f, -2.1f); k.Table("table_plain", at.x, at.z, turn - 75f, false, I("Pineapple"), I("Fish"));
+        Vector3 at = S(-4.3f, -3.3f); k.Table("table_plain", at.x, at.z, turn, false, I("Fish"), I("Pineapple")); at = S(6.8f, 2.2f); k.Stand("barrel_red", at.x, at.z, turn - 120f, 0.89f, 0.62f, 0f, false, 1f, I("Pineapple")); at = S(6.9f, -2.1f); k.Table("table_plain", at.x, at.z, turn - 75f, false, I("Pineapple"), I("Fish"));
         On("pirate_cannon", 2.4f, 3.1f, 10f); On("pirate_cannon", 2.6f, -3.2f, 175f); On("barrel_blue", -6.9f, 3.4f); On("crate", -7.2f, 0.4f, 8f); On("crate", -7.2f, -0.5f, -9f); On("barrel_red", 8.3f, 0.3f); On("chicken", -1.8f, 2.4f, 70f, 0.05f, false); On("chicken", 3.6f, 1.3f, 200f, 0.05f, false); On("kitty_black", 0.7f, 0.4f, 40f, 0.46f, false);
         at = S(-1.7f, -1.4f); k.Put("net_rack", at.x, at.z, turn, 0.05f, false); k.Hide(at.x, at.z, 2.4f, 1.1f, false, turn);
         at = S(-12.9f, -0.4f); k.Stand("banquet", at.x, at.z, turn + 90f, 0.79f, 3.2f, 0.36f, true, 1.1f, I("Trophy"), I("Cheese"), I("Pineapple"), I("Trophy")); On("chair_red", -12.9f, -2.75f, 0f); On("chair_red", -10.4f, 2.2f, 200f);

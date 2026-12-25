@@ -48,8 +48,8 @@ public class Getaway : MonoBehaviour
         if (Is("horse", "camel")) return "hop";
         if (Is("rocket", "saucer", "prop_plane", "pod", "cannon")) return "roar";
         if (Is("boat", "raft", "duck", "canoe", "sub")) return "boat";
-        if (Is("bicycle", "pedal", "laundry", "soapbox", "rickshaw", "handcar", "windup", "coffin")) return "pedal";
-        if (Is("balloon", "carpet", "zip", "sled", "catapult", "swan", "cart_mine", "mine_cart")) return "whoosh";
+        if (Is("bicycle", "pedal", "laundry", "soapbox", "rickshaw", "handcar", "windup", "coffin", "gk_racer", "sailcart")) return "pedal";
+        if (Is("balloon", "broom", "carpet", "zip", "sled", "catapult", "swan", "cart_mine", "mine_cart")) return "whoosh";
         return "engine";
     }
 

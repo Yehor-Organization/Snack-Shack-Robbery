@@ -81,7 +81,7 @@ public static partial class Places
 
         // Second ring: a dark corridor round the chamber, with columns to slip between
         foreach (Vector3 c in new[] { V(-1.6f, 0f, 0.5f), V(2.6f, 0f, 0.5f), V(9f, 0f, 3.4f), V(9f, 0f, 9.6f), V(5f, 0f, 15.6f), V(-4f, 0f, 15.6f), V(-9f, 0f, 9.4f) }) { k.Box(V(c.x, h2 / 2f, c.z), V(0.9f, h2, 0.9f), "grey", null, true); foreach (float y in new[] { 0.25f, 3f, 7f }) k.Box(V(c.x, y, c.z), V(1.2f, 0.5f, 1.2f), y == 3f ? "gold" : "olive"); }
-        Head(-11f, 0.4f, 90f); Head(11f, 0.4f, -90f); Head(6.4f, -1f, 0f, 0.9f); Head(-11f, 15.6f, 90f); Head(11f, 11.2f, -90f, 0.9f); Altar(4.6f, 2.2f, 180f, banana, I("Lemonade")); Altar(-11.1f, 11.2f, 90f, I("Trophy"), banana); Altar(11.1f, 6.6f, -90f, I("Pumpkin"), I("Honey")); Vines(-2.4f, 2.3f, 0f, false); Vines(6.9f, 6.4f, 90f, false); Vines(1.8f, 17.3f, 0f, false); k.Fort(-10.2f, 5.6f, 90f);
+        Head(-11f, 0.4f, 90f); Head(11f, 0.4f, -90f); Head(6.4f, -1f, 0f, 0.9f); Head(-11f, 15.6f, 90f); Head(11f, 11.2f, -90f, 0.9f); Altar(4.6f, 2.2f, 180f, banana, I("Lemonade")); Altar(-11.1f, 11.2f, 90f, I("Trophy"), banana); Altar(11.1f, 6.6f, -90f, I("Pumpkin"), I("Honey")); Vines(-2.4f, 2.3f, 0f, false); Vines(6.9f, 6.4f, 90f, false); Vines(1.8f, 17.3f, 0f, false); k.Fort(-10.2f, 5.6f, -90f);
         Torch(0.6f, 2.3f, 6f); Torch(-11.3f, 13.6f, 6f); Torch(11.3f, 16.8f, 6f); Torch(-1.9f, 13.8f, 6f); Torch(1.9f, 13.8f, 6f); k.Camera(-5f, 3.4f, 13.6f, 60f); k.Camera(-11.5f, 3.4f, -1.4f, 45f);
 
         // The chamber. Three altars and one very disappointed god

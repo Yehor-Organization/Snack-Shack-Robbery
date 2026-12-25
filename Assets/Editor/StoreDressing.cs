@@ -56,7 +56,7 @@ public static class StoreDressing
         switch (model)
         {
             case "tree": case "pine": case "cherry_tree": case "cypress": case "tree_giant": case "dead_tree": return World("Trees", 0.020f, 0.030f);
-            case "palm": case "banana_plant": return World("Palms", 0.030f, 0.055f);
+            case "palm": case "banana_plant": case "spa_bamboo": case "dino_cycad": return World("Palms", 0.030f, 0.055f);
             case "bush": case "hedge": case "topiary": case "plant": case "jun_fern": case "pineapple_bush": return World("Bushes", 0.070f, 0.014f);
             case "corn": case "grass_tall": case "flowers": return World("Stalks", 0.110f, 0.014f, 0f, 1f);
             case "bunting": case "balloons": case "lights_string": return World("Cloth", 1.6f, 0.020f);

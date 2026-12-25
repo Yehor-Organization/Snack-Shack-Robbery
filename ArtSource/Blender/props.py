@@ -592,7 +592,7 @@ def fridge(b, light=False, words="COLD DRINKS", color="teal", cols=("leaf", "ora
     b.plain((0, 0, .07), (2.34, .80, .14), "charcoal")
     b.block((0, .36, 1.36), (2.4, .10, 2.46), "white", .03)
     for s in (1, -1):
-        b.block((s * 1.16, 0, 1.36), (.08, .86, 2.46), "white", .03)
+        b.block((s * 1.16, 0, 1.19), (.08, .86, 2.10), "white", .03)       # up to the coloured top, not beside it
     b.block((0, 0, .22), (2.4, .88, .20), "white", .04)
     b.block((0, -.02, 2.42), (2.4, .90, .40), color, .05)
     b.text(words, .27, "cream", lambda u, v: (u, -.474, 2.42 + v), 1)
@@ -614,7 +614,7 @@ def fridge(b, light=False, words="COLD DRINKS", color="teal", cols=("leaf", "ora
                 elif kind == "carton":
                     b.plain((x, y, h + .11), (.10, .10, .22), c)
                     b.rings([[(x - .05, y - .05, h + .22), (x + .05, y - .05, h + .22), (x + .05, y + .05, h + .22), (x - .05, y + .05, h + .22)], [(x - .05, y - .005, h + .275), (x + .05, y - .005, h + .275), (x + .05, y + .005, h + .275), (x - .05, y + .005, h + .275)]], "white", W, level=0)
-                    b.plain((x, y - .0505, h + .10), (.10, .002, .07), "red" if c in ("white", "cream") else "white")
+                    b.plain((x, y - .052, h + .10), (.094, .008, .07), "red" if c in ("white", "cream") else "white")
                 elif kind == "tub":
                     for k in range(1 + (i + j) % 2):
                         b.turned([(.058, 0), (.072, .115), (.076, .117), (.076, .140), (.066, .143)], lambda r_, k_, c=c: c if r_ < 1 else "white", 12, (x, y, h + k * .145))

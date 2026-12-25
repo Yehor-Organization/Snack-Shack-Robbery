@@ -28,6 +28,7 @@ public static class PlayTour
         if (!Application.isPlaying || GameManager.Instance == null) return "Start Play mode first";
         Directory.CreateDirectory(Folder);
         report.Clear();
+        File.Delete(Folder + "/report.txt");
         Application.runInBackground = true;
         SnackShack.Online.Progress.Testing = true;
         steps = Tour(places);
@@ -114,7 +115,7 @@ public static class PlayTour
                 yield return 1.9f;
                 took = got == null ? $"COULD NOT TAKE {spot.Item.name} ({aim.magnitude:F1} m)" : bag.HiddenItems > hiddenBefore ? "took and hid " + got.name : "took " + got.name + " but NOT HIDDEN";
             }
-            string state = game.State.ToString();
+            string state = player.IsGrabbed && game.State == GameManager.EState.Playing ? "Caught" : game.State.ToString();
 
             // Somebody else's view: over the shoulder of the first person who walks.
             Getaway away = Location.Current.Getaway;

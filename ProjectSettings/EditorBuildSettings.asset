@@ -188,5 +188,35 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Missions/CheeseCave.unity
     guid: 37fbd9534c9edf74996077ee831c60a1
+  - enabled: 1
+    path: Assets/Scenes/Missions/ChristmasMarket.unity
+    guid: 8723f207b1cf2dc4ebcbb756c217898f
+  - enabled: 1
+    path: Assets/Scenes/Missions/RaceTrack.unity
+    guid: ddf5adc0cbcfd454b8e2ad3725d5b425
+  - enabled: 1
+    path: Assets/Scenes/Missions/CanalCity.unity
+    guid: 2e4f0a218a532c74fb351184adbbc20f
+  - enabled: 1
+    path: Assets/Scenes/Missions/HotSprings.unity
+    guid: 901d377e44a11954e813113746ab4109
+  - enabled: 1
+    path: Assets/Scenes/Missions/DinoPark.unity
+    guid: ebbaa2bb4dbff4b4c84a6429d6efef48
+  - enabled: 1
+    path: Assets/Scenes/Missions/Pyramid.unity
+    guid: 81933a030f6a936468193961e8e01df9
+  - enabled: 1
+    path: Assets/Scenes/Missions/WizardSchool.unity
+    guid: 74303494fcb1c734e8199f042b0415e6
+  - enabled: 1
+    path: Assets/Scenes/Missions/Airship.unity
+    guid: f73c0db948d5eef469f6fdd1b12290d7
+  - enabled: 1
+    path: Assets/Scenes/Missions/Atlantis.unity
+    guid: dadab411e5e606349aeb9b7bb93a4cbc
+  - enabled: 1
+    path: Assets/Scenes/Missions/GiantsKitchen.unity
+    guid: b8148babb1d842a4f984c559910db842
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 99f9c9493070a9d4c979a8fec7c5a8d3, type: 2}

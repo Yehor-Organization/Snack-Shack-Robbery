@@ -53,6 +53,8 @@ public class PlayerController : MonoBehaviour
     private CapsuleCollider body;
     private Camera playerCamera;
     private Transform grabber;
+    /// <summary>A guard has hold of the player, and it is over in a moment.</summary>
+    public bool IsGrabbed => grabber != null;
     private float standingHeight;
     private Vector3 standingCenter;
     private float standingCameraY;

@@ -10,20 +10,23 @@ using UnityEngine.Rendering;
 /// </summary>
 public class Backdrop
 {
-    private enum Kind { Country, Town, City, Industry, Desert, Snow, Jungle, Sea, Tropical, Moon, Volcano }
+    private enum Kind { Country, Town, City, Industry, Desert, Snow, Jungle, Sea, Tropical, Moon, Volcano, Deep, Sky, Indoors }
 
     private static Kind KindOf(string scene)
     {
         switch (scene)
         {
-            case "LemonadeLane": case "School": case "Bakery": case "PizzaPlace": case "Library": case "Treehouse": return Kind.Town;
+            case "ChristmasMarket": case "SkiLodge": case "ArcticBase": return Kind.Snow;
+            case "CanalCity": case "LemonadeLane": case "School": case "Bakery": case "PizzaPlace": case "Library": case "Treehouse": return Kind.Town;
             case "Menu": case "Cinema": case "Office": case "Laundromat": case "BowlingAlley": case "ToyShop": case "SushiStreet": case "ArcadeHall": case "Theatre": case "Stadium":
-            case "TrainStation": case "PoliceStation": case "ConstructionSite": case "Aquarium": case "FilmStudio": case "Hospital": case "SubwayStation": case "TvStation": case "GrandHotel": return Kind.City;
+            case "TrainStation": case "PoliceStation": case "ConstructionSite": case "Aquarium": case "FilmStudio": case "RaceTrack": case "Hospital": case "SubwayStation": case "TvStation": case "GrandHotel": return Kind.City;
             case "Warehouse": case "FreightYard": case "Factory": case "Airport": case "SpaceCentre": case "Junkyard": return Kind.Industry;
-            case "Diner": case "WesternTown": case "Bazaar": return Kind.Desert;
-            case "SkiLodge": case "ArcticBase": return Kind.Snow;
-            case "JungleTemple": return Kind.Jungle;
+            case "Diner": case "WesternTown": case "Bazaar": case "Pyramid": return Kind.Desert;
+            case "DinoPark": case "JungleTemple": return Kind.Jungle;
             case "FishingPier": case "Lighthouse": case "PirateShip": case "CruiseShip": case "OilRig": case "Submarine": return Kind.Sea;
+            case "Atlantis": return Kind.Deep;
+            case "Airship": return Kind.Sky;
+            case "GiantsKitchen": return Kind.Indoors;
             case "Beach": return Kind.Tropical;
             case "MoonBase": return Kind.Moon;
             case "VolcanoLair": return Kind.Volcano;
@@ -334,6 +337,7 @@ public class Backdrop
     // ------------------------------------------------------------ one painting per kind of place
     private void Paint(Kind kind, Rect map)
     {
+        if (kind == Kind.Indoors) return;
         keepClear = Rect.MinMaxRect(map.xMin - 9f, map.yMin - 9f, map.xMax + 9f, map.yMax + 9f);
         float seed = Roll(0f, 20f);
         System.Func<float, bool> sea = a => Wet(a, 95f) || Wet(a, 60f);
@@ -399,6 +403,17 @@ public class Backdrop
                 Range(150f, 0f, H("A9AAAD"), a => 1f + 9f * Waves(a, seed + 2f));
                 Scatter(130, 44f, 130f, 1.5f, 0f, 0.02f, d => { float h = Roll(0.7f, 4f); tall = h; Rock(h, H("B9BABD")); }, 0f, 3f);
                 break;
+            case Kind.Deep:
+                Range(330f, 0.80f, H("2F5F7A"), a => 26f + 60f * Peaks(a, seed));
+                Range(230f, 0.55f, H("2A5568"), a => 14f + 36f * Waves(a, seed + 2f));
+                Range(150f, 0.25f, H("2C5A5E"), a => 4f + 16f * Waves(a, seed + 5f));
+                Scatter(130, 44f, 125f, 1.5f, 0.05f, 0.4f, d => { float h = Roll(1f, 6f); tall = h; Rock(h, Pick(H("3F6A70"), H("6A5570"), H("4A7A74"))); }, 0f, 4f);
+                break;
+            case Kind.Sky:
+                // Only the highest mountain tops reach up here.
+                Range(335f, 0.80f, H("8FA6BC"), a => -30f + 66f * Peaks(a, seed), null, H("F4F7F8"), 14f);
+                Range(245f, 0.60f, H("7F96AC"), a => -36f + 58f * Peaks(a, seed + 4f), null, H("F4F7F8"), 8f);
+                break;
             case Kind.Volcano:
                 Range(330f, 0.62f, H("5A3B46"), a => 30f + 90f * Peaks(a, seed));
                 Range(230f, 0.38f, H("4A3038"), a => 20f + 56f * Peaks(a, seed + 3f), null, new Color(1f, 0.45f, 0.2f, 0f), 62f);
@@ -407,7 +422,7 @@ public class Backdrop
                 break;
         }
         // Boats wherever a map has open water.
-        if (kind != Kind.Sea)
+        if (kind != Kind.Sea && kind != Kind.Deep && kind != Kind.Sky)
             for (int i = 0; i < 10; i++) { float a = Roll(0f, 6.28f), d = Roll(85f, 115f), h = Roll(7f, 11f); if (!Wet(a, d) || !Wet(a, 118f)) continue; Card(a, d, h, 0.2f, 0.05f); Sailboat(h); }
     }
 

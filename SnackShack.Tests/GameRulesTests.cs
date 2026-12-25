@@ -16,7 +16,7 @@ public class GameRulesTests
     [Fact]
     public void Catalog_ids_are_unique_and_stealable_things_exist_somewhere()
     {
-        Assert.Equal(60, Catalog.Missions.Length);
+        Assert.Equal(70, Catalog.Missions.Length);
         Assert.Equal(Catalog.Pieces.Length, Catalog.Pieces.Select(p => p.Id).Distinct().Count());
         foreach (var piece in Catalog.Pieces)
         {

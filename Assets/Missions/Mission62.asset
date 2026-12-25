@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34cc9d64819e1b447b125a09ea6659cf, type: 3}
+  m_Name: Mission62
+  m_EditorClassIdentifier: Assembly-CSharp::Mission
+  Title: Pit Stop
+  Scene: RaceTrack
+  Place: Full Throttle Speedway
+  Description: Everybody is watching the race. Nobody is watching lunch.
+  Objectives:
+  - Item: {fileID: 11400000, guid: 01c62eb4118af3b49adaecf8c926215a, type: 2}
+    Amount: 1
+  - Item: {fileID: 11400000, guid: ceb6c1f703899b54f9a2c01dd5bd479c, type: 2}
+    Amount: 3
+  - Item: {fileID: 11400000, guid: c9e80a48342071c4cbb0c342e93de5ed, type: 2}
+    Amount: 2
+  TimeLimit: 480
+  Reward: 470
+  Guards: 6
+  Workers: 4
+  Customers: 8
+  Shoplifters: 1
+  HasBag: 1

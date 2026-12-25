@@ -44,8 +44,8 @@ public static partial class Places
         string[] paint = { "wood", "tan", "teal", "wood", "red", "tan", "wood", "mustard", "wood_dark", "tan" };
         for (int i = 0; i < 10; i++)
         {
-            float a0 = i * 36f, high = 2.25f + i * 7 % 4 * 0.14f; Vector3 a = On(a0, R), b = On(a0 + 36f, R);
-            PlaceKit.Gap[] gaps = i == 7 ? new[] { PlaceKit.Door(1.6f, 4f, 2.1f) } : i == 1 ? new[] { PlaceKit.Door(1.8f, 3.6f, 2.05f) } : i == 4 ? new[] { PlaceKit.Door(2f, 3.8f, 2.05f) } : i == 9 ? new[] { PlaceKit.Door(2.4f, 4f, 1.9f) } : new PlaceKit.Gap[0];
+            float a0 = i * 36f, high = 2.52f + i * 7 % 4 * 0.10f; Vector3 a = On(a0, R), b = On(a0 + 36f, R);
+            PlaceKit.Gap[] gaps = i == 7 ? new[] { PlaceKit.Door(1.6f, 4f, 2.4f) } : i == 1 ? new[] { PlaceKit.Door(1.7f, 3.7f, 2.4f) } : i == 4 ? new[] { PlaceKit.Door(1.9f, 3.9f, 2.4f) } : i == 9 ? new[] { PlaceKit.Door(2.2f, 4.2f, 2.4f) } : new PlaceKit.Gap[0];
             k.Wall(a.x, a.z, b.x, b.z, high, "wood_dark", "wood", false, gaps);
             Vector3 along = (b - a).normalized, outward = (On(a0 + 18f, 1f) - On(a0 + 18f, 0f)); Quaternion q = Quaternion.LookRotation(outward);
             for (int j = 0; j < 14; j++)        // odd planks nailed on, some of them pointed
@@ -89,6 +89,7 @@ public static partial class Places
         void Ferns(float x, float z, float turn, bool tall) { for (int i = -1; i < 2; i++) { Vector3 q = Quaternion.Euler(0f, turn, 0f) * new Vector3(i * 1.2f, 0f, i % 2 * 0.35f); k.Put("grass_tall", x + q.x, z + q.z, turn + i * 80f, 0f, false, tall ? 1.8f : 1.3f); } k.Hide(x, z, 3.8f, 2f, tall, turn); }
         Ferns(-28.4f, 11.6f, 80f, true); Ferns(-5.4f, 22.2f, 10f, true); Ferns(29.4f, -7.6f, 8f, true); Ferns(9.8f, -23.4f, 5f, false); Ferns(-16f, -23.6f, -6f, false); Ferns(-29.4f, 28.8f, 40f, false); Ferns(10.6f, 30.6f, 0f, false);
         foreach (Vector3 t in new[] { new Vector3(-9.6f, 1.2f, -19.2f), new Vector3(8.2f, 1.1f, -5.4f), new Vector3(-9.4f, 1.3f, -7.8f), new Vector3(-28.8f, 1.2f, -13.4f), new Vector3(28.4f, 1.3f, -15.6f), new Vector3(-13.4f, 1f, 0.6f), new Vector3(15.6f, 1.2f, 9.4f), new Vector3(-28.6f, 1.3f, 18.4f), new Vector3(-16.4f, 1.1f, 29.8f), new Vector3(6.4f, 1.3f, 25.0f), new Vector3(29.8f, 1.1f, 30.6f), new Vector3(20f, 1.2f, 31f), new Vector3(16.4f, 1f, -22.6f), new Vector3(-20.6f, 1.2f, 11.8f) }) k.Tree((int)Mathf.Abs(t.x) % 3 == 0 ? "tree" : "pine", t.x, t.z, t.y);
+        foreach (float x in new[] { -24f, -4f, 17f }) k.NoTrees(x - 8f, -50f, x + 8f, -36.5f);
         k.Forest(30, 0f, 4f, 37f, 34f, 116f, 424f, "pine", "tree", "pine");
         foreach (float x in new[] { -24f, -4f, 17f }) { k.Box(new Vector3(x, 1.7f, -43f), new Vector3(11f, 3.4f, 8f), "cream"); k.Gable(x - 5.5f, -47f, x + 5.5f, -39f, 3.4f, 3f, "maroon", "cream"); foreach (int s in new[] { -1, 1 }) k.Box(new Vector3(x + s * 2.8f, 1.7f, -38.95f), new Vector3(1.8f, 1.2f, 0.1f), "mustard"); }        // home, with the lights on
         k.Wild(241, 90, -32f, -26f, 33f, 34f, "grass_tall", "flowers", "grass_tall"); k.Wild(242, 25, -50f, 36f, 50f, 60f, "grass_tall", "bush");

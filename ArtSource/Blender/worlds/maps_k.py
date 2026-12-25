@@ -278,3 +278,40 @@ for _n, _f in (("carousel", carousel), ("helter_skelter", helter_skelter)): PROP
 for _n, _f in (("cow", cow), ("pig", pig), ("sheep", sheep), ("windmill_tower", windmill_tower), ("windmill_wheel", windmill_wheel)): PROPS[_n] = (_f, (1, 1))
 PROPS["sheep_black"] = (lambda b, light=False: sheep(b, light, "black", "ink"), (1, 1))
 for _n, _f in (("coop", coop), ("well", well), ("trough", trough)): PROPS[_n] = (_f, ())
+
+
+# ------------------------------------------------------------------ the petrol station's car wash and forecourt
+def wash_brush(b, light=False):
+    """One tall spinning brush, 2.5 m. Turns round its own middle."""
+    n, rows = 48, 12
+    lobes = lambda a, j: .42 + .10 * abs(math.sin(4 * a + j * .55)) ** .7
+    b.rings([[(lobes(2 * math.pi * i / n, j) * k * math.cos(2 * math.pi * i / n), lobes(2 * math.pi * i / n, j) * k * math.sin(2 * math.pi * i / n), .16 + 2.2 * j / rows) for i in range(n)] for j, k in [(0, .30)] + [(j, 1) for j in range(rows + 1)] + [(rows, .30)]],
+            lambda i, k: ("red", "red", "teal", "teal", "cream", "cream")[k // 2 % 6], W, level=0)
+    b.tube([(0, 0, 0), (0, 0, 2.62)], .07, "steel", W, 12, level=0); b.turned([(.17, 0), (.17, .07), (.09, .10)], "charcoal", 18)
+
+
+def wash_sign(b):
+    b.block((0, 0, .42), (3.5, .20, .84), "teal", .05); b.block((0, -.105, .42), (3.32, .02, .68), "cream", .02)
+    b.text("CAR WASH", .40, "red", front(-.1185, .16, .42), 2)
+    for x, z, r in ((-1.42, .40, .13), (-1.24, .58, .075), (-1.50, .62, .055), (-1.26, .26, .05)): b.ball((x, -.125, z), (r, .05, r), "shirt_blue", W, 18, 10); b.ball((x - r * .35, -.125 - .045, z + r * .35), (r * .2, .012, r * .2), "white", W, 8, 6)
+
+
+def planter(b):
+    """A low brick edge with soil, for a bush. 2.9 x 2.0 m."""
+    b.block((0, 0, .09), (2.62, 1.72, .14), "soil", .02)
+    for s in (1, -1):
+        b.block((0, s * .93, .12), (2.9, .14, .24), "maroon", .02); b.block((s * 1.38, 0, .12), (.14, 1.72, .24), "maroon", .02)
+        b.block((0, s * .93, .25), (2.96, .19, .05), "wall", .015); b.block((s * 1.38, 0, .25), (.19, 1.72, .05), "wall", .015)
+
+
+def air_pump(b):
+    b.block((0, 0, .06), (.60, .50, .12), "wall", .02); b.block((0, 0, .72), (.42, .34, 1.22), "red", .05); b.block((0, 0, 1.36), (.46, .38, .10), "cream", .03)
+    b.turned([(.15, 0), (.16, .02), (.14, .03), (.001, .031)], "white", 26, (0, -.168, 1.08), Matrix.Rotation(math.radians(90), 4, "X"))
+    b.tube([(0, -.202, 1.08), (.07, -.202, 1.16)], .009, "red", W, 6, level=0); b.ball((0, -.202, 1.08), .016, "ink", W, 8, 6)
+    b.text("AIR", .13, "cream", front(-.172, 0, .80), 1)
+    for k in range(4): b.tube([(.235 + .012 * (k % 2), .15 * math.cos(2 * math.pi * i / 22), .62 + (.15 + .02 * k) * math.sin(2 * math.pi * i / 22)) for i in range(23)], .017, "ink", W, 7, level=0)
+    b.tube([(.24, -.13, .52), (.30, -.24, .26), (.24, -.36, .06), (.05, -.46, .03), (-.12, -.42, .03)], .017, "ink", W, 7, level=1); b.tube([(-.12, -.42, .03), (-.20, -.40, .035)], .022, "brass", W, 8, level=0)
+
+
+PROPS["wash_brush"] = (wash_brush, (1, 1))
+for _n, _f in (("wash_sign", wash_sign), ("planter", planter), ("air_pump", air_pump)): PROPS[_n] = (_f, ())

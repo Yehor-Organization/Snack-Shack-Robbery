@@ -77,7 +77,7 @@ public partial class PlaceKit
         return box;
     }
 
-    private readonly List<Rect> bare = new List<Rect>();
+    private readonly List<Rect> bare = new List<Rect>(), treeless = new List<Rect>();
     private readonly List<Vector3> bareRound = new List<Vector3>();
     private readonly List<Vector4> hills = new List<Vector4>();
     private readonly List<Rect> wet = new List<Rect>(), roads = new List<Rect>();
@@ -111,6 +111,8 @@ public partial class PlaceKit
     }
     private readonly List<GrassField> lawns = new List<GrassField>();
 
+    /// <summary>Call before Forest: no trees will stand here, for example where a house is.</summary>
+    public void NoTrees(float x0, float z0, float x1, float z1) => treeless.Add(Rect.MinMaxRect(x0, z0, x1, z1));
     public void NoGrass(float x0, float z0, float x1, float z1) => bare.Add(Rect.MinMaxRect(x0, z0, x1, z1));
 
     /// <summary>A flat round patch: a clearing, a pond, a beach.</summary>
@@ -421,6 +423,7 @@ public partial class PlaceKit
     /// <summary>A tree only stops people at its trunk.</summary>
     public void Tree(string model, float x, float z, float scale = 1f)
     {
+        if (treeless.Any(r => r.Contains(new Vector2(x, z)))) return;
         if (roads.Any(road => x > road.xMin && x < road.xMax && z > road.yMin - 2.6f && z < road.yMax + 2.6f)) return;
         GameObject made = Put(model, x, z, (x * 37f + z * 91f) % 360f, 0f, false, scale);
         var box = made.AddComponent<BoxCollider>();

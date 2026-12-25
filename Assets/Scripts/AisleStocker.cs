@@ -120,7 +120,7 @@ public class AisleStocker : MonoBehaviour
     }
 
     /// <summary>The floor that was found is in the next room.</summary>
-    private static bool WallBetween(Vector3 stand, Vector3 product)
+    private static bool WallBetween(Vector3 stand, Vector3 product, Transform shelf)
     {
         Vector3 from = stand + Vector3.up * 1.5f, to = new Vector3(product.x, from.y, product.z);
         foreach (RaycastHit hit in Physics.RaycastAll(from, to - from, Vector3.Distance(from, to), Vision.BlockingMask, QueryTriggerInteraction.Ignore))
@@ -130,6 +130,10 @@ public class AisleStocker : MonoBehaviour
             Bounds box = hit.collider.bounds;
             box.Expand(0.2f);
             if (!box.Contains(new Vector3(product.x, box.center.y, product.z))) return true;
+            // The box round a slanted wall is much bigger than the wall, so measure to the wall itself.
+            if (hit.collider.transform.IsChildOf(shelf) || hit.collider is MeshCollider mesh && !mesh.convex) continue;
+            Vector3 beside = new Vector3(product.x, hit.point.y, product.z);
+            if (Vector3.Distance(hit.collider.ClosestPoint(beside), beside) > 0.3f) return true;
         }
         return false;
     }
@@ -145,7 +149,7 @@ public class AisleStocker : MonoBehaviour
             Vector3 stand = position + outward * section.Shelf.Reach;
             stand.y = 0f;
             // No floor to stand on means this side faces a wall.
-            if (!NavMesh.SamplePosition(stand, out NavMeshHit hit, 0.7f, NavMesh.AllAreas) || WallBetween(hit.position, position)) continue;
+            if (!NavMesh.SamplePosition(stand, out NavMeshHit hit, 0.7f, NavMesh.AllAreas) || WallBetween(hit.position, position, shelf)) continue;
 
             spots.Add(new Spot
             {

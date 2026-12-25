@@ -27,7 +27,9 @@ public class Music : MonoBehaviour
         { "MoonBase", "space" }, { "SpaceCentre", "space" }, { "VolcanoLair", "space" }, { "ArcadeHall", "space" }, { "ArcticBase", "space" }, { "Factory", "space" }, { "Warehouse", "space" },
         { "Castle", "grand" }, { "Museum", "grand" }, { "Mansion", "grand" }, { "Theatre", "grand" }, { "Library", "grand" }, { "ToyShop", "grand" }, { "SkiLodge", "grand" }, { "PizzaPlace", "grand" }, { "Bakery", "grand" },
         { "Junkyard", "western" }, { "Vineyard", "grand" }, { "Circus", "tropic" }, { "SubwayStation", "space" }, { "TvStation", "space" },
-        { "GrandHotel", "grand" }, { "OilRig", "western" }, { "Submarine", "spooky" }, { "CheeseCave", "spooky" }
+        { "GrandHotel", "grand" }, { "OilRig", "western" }, { "Submarine", "spooky" }, { "CheeseCave", "spooky" },
+        { "ChristmasMarket", "grand" }, { "RaceTrack", "western" }, { "CanalCity", "grand" }, { "HotSprings", "tropic" }, { "DinoPark", "tropic" },
+        { "Pyramid", "spooky" }, { "WizardSchool", "spooky" }, { "Airship", "grand" }, { "Atlantis", "space" }, { "GiantsKitchen", "grand" }
     };
 
     private AudioSource sneak, tense, chase, home;

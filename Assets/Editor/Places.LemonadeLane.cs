@@ -59,6 +59,13 @@ public static partial class Places
         k.Path("tan", 2f, V(0f, 15f), V(1.4f, 22f), V(-1f, 29f), V(0f, 35f)); k.Bush(-3.8f, 22f, 80f); k.Bush(4.6f, 25.6f, 100f); k.Put("bench", -3.6f, 32.4f, 80f); k.Tree("tree", 4.4f, 32f, 1.1f); k.Tree("tree", -5.6f, 27.4f, 0.8f); for (int i = 0; i < 5; i++) k.Put("chicken", 1f + i * 37f % 4f, 26f + i * 23f % 6f, i * 71f, 0f, false);
         k.Fence(-9.2f, 36.2f, 9.2f, 36.2f); k.Fence(-33.2f, 36.2f, -9.2f, 36.2f, "hedge", 2.7f); k.Fence(9.2f, 36.2f, 33.2f, 36.2f, "hedge", 2.7f); foreach (int s in new[] { -1, 1 }) { k.Fence(s * 33.2f, -22f, s * 33.2f, 36.2f, "hedge", 2.7f); k.Fence(s * 9f, 30.6f, s * 9f, 36f); k.Fence(s * 27.2f, 17.4f, s * 33f, 19.8f); }
 
+        // The round street belongs to the kids: a soapbox slalom, a hoop, hopscotch, and boxes that are clearly a castle
+        k.Put("soapbox_cart", -7.6f, 6.4f, 160f); foreach (Vector3 p in new[] { new Vector3(-6.4f, 0f, 2.6f), new Vector3(-7.9f, 0f, 0.2f), new Vector3(-5.6f, 0f, -1.6f) }) k.Put("con_cone", p.x, p.z, p.z * 30f, 0f, false, 0.7f);
+        k.Put("hoop_stand", 0.6f, 12.6f, 180f); k.Put("moving_boxes", 7.6f, 8.6f, 235f); k.Put("moving_boxes", 5.9f, 10.0f, 200f); k.Put("scooter", 8.6f, 3.4f, 60f, 0f, false);
+        for (int i = 0; i < 8; i++) if (i % 3 == 1) { k.Ground(-5.05f, 9.2f + i * 0.46f, -4.63f, 9.62f + i * 0.46f, "lip1", 0.031f); k.Ground(-4.55f, 9.2f + i * 0.46f, -4.13f, 9.62f + i * 0.46f, "mustard", 0.031f); } else k.Ground(-4.8f, 9.2f + i * 0.46f, -4.38f, 9.62f + i * 0.46f, i % 2 == 0 ? "cream" : "shirt_blue", 0.031f);
+        k.Put("gnome_wave", -14.9f, 7.4f, 100f, 0f, false); k.Put("gnome_fish", -28.0f, 8.0f, 60f, 0f, false); k.Put("gnome_thief", 14.8f, 0.8f, 260f, 0f, false); k.Put("garden_mower", 17.6f, -2.6f, 120f); k.Put("garden_can", 27.4f, -7.4f, 30f, 0f, false);
+        k.Put("dog_kennel", -13.8f, 19.4f, 140f); k.Put("play_slide", 28.6f, 18.4f, 250f); k.Put("washing_line", -29.4f, -13.8f, 0f, 0f, false); k.Put("zoo_flamingo_bow", 10.6f, 18.0f, 200f, 0f, false, 0.6f); k.Put("topiary", -10.2f, 17.6f, 0f);
+
         // Front gardens and the stem
         foreach (float b in new[] { -116f, -68f, -22f, 22f, 68f, 116f }) { Vector3 p = Polar(b, 14.6f); k.Bush(p.x, p.z, b, 1f); }
         foreach (float b in new[] { -88f, -30f, 30f, 88f }) { Vector3 p = Polar(b, 12.9f); k.Put("mailbox", p.x, p.z, b + 180f); p = Polar(b - 17f, 13.4f); k.Put("flowers", p.x, p.z, b, 0f, false); }

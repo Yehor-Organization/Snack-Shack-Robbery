@@ -13,6 +13,8 @@ public static class LockerSetup
     // These colours of the thief's palette change with the outfit.
     private static readonly Dictionary<string, int> cells = new Dictionary<string, int> { { "suit", 63 } };
 
+    private static readonly string[] rainbow = { "7A4B8C", "3E6FA8", "3F9C8F", "6FA544", "E5C23A", "D9772F", "C93F33" };
+
     [MenuItem("Snack Shack/Rebuild Locker")]
     public static void Run()
     {
@@ -47,6 +49,9 @@ public static class LockerSetup
             { "outfit_bee", Suit("outfit_bee", "E5A93A", "231C1E", 6, "231C1E", "231C1E", "1A1517", "E5A93A", "231C1E") },
             { "outfit_tiger", Suit("outfit_tiger", "D9772F", "231C1E", 10, "EFE0BF", "D9772F", "B45F22", "231C1E", "EFE0BF") },
             { "outfit_cream", Suit("outfit_cream", "F2EDE2", "F2EDE2", 0, "7A2F36", "EFE0BF", "D8C69E", "7A2F36", "7A2F36") },
+            { "outfit_sailor", Suit("outfit_sailor", "F2EDE2", "2B3F66", 9, "2B3F66", "2B3F66", "202B42", "F2EDE2", "C93F33") },
+            { "outfit_melon", Suit("outfit_melon", "3F6535", "8DBB35", 8, "F2EDE2", "C93F33", "A8322B", "231C1E", "F2EDE2") },
+            { "outfit_rainbow", Suit("outfit_rainbow", "C93F33", "C93F33", 12, "F2EDE2", "46608A", "374C6E", "F2EDE2", "E5A93A") },
             { "outfit_rig", Suit("outfit_rig", "D9772F", "D8DCE0", -1, "B45F22", "D9772F", "B45F22", "4A3022", "E5A93A") },
             { "outfit_space", Suit("outfit_space", "F2EDE2", "D9772F", -1, "AEB4BD", "E8E2D6", "C9C3B6", "7C8089", "D9772F") }
         };
@@ -90,7 +95,7 @@ public static class LockerSetup
                 {
                     float up = (y % cell + 0.5f) / cell;
                     bool band = stripes > 0 ? Mathf.Repeat(up * stripes, 1f) > 0.5f : stripes < 0 && (up > 0.60f && up < 0.65f || up > 0.28f && up < 0.33f);
-                    color = Hex(band ? stripe : top);
+                    color = Hex(id == "outfit_rainbow" ? rainbow[(int)(up * stripes) % rainbow.Length] : band ? stripe : top);
                 }
                 made.SetPixel(x, y, color);
             }

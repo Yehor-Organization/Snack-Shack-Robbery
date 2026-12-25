@@ -46,7 +46,9 @@ namespace SnackShack.Shared
             ("Airport", 192), ("PirateShip", 200), ("Mansion", 210), ("CruiseShip", 220), ("ArcticBase", 235),
             ("Factory", 300), ("JungleTemple", 260), ("VolcanoLair", 285), ("SpaceCentre", 320), ("MoonBase", 500),
             ("Junkyard", 330), ("Vineyard", 340), ("Circus", 350), ("Hospital", 360), ("SubwayStation", 370),
-            ("TvStation", 380), ("GrandHotel", 400), ("OilRig", 420), ("Submarine", 450), ("CheeseCave", 750)
+            ("TvStation", 380), ("GrandHotel", 400), ("OilRig", 420), ("Submarine", 450), ("CheeseCave", 750),
+            ("ChristmasMarket", 460), ("RaceTrack", 470), ("CanalCity", 480), ("HotSprings", 490), ("DinoPark", 520),
+            ("Pyramid", 540), ("WizardSchool", 560), ("Airship", 580), ("Atlantis", 620), ("GiantsKitchen", 1000)
         };
 
         public static readonly Piece[] Pieces =
@@ -77,6 +79,15 @@ namespace SnackShack.Shared
             Found("hat_bellhop", Slot.Hat, "Bellhop cap", "GrandHotel", "May I take your bags? All of them?"),
             Found("hat_diver", Slot.Hat, "Diving helmet", "Submarine", "Everything sounds like glub."),
             Found("hat_cheese", Slot.Hat, "Cheese hat", "CheeseCave", "The crown of the cheese king."),
+            Sold("hat_propeller", Slot.Hat, "Propeller cap", 200, "For a very slow getaway."),
+            Sold("hat_chicken", Slot.Hat, "Broody hen", 380, "She thinks your head is an egg."),
+            Found("hat_santa", Slot.Hat, "Santa hat", "ChristmasMarket", "He sees you when you're stealing."),
+            Found("hat_racer", Slot.Hat, "Racing helmet", "RaceTrack", "Number seven, always first out of the door."),
+            Found("hat_gondola", Slot.Hat, "Gondolier's hat", "CanalCity", "Singing is optional."),
+            Found("hat_pharaoh", Slot.Hat, "Pharaoh's crown", "Pyramid", "Probably not cursed."),
+            Found("hat_pilot", Slot.Hat, "Pilot's cap", "Airship", "Goggles up, snacks away."),
+            Found("hat_octopus", Slot.Hat, "Octopus hat", "Atlantis", "Eight arms, no fingerprints."),
+            Found("hat_thimble", Slot.Hat, "Giant's thimble", "GiantsKitchen", "Small for some, a helmet for others."),
 
             Sold("face_mask", Slot.Face, "Bandit mask", 50, "Hides everything but the eyes."),
             Sold("face_shades", Slot.Face, "Cool shades", 120, "Indoors, at night, always."),
@@ -88,6 +99,9 @@ namespace SnackShack.Shared
             Sold("face_beard", Slot.Face, "Grand white beard", 260, "Nobody searches a nice old man."),
             Found("face_clown", Slot.Face, "Clown nose", "Circus", "Honk before you grab."),
             Found("face_doctor", Slot.Face, "Doctor's mask", "Hospital", "Trust me, I'm a professional."),
+            Sold("face_pig", Slot.Face, "Piggy nose", 140, "For anyone who eats the evidence."),
+            Sold("face_alien", Slot.Face, "Alien glasses", 400, "Take me to your larder."),
+            Found("face_cucumber", Slot.Face, "Spa face", "HotSprings", "Very relaxing. Hard to see, though."),
 
             Sold("outfit_midnight", Slot.Outfit, "Midnight stripes", 180, "Dark blue, for the late shift."),
             Sold("outfit_candy", Slot.Outfit, "Candy stripes", 240, "Red and white and sweet all over."),
@@ -97,6 +111,9 @@ namespace SnackShack.Shared
             Sold("outfit_bee", Slot.Outfit, "Busy bee", 320, "Here for the honey."),
             Sold("outfit_tiger", Slot.Outfit, "Tiger", 480, "Hunts at night, snacks all day."),
             Sold("outfit_cream", Slot.Outfit, "Ice cream suit", 900, "Very smart. Don't spill anything."),
+            Sold("outfit_sailor", Slot.Outfit, "Sailor stripes", 200, "Ahoy, unattended snacks."),
+            Sold("outfit_melon", Slot.Outfit, "Watermelon", 360, "Fresh, juicy and a little suspicious."),
+            Sold("outfit_rainbow", Slot.Outfit, "Rainbow", 700, "The snacks are at the end of it."),
             Found("outfit_rig", Slot.Outfit, "Rig overalls", "OilRig", "Smells of chips and the sea."),
             Found("outfit_space", Slot.Outfit, "Moon suit", "MoonBase", "One giant leap for thief-kind."),
 
@@ -105,6 +122,10 @@ namespace SnackShack.Shared
             Sold("bag_guitar", Slot.Bag, "Guitar", 450, "Hollow. Very hollow."),
             Sold("bag_turtle", Slot.Bag, "Turtle pack", 520, "Slow, steady, full of snacks."),
             Sold("bag_jetpack", Slot.Bag, "Jetpack", 1500, "It doesn't fly. Looks great not flying."),
+            Sold("bag_snail", Slot.Bag, "Snail pack", 420, "Never rush a robbery."),
+            Sold("bag_fishbowl", Slot.Bag, "Fishbowl", 800, "The only witnesses, and they forget."),
+            Found("bag_egg", Slot.Bag, "Hatching egg", "DinoPark", "It thinks you're its mother."),
+            Found("bag_cauldron", Slot.Bag, "Bubbling cauldron", "WizardSchool", "Don't ask what's cooking."),
             Found("bag_basket", Slot.Bag, "Harvest basket", "Vineyard", "Only a few grapes missing."),
             Found("bag_tv", Slot.Bag, "Telly pack", "TvStation", "It watches your back."),
             Found("bag_teddy", Slot.Bag, "Teddy backpack", "ToyShop", "He holds your snacks for you.")
